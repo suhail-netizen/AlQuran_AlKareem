@@ -13,7 +13,10 @@ const INDEX = window.QURAN_INDEX;
 
 const $ = (id) => document.getElementById(id);
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const ar = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
+// All numbers in the app use Western digits (0-9), in Arabic too. Only the ayah-end marker ﴿١﴾
+// in Quran text keeps Arabic-Indic digits, as in the Mushaf.
+const ar = (n) => String(n);
+const ayahDigits = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
 
 // ------------------------------------------------------------------
 // 0. Language and kiosk settings, chosen on the start screen (../) and shared through localStorage:
@@ -448,7 +451,7 @@ function selectAyah(surah, ayah, page) {
   highlight(selected);
   $('ayah-ref').textContent = `${surahTitle(surah)} – ${tx('الآية', 'Ayah')} ${num(ayah)}`;
   const text = window.QURAN_TEXT ? window.QURAN_TEXT[surah - 1][ayah - 1] : '';
-  $('ayah-text').textContent = text ? `${text} ﴿${ar(ayah)}﴾` : '';
+  $('ayah-text').textContent = text ? `${text} ﴿${ayahDigits(ayah)}﴾` : '';
   $('ayah-theme').textContent = themeFor(surah, ayah);
   getBookmark(`a:${surah}:${ayah}`).then((bm) => {
     $('ayah-bookmark').textContent = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
@@ -470,7 +473,7 @@ function setupSheet() {
   $('ayah-copy').addEventListener('click', async () => {
     if (!selected) return;
     const { surah, ayah } = selected;
-    const text = `${window.QURAN_TEXT[surah - 1][ayah - 1]} ﴿${ar(ayah)}﴾\n[سورة ${surahNameAr(surah)}: ${ar(ayah)}]`;
+    const text = `${window.QURAN_TEXT[surah - 1][ayah - 1]} ﴿${ayahDigits(ayah)}﴾\n[سورة ${surahNameAr(surah)}: ${ar(ayah)}]`;
     try { await navigator.clipboard.writeText(text); toast(tx('تم النسخ', 'Copied')); } catch (e) { toast(tx('تعذّر النسخ', 'Could not copy')); }
   });
   $('ayah-bookmark').addEventListener('click', async () => {
@@ -521,7 +524,7 @@ function setupDrawer() {
   $('goto-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const p = parseInt($('goto-input').value, 10);
-    if (p >= 1 && p <= TOTAL_PAGES) { $('goto-input').value = ''; jump(p); } else toast(tx('أدخل رقمًا بين ١ و٦٠٤', 'Enter a number from 1 to 604'));
+    if (p >= 1 && p <= TOTAL_PAGES) { $('goto-input').value = ''; jump(p); } else toast(tx('أدخل رقمًا بين 1 و604', 'Enter a number from 1 to 604'));
   });
 
   // Surah list
@@ -573,7 +576,7 @@ async function renderBookmarks() {
   list.replaceChildren();
   for (const bm of bookmarks) {
     const li = document.createElement('li');
-    const date = new Date(bm.timestamp).toLocaleDateString(EN ? 'en-GB' : 'ar');
+    const date = new Date(bm.timestamp).toLocaleDateString(EN ? 'en-GB' : 'ar-u-nu-latn');
     const title = bm.type === 'ayah'
       ? `${surahTitle(bm.surah)} – ${tx('الآية', 'Ayah')} ${num(bm.ayah)}`
       : `${tx('صفحة', 'Page')} ${num(bm.page)} – ${pageLabel(bm.page).surah}`;
