@@ -46,7 +46,10 @@
     const s = P.getSettings();
     const n = P.now(s);
     const at = new Date();
-    $('place').textContent = n.loc.name[lang];
+    // City and country, e.g. "الرياض، السعودية".
+    $('place').textContent = n.loc.name[lang] + (n.loc.country ? (lang === 'ar' ? '، ' : ', ') + n.loc.country[lang] : '');
+    // A city saved before country names were kept: look its country up once (cities.json is saved offline).
+    if (!n.loc.country && n.loc.cc && !fillCountry.done) fillCountry(n.loc.cc);
     $('hijri').textContent = P.hijriText(at, lang, null, s);
     $('greg').textContent = P.gregText(at, lang, null, s);
     $('next-name').textContent = P.prayerName(n.next, lang, n.today);
@@ -100,6 +103,13 @@
     $('view-month').setAttribute('aria-selected', String(v === 'month'));
     try { localStorage.setItem('prayer.view', v); } catch (e) { /* ignore */ }
     if (v === 'month') renderMonth();
+  }
+
+  async function fillCountry(cc) {
+    fillCountry.done = true;
+    const w = await loadWorld();
+    const k = w && w.countries[cc];
+    if (k) { P.saveSettings({ country: k.n[1], countryAr: k.n[0] }); renderToday(); }
   }
 
   // ---- Month table (Gregorian month, with the Hijri date of each day) ----
@@ -223,7 +233,7 @@
     }
   }
   function chooseCity(c) {
-    P.saveSettings({ city: `g:${c[0]}`, lat: c[3], lng: c[4], tz: WORLD.tz[c[5]], place: c[1], placeAr: c[2] || '', cc: pick.cc });
+    P.saveSettings({ city: `g:${c[0]}`, lat: c[3], lng: c[4], tz: WORLD.tz[c[5]], place: c[1], placeAr: c[2] || '', cc: pick.cc, country: WORLD.countries[pick.cc].n[1], countryAr: WORLD.countries[pick.cc].n[0] });
     month = null;
     render();
     fillPlaces();
@@ -292,7 +302,7 @@
     navigator.geolocation.getCurrentPosition((pos) => {
       P.saveSettings({
         city: 'gps', lat: Math.round(pos.coords.latitude * 10000) / 10000, lng: Math.round(pos.coords.longitude * 10000) / 10000,
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', placeAr: '', cc: '',
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', placeAr: '', cc: '', country: '', countryAr: '',
       });
       openSettings();
       $('gps-status').textContent = T.located;

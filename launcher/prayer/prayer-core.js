@@ -108,8 +108,15 @@
     en: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', shafaq: 'Red twilight ends', isha: 'Isha', midnight: 'Midnight', jumuah: "Jumu'ah" },
   };
 
+  // The country of each listed city, by its time zone (names as in cities.json).
+  const TZ_COUNTRY = {
+    'Asia/Riyadh': ['السعودية', 'Saudi Arabia'], 'Asia/Dubai': ['الإمارات العربية المتحدة', 'United Arab Emirates'],
+    'Asia/Qatar': ['قطر', 'Qatar'], 'Asia/Kuwait': ['الكويت', 'Kuwait'], 'Asia/Bahrain': ['البحرين', 'Bahrain'],
+    'Asia/Muscat': ['عمان', 'Oman'], 'Asia/Amman': ['الأردن', 'Jordan'], 'Africa/Cairo': ['مصر', 'Egypt'],
+  };
+
   const DEFAULTS = {
-    city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '',
+    city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '', country: '', countryAr: '',
     method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12', midnight: 'sunrise', shafaq: 'ahmer',
   };
 
@@ -133,7 +140,7 @@
   function applyUrlParams(params) {
     const s = {};
     const city = (params.get('city') || '').toLowerCase();
-    if (CITIES.some((c) => c[0] === city)) Object.assign(s, { city, lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '' });
+    if (CITIES.some((c) => c[0] === city)) Object.assign(s, { city, lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '', country: '', countryAr: '' });
     const method = params.get('method');
     const m = METHODS.find((x) => x[0].toLowerCase() === String(method || '').toLowerCase());
     if (m) s.method = m[0];
@@ -154,10 +161,12 @@
     }
     // A city picked from the world list (cities.json): 'g:<GeoNames id>', with its place saved here.
     if (String(s.city).startsWith('g:') && typeof s.lat === 'number' && typeof s.lng === 'number' && s.tz) {
-      return { lat: s.lat, lng: s.lng, tz: s.tz, name: { ar: s.placeAr || s.place, en: s.place } };
+      return { lat: s.lat, lng: s.lng, tz: s.tz, name: { ar: s.placeAr || s.place, en: s.place }, cc: s.cc,
+        country: s.country ? { ar: s.countryAr || s.country, en: s.country } : null };
     }
     const c = CITIES.find((x) => x[0] === s.city) || CITIES[0];
-    return { lat: c[3], lng: c[4], tz: c[5], name: { ar: c[1], en: c[2] } };
+    const k = TZ_COUNTRY[c[5]];
+    return { lat: c[3], lng: c[4], tz: c[5], name: { ar: c[1], en: c[2] }, country: k ? { ar: k[0], en: k[1] } : null };
   }
 
   // The calendar day (Y, M, D) it is now in the city's time zone.
