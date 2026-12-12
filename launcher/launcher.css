@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock { display: flex; flex-direction: column; gap: 4px; }
 .clock-time { font-size: clamp(2.4rem, 8vmin, 4.6rem); font-weight: 300; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .clock-date { font-size: clamp(1rem, 2.6vmin, 1.35rem); opacity: 0.9; }
-.clock-date.small { font-size: clamp(0.85rem, 2.1vmin, 1.1rem); opacity: 0.65; }
+.clock-date.small { font-size: clamp(0.95rem, 2.4vmin, 1.25rem); opacity: 0.75; }
 
 .start-btn {
   margin-top: 8px;
@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .prayer-strip[hidden] { display: none; }
 .prayer-next { font-size: clamp(1rem, 2.6vmin, 1.3rem); }
 .prayer-next b { color: var(--gold); }
-.prayer-end-now { font-size: clamp(0.85rem, 2.1vmin, 1.05rem); color: #a9cde3; margin-top: -6px; }   /* the running prayer's end, after Isha */
+.prayer-end-now { font-size: clamp(1rem, 2.6vmin, 1.3rem); color: #a9cde3; }   /* when the running prayer's time ends */
 .prayer-end-now:empty { display: none; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {

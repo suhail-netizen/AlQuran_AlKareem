@@ -410,13 +410,12 @@ function tick() {
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
     // After Isha the list shows tomorrow's times; the label says so.
-    $('pn-label').textContent = n.tomorrow ? (L === 'ar' ? 'مواقيت الغد · الصلاة القادمة' : "Tomorrow's times · Next prayer") : (L === 'ar' ? 'الصلاة القادمة' : 'Next prayer');
+    $('pn-label').textContent = L === 'ar' ? 'الصلاة القادمة' : 'Next prayer';
     $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
     $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
-    $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
     // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
     const ce = Prayer.currentEnd(n, now, Prayer.SPAN_END);
-    $('pn-end').textContent = ce && n.tomorrow ? `${Prayer.NAMES[L][ce.prayer]}: ${Prayer.ENDS[L][ce.prayer]} ${Prayer.formatIn(ce.ms, L)}` : '';
+    $('pn-end').textContent = ce ? (L === 'ar' ? `ينتهي وقت ${Prayer.NAMES.ar[ce.prayer]} ${Prayer.formatTime(ce.end, L, s)}` : `${Prayer.NAMES.en[ce.prayer]} ends at ${Prayer.formatTime(ce.end, L, s)}`) : '';
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.LIST) {
