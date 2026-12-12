@@ -68,7 +68,16 @@
   <div id="scrim" class="scrim" hidden></div>
   <aside id="settings" class="settings" hidden>
     <h2 data-t="settings"></h2>
-    <label class="row"><span data-t="city"></span><select id="set-city"></select></label>
+    <!-- Place: region, then country, then a city from that country (searchable), or the device's location -->
+    <div class="row"><span data-t="curPlace"></span><div id="cur-place" class="cur-place"></div></div>
+    <label class="row"><span data-t="region"></span><select id="set-region"></select></label>
+    <label class="row"><span data-t="country"></span><select id="set-country"></select></label>
+    <div class="row">
+      <span data-t="cityPick"></span>
+      <input id="city-search" class="city-search" type="search" autocomplete="off" enterkeyhint="search">
+      <ul id="city-list" class="city-list"></ul>
+    </div>
+    <p id="city-hint" class="hint"></p>
     <button id="set-gps" class="link" type="button" data-t="useLocation"></button>
     <p id="gps-status" class="hint"></p>
     <label class="row"><span data-t="method"></span><select id="set-method"></select></label>

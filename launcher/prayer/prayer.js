@@ -16,7 +16,7 @@
     ar: {
       title: 'مواقيت الصلاة', home: 'الرئيسية', settings: 'الإعدادات', nextPrayer: 'الصلاة القادمة', remaining: 'بعد',
       city: 'المدينة', useLocation: 'استخدام موقع الجهاز', method: 'طريقة الحساب', asr: 'وقت العصر',
-      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري',
+      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
       hijriAdjust: 'تعديل التاريخ الهجري (أيام)', clock: 'صيغة الوقت', c12: '12 ساعة', c24: '24 ساعة', done: 'تم',
       tomorrow: 'مواقيت الغد', day: 'اليوم', hijriCol: 'هجري', gps: 'موقع الجهاز', locating: 'جارٍ تحديد الموقع…', located: 'تم حفظ موقع الجهاز.',
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
@@ -26,7 +26,7 @@
     en: {
       title: 'Prayer times', home: 'Home', settings: 'Settings', nextPrayer: 'Next prayer', remaining: 'in',
       city: 'City', useLocation: "Use this device's location", method: 'Calculation method', asr: 'Asr time',
-      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar',
+      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
       hijriAdjust: 'Hijri date adjustment (days)', clock: 'Time format', c12: '12-hour', c24: '24-hour', done: 'Done',
       tomorrow: "Tomorrow's times", day: 'Day', hijriCol: 'Hijri', gps: 'Device location', locating: 'Finding your location…', located: "Saved this device's location.",
       noGps: 'Could not find the location. Choose a city from the list.',
@@ -131,28 +131,114 @@
     }
     sel.value = value;
   }
-  function openSettings() {
+  // The world city list (cities.json, built by tools/build_cities.py) is loaded when settings open.
+  let WORLD = null;
+  const TZ_COUNTRY = { 'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE', 'Asia/Qatar': 'QA', 'Asia/Kuwait': 'KW', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM', 'Asia/Amman': 'JO', 'Africa/Cairo': 'EG' };
+  let pick = { region: 'arab', cc: 'SA' };
+  const countryName = (cc) => WORLD.countries[cc].n[lang === 'ar' ? 0 : 1];
+  const cityName = (c) => (lang === 'ar' && c[2] ? c[2] : c[1]);
+  const fold = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+
+  async function loadWorld() {
+    if (WORLD) return WORLD;
+    $('city-hint').textContent = T.loadingCities;
+    try { WORLD = await (await fetch('cities.json')).json(); } catch (e) { WORLD = null; }
+    $('city-hint').textContent = '';
+    return WORLD;
+  }
+  function fillPlaces() {
     const s = P.getSettings();
-    const cities = P.CITIES.map((c) => [c[0], lang === 'ar' ? c[1] : c[2]]);
-    if (s.city === 'gps') cities.unshift(['gps', T.gps]);
-    fillSelect($('set-city'), cities, s.city);
+    $('cur-place').textContent = P.location(s).name[lang];
+    if (!WORLD) return;
+    const regions = WORLD.regions.map((r) => [r[0], lang === 'ar' ? r[1] : r[2]]);
+    fillSelect($('set-region'), regions, pick.region);
+    const ccs = Object.keys(WORLD.countries).filter((cc) => WORLD.countries[cc].r === pick.region)
+      .sort((a, b) => countryName(a).localeCompare(countryName(b), lang));
+    if (!ccs.includes(pick.cc)) pick.cc = ccs[0];
+    fillSelect($('set-country'), ccs.map((cc) => [cc, countryName(cc)]), pick.cc);
+    renderCities();
+  }
+  function renderCities() {
+    const list = $('city-list');
+    list.replaceChildren();
+    if (!WORLD) return;
+    const s = P.getSettings();
+    const q = fold($('city-search').value.trim());
+    const all = WORLD.countries[pick.cc].c;          // biggest first
+    const hits = q ? all.filter((c) => fold(c[1]).includes(q) || (c[2] && fold(c[2]).includes(q))) : all;
+    const LIMIT = 60;
+    for (const c of hits.slice(0, LIMIT)) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span></span><small></small>';
+      li.querySelector('span').textContent = cityName(c);
+      if (lang === 'ar' && c[2]) li.querySelector('small').textContent = c[1];
+      if (s.city === `g:${c[0]}`) li.classList.add('chosen');
+      li.addEventListener('click', () => chooseCity(c));
+      list.appendChild(li);
+    }
+    if (!hits.length || hits.length > LIMIT) {
+      const li = document.createElement('li');
+      li.className = 'more';
+      li.textContent = hits.length ? T.more(hits.length - LIMIT) : T.noCity;
+      list.appendChild(li);
+    }
+  }
+  function chooseCity(c) {
+    P.saveSettings({ city: `g:${c[0]}`, lat: c[3], lng: c[4], tz: WORLD.tz[c[5]], place: c[1], placeAr: c[2] || '', cc: pick.cc });
+    month = null;
+    render();
+    fillPlaces();
+  }
+  // Picking a country also picks the calculation method (and Asr) usually used there.
+  function onCountry() {
+    pick.cc = $('set-country').value;
+    $('city-search').value = '';
+    const k = WORLD.countries[pick.cc];
+    const s = P.getSettings();
+    if (k.m !== s.method || k.a !== s.asr) {
+      P.saveSettings({ method: k.m, asr: k.a });
+      $('set-method').value = k.m;
+      $('set-asr').value = k.a;
+      const m = P.METHODS.find((x) => x[0] === k.m);
+      $('city-hint').textContent = T.methodSet(m ? m[lang === 'ar' ? 1 : 2] : k.m);
+      month = null;
+      render();
+    } else $('city-hint').textContent = '';
+    renderCities();
+  }
+  function onRegion() {
+    pick.region = $('set-region').value;
+    pick.cc = '';
+    fillPlaces();
+    onCountry();
+  }
+
+  async function openSettings() {
+    const s = P.getSettings();
     fillSelect($('set-method'), P.METHODS.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.method);
     fillSelect($('set-asr'), [['shafi', T.shafi], ['hanafi', T.hanafi]], s.asr);
     fillSelect($('set-hijri'), P.HIJRI.map((h) => [h[0], lang === 'ar' ? h[1] : h[2]]), s.hijri);
     $('set-adjust').value = String(s.hijriAdjust);
     fillSelect($('set-clock'), [['12', T.c12], ['24', T.c24]], s.clock);
     $('gps-status').textContent = '';
+    $('city-hint').textContent = '';
+    $('city-search').value = '';
+    $('city-search').placeholder = T.search;
     $('settings').hidden = false;
     $('scrim').hidden = false;
+    fillPlaces();
+    if (await loadWorld()) {
+      const cc = s.cc || TZ_COUNTRY[P.location(s).tz] || 'SA';
+      pick = { cc: WORLD.countries[cc] ? cc : 'SA', region: (WORLD.countries[cc] || WORLD.countries.SA).r };
+      fillPlaces();
+    }
   }
   function closeSettings() {
     $('settings').hidden = true;
     $('scrim').hidden = true;
   }
   function onSetting() {
-    const city = $('set-city').value;
     P.saveSettings({
-      ...(city === 'gps' ? {} : { city, lat: null, lng: null, tz: null, place: '' }),
       method: $('set-method').value, asr: $('set-asr').value, hijri: $('set-hijri').value,
       hijriAdjust: parseInt($('set-adjust').value, 10) || 0, clock: $('set-clock').value,
     });
@@ -165,7 +251,7 @@
     navigator.geolocation.getCurrentPosition((pos) => {
       P.saveSettings({
         city: 'gps', lat: Math.round(pos.coords.latitude * 10000) / 10000, lng: Math.round(pos.coords.longitude * 10000) / 10000,
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '',
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', placeAr: '', cc: '',
       });
       openSettings();
       $('gps-status').textContent = T.located;
@@ -187,7 +273,10 @@
   $('settings-close').addEventListener('click', closeSettings);
   $('scrim').addEventListener('click', closeSettings);
   $('set-gps').addEventListener('click', useLocation);
-  ['set-city', 'set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock'].forEach((id) => $(id).addEventListener('change', onSetting));
+  $('set-region').addEventListener('change', onRegion);
+  $('set-country').addEventListener('change', onCountry);
+  $('city-search').addEventListener('input', renderCities);
+  ['set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock'].forEach((id) => $(id).addEventListener('change', onSetting));
   $('month-prev').addEventListener('click', () => shiftMonth(-1));
   $('month-next').addEventListener('click', () => shiftMonth(1));
   // Right to left: "previous" sits on the right, so its arrow points right.

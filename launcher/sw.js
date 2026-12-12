@@ -5,13 +5,13 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
-  './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js',
+  './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',
 ];
 // Folders that belong to apps with their own service worker.
 const APP_FOLDERS = ['quran/'];
