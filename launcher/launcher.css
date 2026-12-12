@@ -67,6 +67,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   line-height: 1.9;
   color: var(--gold);
 }
+.clock { display: flex; flex-direction: column; gap: 4px; }
+.clock-time { font-size: clamp(2.4rem, 8vmin, 4.6rem); font-weight: 300; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.clock-date { font-size: clamp(1rem, 2.6vmin, 1.35rem); opacity: 0.9; }
+.clock-date.small { font-size: clamp(0.85rem, 2.1vmin, 1.1rem); opacity: 0.65; }
+
+.start-btn {
+  margin-top: 8px;
+  padding: 16px 34px;
+  border: 1.5px solid var(--gold);
+  border-radius: 40px;
+  background: var(--gold-soft);
+  font-size: clamp(1.05rem, 2.6vmin, 1.4rem);
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  animation: pulse 2.4s ease-in-out infinite;
+}
 .start-btn .dot { opacity: 0.5; }
 @keyframes pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35); }
