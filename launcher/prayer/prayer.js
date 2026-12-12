@@ -40,6 +40,8 @@
   document.title = T.title;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
   if (KIOSK) document.body.classList.add('kiosk');
+  // Prayer clock screensaver when the screen comes back on (kiosk mode; clock/saver.js).
+  if (KIOSK && window.ClockSaver) ClockSaver.init();
 
   // ---- Today ----
   function renderToday() {

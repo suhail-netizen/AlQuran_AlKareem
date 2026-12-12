@@ -120,6 +120,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .prayer-cells li:nth-child(3) { border-bottom: none; }
 }
 
+/* Prayer clock (prototype): 24 hours on one dial */
+.prayer-cells[hidden], .prayer-clock[hidden] { display: none; }
+.prayer-clock { width: min(100%, 44vh, 520px); margin: 0 auto; }
+.prayer-view { align-self: center; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; background: rgba(255, 255, 255, 0.06); font-size: clamp(0.8rem, 1.9vmin, 0.95rem); }
+
 /* 2. Language */
 .lang { align-items: center; justify-content: center; gap: clamp(28px, 6vh, 64px); }
 .lang-title { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; text-align: center; }
@@ -336,4 +341,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .set-card .set-user, .set-btn { color: #ece8df; }
   .set-btn { border-color: #333b3b; }
   .set-btn.danger { color: #f28b82; }
+}
+/* Short, wide screens: a smaller prayer clock so the welcome screen still fits */
+@media (max-height: 820px) and (min-aspect-ratio: 1/1) {
+  .prayer-clock { width: min(100%, 36vh); }
+  .prayer-strip { gap: 4px; }
 }
