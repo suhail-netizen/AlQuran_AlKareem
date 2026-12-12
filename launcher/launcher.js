@@ -408,6 +408,9 @@ function tick() {
     $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
     $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
     $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
+    // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
+    const ce = Prayer.currentEnd(n, now);
+    if (ce && n.tomorrow) $('pn-left').textContent += ` · ${Prayer.NAMES[L][ce.prayer]}: ${Prayer.ENDS[L][ce.prayer]} ${Prayer.formatIn(ce.ms, L)}`;
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.LIST) {
@@ -424,6 +427,11 @@ function tick() {
         const sub = document.createElement('span');
         sub.className = 'pc-end';
         sub.textContent = `${Prayer.ENDS[L][p]} ${Prayer.formatTime(n.listTimes[end], L, s)}`;
+        if (ce && !n.tomorrow && ce.prayer === p) {
+          const left = document.createElement('b');
+          left.textContent = ` · ${Prayer.formatIn(ce.ms, L)}`;
+          sub.appendChild(left);
+        }
         li.appendChild(sub);
       }
       cells.appendChild(li);

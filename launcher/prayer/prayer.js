@@ -56,6 +56,10 @@
     list.replaceChildren();
     // After Isha the list shows tomorrow's times, with a heading that says so.
     $('list-head').hidden = !n.tomorrow;
+    // The running prayer's end: counted down in its row, or under the next prayer once the list shows tomorrow.
+    const ce = P.currentEnd(n, at);
+    const ceText = ce ? `${P.ENDS[lang][ce.prayer]} ${P.formatIn(ce.ms, lang)}` : '';
+    $('cur-end').textContent = ce && n.tomorrow ? `${P.NAMES[lang][ce.prayer]}: ${ceText}` : '';
     for (const p of P.LIST) {
       const li = document.createElement('li');
       if (p === n.next) li.className = 'is-next';
@@ -68,16 +72,23 @@
         const sub = document.createElement('span');
         sub.className = 'ends';
         sub.textContent = `${P.ENDS[lang][p]} ${P.formatTime(n.listTimes[end], lang, s)}`;
+        if (ce && !n.tomorrow && ce.prayer === p) {
+          const left = document.createElement('b');
+          left.className = 'left';
+          left.textContent = ` · ${P.formatIn(ce.ms, lang)}`;
+          sub.appendChild(left);
+          li.classList.add('is-current');
+        }
         li.appendChild(sub);
       }
       list.appendChild(li);
     }
-    // The last third of the night, after Isha.
+    // The last third of the night, after Isha (tonight's, while it is still ahead).
     const li = document.createElement('li');
     li.className = 'extra';
     li.innerHTML = '<span class="name"></span><span class="time"></span>';
     li.querySelector('.name').textContent = P.LAST_THIRD[lang].name;
-    li.querySelector('.time').textContent = `${P.LAST_THIRD[lang].starts} ${P.formatTime(n.listTimes.lastThird, lang, s)}`;
+    li.querySelector('.time').textContent = `${P.LAST_THIRD[lang].starts} ${P.formatTime(n.times.lastThird > at ? n.times.lastThird : n.listTimes.lastThird, lang, s)}`;
     list.appendChild(li);
   }
 

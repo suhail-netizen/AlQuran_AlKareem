@@ -105,6 +105,12 @@ body[data-view="month"] .content { overflow: hidden; }
 @media (prefers-color-scheme: dark) { .times .ends { color: #9cc4dc; } }
 .times li.is-next { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
 .times .time { font-variant-numeric: tabular-nums; }
+/* Countdown to the end of the running prayer's time */
+.times .ends .left { font-weight: 700; }
+.times li.is-current { border-color: #3b6a86; }
+.cur-end { margin-top: 8px; color: #3b6a86; font-size: 0.95rem; font-weight: 600; }
+.cur-end:empty { display: none; }
+@media (prefers-color-scheme: dark) { .cur-end { color: #9cc4dc; } }
 /* The last third of the night: not a prayer, so softer, in the end-time blue */
 .times li.extra { border-style: dashed; color: #3b6a86; font-size: 1rem; }
 @media (prefers-color-scheme: dark) { .times li.extra { color: #9cc4dc; } }

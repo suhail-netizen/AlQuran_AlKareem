@@ -325,6 +325,20 @@
     return txt;                       // Western digits in both languages
   }
 
+  // While Fajr, Maghrib or Isha is running: when its time ends, from today's times (null otherwise).
+  function currentEnd(n, at = new Date()) {
+    const end = END_OF[n.current];
+    if (!end || !n.times[end] || n.times[end] <= at) return null;
+    return { prayer: n.current, end: n.times[end], ms: n.times[end] - at };
+  }
+  // "in 24 minutes" / "in 2 h 10 min" (Western digits in both languages).
+  function formatIn(ms, lang) {
+    const mins = Math.max(1, Math.ceil(ms / 60000));
+    const h = Math.floor(mins / 60), m = mins % 60;
+    if (lang === 'ar') return h ? `بعد ${h} س${m ? ` ${m} د` : ''}` : `بعد ${m} دقيقة`;
+    return h ? `in ${h} h${m ? ` ${m} min` : ''}` : `in ${m} min`;
+  }
+
   // Hijri date text in the chosen calendar, with our own month names (Western digits in both languages).
   // opts picks the parts, like Intl: { weekday, day, month: 'long' | 'short', year }; none = the full date.
   function hijriText(date, lang, opts, s = getSettings()) {
@@ -342,7 +356,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
