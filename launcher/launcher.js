@@ -119,7 +119,18 @@ function setLang(l) {
   document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   document.title = l === 'ar' ? 'التطبيقات' : 'Apps';
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[l][el.dataset.t]; });
+  // The switch buttons show the language you would switch to.
+  document.querySelectorAll('.lang-other').forEach((el) => {
+    el.textContent = l === 'ar' ? 'English' : 'العربية';
+    el.lang = l === 'ar' ? 'en' : 'ar';
+  });
   renderApps();
+}
+
+function toggleLang() {
+  setLang(lang === 'ar' ? 'en' : 'ar');
+  $('email-error').textContent = '';
+  showUser();
 }
 
 function renderApps() {
@@ -369,7 +380,8 @@ $('email-skip').addEventListener('click', () => { session = 'skipped'; store.set
 window.addEventListener('online', flushOutbox);
 setInterval(flushOutbox, 10 * 60000);
 $('menu-home').addEventListener('click', () => show('welcome'));
-$('menu-lang').addEventListener('click', () => show('lang'));
+$('menu-lang').addEventListener('click', toggleLang);
+$('email-lang').addEventListener('click', toggleLang);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('pageshow', (e) => {
   // Coming back with the browser's back/forward cache: drop the "opening" look on the tile.

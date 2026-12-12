@@ -177,6 +177,11 @@
   // ---- Wiring ----
   $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
   $('settings-btn').addEventListener('click', openSettings);
+  $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
+  $('lang-btn').addEventListener('click', () => {
+    try { localStorage.setItem('app.lang', lang === 'ar' ? 'en' : 'ar'); } catch (e) { /* ignore */ }
+    location.reload();
+  });
   $('settings-close').addEventListener('click', closeSettings);
   $('scrim').addEventListener('click', closeSettings);
   $('set-gps').addEventListener('click', useLocation);

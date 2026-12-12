@@ -55,6 +55,7 @@
 
   <!-- 3. Name and email (for competitions and future content); can be skipped -->
   <section id="screen-email" class="screen email" aria-label="Sign in">
+    <button id="email-lang" class="lang-float" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="lang-other"></span></button>
     <form id="email-form" class="email-card" novalidate>
       <h2 class="email-title" data-t="emailTitle"></h2>
       <p class="email-why" data-t="emailWhy"></p>
@@ -89,9 +90,10 @@
         <h2 class="menu-title" data-t="menuTitle"></h2>
         <div id="menu-user" class="menu-user"></div>
       </div>
+      <!-- Switches between Arabic and English straight away; shows the other language's name -->
       <button id="menu-lang" class="bar-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
-        <span data-t="language"></span>
+        <span class="lang-other"></span>
       </button>
     </header>
     <div id="app-grid" class="app-grid"></div>

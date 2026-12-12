@@ -146,6 +146,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lang-btn:hover, .lang-btn:focus-visible { border-color: var(--gold); background: var(--gold-soft); outline: none; }
 .lang-name { font-size: clamp(1.8rem, 5vmin, 2.6rem); font-weight: 600; }
 
+/* Language switch in the corner of the sign-up screen */
+.lang-float {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  inset-inline-end: 12px;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff;
+  font-size: 1rem; z-index: 2;
+}
+.lang-float:active, .lang-float:hover { border-color: var(--gold); background: var(--gold-soft); }
+.lang-float svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
 /* 3. Name and email */
 .email {
   align-items: center;

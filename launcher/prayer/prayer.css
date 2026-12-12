@@ -25,7 +25,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 body.kiosk { -webkit-user-select: none; user-select: none; }
-body.kiosk #settings-btn { visibility: hidden; }
+body.kiosk #settings-btn { display: none; }
+.bar-end { display: flex; gap: 2px; flex: none; }
 button, select { font: inherit; color: inherit; }
 
 /* Header */

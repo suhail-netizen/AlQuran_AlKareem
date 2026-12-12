@@ -327,6 +327,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupLayerSwitch('theme-toggle', 'quran.showThemes', '--theme-display', tx('التلوين الموضوعي', 'Thematic colours'));
   setupOffline();
   setupIdle();
+  $('lang-btn').addEventListener('click', () => {
+    try { localStorage.setItem('app.lang', EN ? 'ar' : 'en'); } catch (e) { /* ignore */ }
+    location.reload();               // the page number is kept in the #hash
+  });
   if (FROM_LAUNCHER) {
     $('home-btn').hidden = false;
     $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
