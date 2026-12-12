@@ -60,10 +60,25 @@ button, select { font: inherit; color: inherit; }
   grid-template-columns: 1fr;
   align-content: start;
 }
-@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
-  .content { grid-template-columns: minmax(320px, 2fr) 3fr; align-content: stretch; overflow: hidden; }
-  .month { display: flex; flex-direction: column; min-height: 0; }
-  .table-wrap { flex: 1; min-height: 0; }
+/* Today or the month fills the page; the buttons on top switch between them */
+.content { grid-template-rows: auto 1fr; justify-items: center; }
+.content > .card { width: min(100%, 760px); }
+.content > .today { align-self: start; }
+body:not([data-view="month"]) .content > .month, body[data-view="month"] .content > .today.card { display: none; }
+.month { display: flex; flex-direction: column; min-height: 0; }
+.month .table-wrap { flex: 1; min-height: 0; max-height: none; }
+body[data-view="month"] .content { overflow: hidden; }
+.views { display: flex; width: min(100%, 420px); padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.view-btn { flex: 1; min-height: 48px; border: none; border-radius: 10px; background: none; font-size: 1.05rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+.view-btn[aria-selected="true"] { background: var(--green); color: #fff; }
+/* Today: next prayer beside the list when the screen is wide */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .content > .today.card { width: min(100%, 1100px); display: grid; grid-template-columns: 1fr 1.3fr; column-gap: 32px; align-content: start; }
+  .today .dates, .today .next { grid-column: 1; }
+  .today .list-head, .today .times { grid-column: 2; }
+  .today .list-head { grid-row: 1; }
+  .today .times { grid-row: 1 / span 3; align-self: start; }
+  .today .list-head:not([hidden]) + .times { grid-row: 2 / span 2; }
 }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); padding: clamp(14px, 3vw, 24px); }
 
@@ -90,13 +105,15 @@ button, select { font: inherit; color: inherit; }
 @media (prefers-color-scheme: dark) { .times .ends { color: #9cc4dc; } }
 .times li.is-next { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
 .times .time { font-variant-numeric: tabular-nums; }
+/* The last third of the night: not a prayer, so softer, in the end-time blue */
+.times li.extra { border-style: dashed; color: #3b6a86; font-size: 1rem; }
+@media (prefers-color-scheme: dark) { .times li.extra { color: #9cc4dc; } }
 
 /* Month */
 .month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .month-head h2 { font-size: clamp(1rem, 2.6vmin, 1.2rem); text-align: center; flex: 1; }
 .nav { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: none; font-size: 1.6rem; cursor: pointer; line-height: 1; }
-.table-wrap { overflow: auto; max-height: 60vh; border-radius: 12px; border: 1px solid var(--line); }
-@media (min-width: 1000px) and (min-aspect-ratio: 5/4) { .table-wrap { max-height: none; } }
+.table-wrap { overflow: auto; border-radius: 12px; border: 1px solid var(--line); }
 .month-table { width: 100%; border-collapse: collapse; font-size: clamp(0.8rem, 1.9vmin, 0.95rem); font-variant-numeric: tabular-nums; }
 .month-table th, .month-table td { padding: 8px 6px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--line); }
 .month-table th { position: sticky; top: 0; background: var(--green); color: #fff; font-weight: 600; z-index: 1; }

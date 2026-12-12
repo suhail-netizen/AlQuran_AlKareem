@@ -92,12 +92,17 @@
     ar: { fajr: 'ينتهي بالشروق', maghrib: 'ينتهي بغياب الشفق الأحمر', isha: 'ينتهي بمنتصف الليل' },
     en: { fajr: 'Ends at sunrise', maghrib: 'Ends when the red twilight fades', isha: 'Ends at midnight' },
   };
-  // Midnight (منتصف الليل): halfway between sunset and the next sunrise; or, if chosen, halfway
-  // between Maghrib and the next Fajr (another common definition).
+  // The night, for midnight (منتصف الليل) and its last third (الثلث الأخير): from sunset to the next
+  // sunrise; or, if chosen, from Maghrib to the next Fajr (another common definition).
   const MIDNIGHT = [
-    ['sunrise', 'منتصف ما بين الغروب والشروق', 'Halfway from sunset to sunrise'],
-    ['fajr', 'منتصف ما بين المغرب والفجر', 'Halfway from Maghrib to Fajr'],
+    ['sunrise', 'من الغروب إلى الشروق', 'From sunset to sunrise'],
+    ['fajr', 'من المغرب إلى الفجر', 'From Maghrib to Fajr'],
   ];
+  // Shown in today's list after Isha (not a prayer time).
+  const LAST_THIRD = {
+    ar: { name: 'الثلث الأخير من الليل (القيام)', starts: 'يبدأ' },
+    en: { name: 'Last third of the night (Qiyam)', starts: 'Starts' },
+  };
   const NAMES = {
     ar: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', shafaq: 'غياب الشفق الأحمر', isha: 'العشاء', midnight: 'منتصف الليل', jumuah: 'الجمعة' },
     en: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', shafaq: 'Red twilight ends', isha: 'Isha', midnight: 'Midnight', jumuah: "Jumu'ah" },
@@ -274,6 +279,8 @@
     const start = s.midnight === 'fajr' ? t.maghrib : new Date(t.maghrib.getTime() - extra * 60000);
     const end = s.midnight === 'fajr' ? next.fajr : next.sunrise;
     out.midnight = new Date(start.getTime() + Math.round((end - start) / 2 / 60000) * 60000);
+    // The last third of the night (الثلث الأخير، وقت القيام): the same night split in three, from the start of its last third.
+    out.lastThird = new Date(start.getTime() + Math.round((end - start) * 2 / 3 / 60000) * 60000);
     return out;
   }
 
@@ -335,7 +342,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, SHAFAQ, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
