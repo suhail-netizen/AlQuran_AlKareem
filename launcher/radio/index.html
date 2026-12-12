@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3636">
+  <title>الإذاعة</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../theme.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="radio.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="home-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span data-t="home"></span>
+    </button>
+    <div class="bar-title">
+      <h1 data-t="title"></h1>
+      <div class="bar-sub" data-t="subtitle"></div>
+    </div>
+    <button id="lang-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      <span id="lang-other"></span>
+    </button>
+  </header>
+
+  <main class="content">
+    <p id="offline" class="offline" role="status" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18"/></svg>
+      <span data-t="offline"></span>
+    </p>
+
+    <div class="side">
+    <!-- Now playing -->
+    <section class="card player" aria-live="polite">
+      <button id="play" class="play" type="button">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+      <div class="np">
+        <div id="np-state" class="np-state"></div>
+        <div id="np-name" class="np-name"></div>
+        <div id="np-sub" class="np-sub"></div>
+        <div id="np-src" class="np-src"></div>
+      </div>
+      <button id="np-fav" class="fav big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+      <div class="vol">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg>
+        <input id="volume" type="range" min="0" max="100" step="5" dir="ltr">
+      </div>
+    </section>
+
+    <!-- Favourites -->
+    <section id="fav-card" class="card" hidden>
+      <h2 data-t="favs"></h2>
+      <ul id="fav-list" class="stations"></ul>
+    </section>
+    </div>
+
+    <!-- All stations -->
+    <section id="all-card" class="card">
+      <h2 data-t="all"></h2>
+      <div class="tools">
+        <input id="search" class="search" type="search" autocomplete="off">
+        <div id="chips" class="chips" role="tablist"></div>
+      </div>
+      <p id="list-msg" class="message" hidden></p>
+      <ul id="list" class="stations"></ul>
+    </section>
+
+    <!-- Where the stations come from -->
+    <section class="card source">
+      <h2 data-t="sourceTitle"></h2>
+      <dl class="src">
+        <div><dt data-t="srcSaudi"></dt><dd data-t="srcSaudiText"></dd></div>
+        <div><dt data-t="srcOthers"></dt><dd data-t="srcOthersText"></dd></div>
+        <div><dt data-t="srcList"></dt><dd id="s-list"></dd></div>
+        <div><dt data-t="srcNeeds"></dt><dd data-t="srcNeedsText"></dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <audio id="audio" preload="none"></audio>
+  <script src="radio-core.js"></script>
+  <script src="radio.js"></script>
+</body>
+</html>
