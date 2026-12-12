@@ -103,21 +103,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex; flex-direction: column;
 }
 .prayer-cells li {
-  display: flex; align-items: baseline; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px;
   padding: clamp(3px, 0.8vmin, 7px) 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 .prayer-cells li:last-child { border-bottom: none; }
-.prayer-cells li.sunrise { color: #a9cde3; }   /* Sunrise and Midnight: end of Fajr / Isha */
-.prayer-cells li.sunrise .pc-en { opacity: 0.85; }
+.prayer-cells .pc-end { flex-basis: 100%; font-size: clamp(0.72rem, 1.7vmin, 0.88rem); color: #a9cde3; font-weight: 400; }   /* when the prayer's time ends */
 .prayer-cells li.next { color: var(--gold); font-weight: 700; }
+.prayer-cells li > span { white-space: nowrap; }
 .pc-name { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); }
 .pc-en { font-size: clamp(0.7rem, 1.6vmin, 0.85rem); opacity: 0.6; margin-inline-end: auto; }
 .pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; direction: ltr; }
 /* Short, wide screens: the list in two columns so the welcome screen still fits */
 @media (max-height: 820px) and (min-aspect-ratio: 1/1) {
-  .prayer-cells { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); column-gap: 32px; width: min(100%, 640px); }
-  .prayer-cells li:nth-child(4) { border-bottom: none; }
+  .prayer-cells { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: 32px; width: min(100%, 720px); }
+  .prayer-cells li:nth-child(3) { border-bottom: none; }
 }
 
 /* 2. Language */
