@@ -95,13 +95,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .prayer-strip[hidden] { display: none; }
 .prayer-next { font-size: clamp(1rem, 2.6vmin, 1.3rem); }
 .prayer-next b { color: var(--gold); }
+.prayer-end-now { font-size: clamp(0.85rem, 2.1vmin, 1.05rem); color: #a9cde3; margin-top: -6px; }   /* the running prayer's end, after Isha */
+.prayer-end-now:empty { display: none; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {
   list-style: none;
-  width: min(100%, 520px);
-  margin: 0 auto;
+  width: max-content; max-width: 100%;
+  margin: 0 auto;                 /* centred as a block, in both languages */
   /* One line per prayer, all the same height, in shared columns: name, time, when it ends */
-  display: grid; grid-template-columns: auto auto 1fr; align-items: stretch;
+  display: grid; grid-template-columns: auto auto auto; align-items: stretch;
 }
 .prayer-cells li { display: contents; }
 .prayer-cells li > span {
@@ -116,7 +118,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .prayer-cells li.next > span:not(.pc-end) { color: var(--gold); font-weight: 700; }
 /* Narrow phones: tighter, so each prayer stays on one line */
 @media (max-width: 520px) {
-  .prayer-cells { grid-template-columns: auto auto 1fr; }
   .prayer-cells li > span { padding-inline: 4px; }
   .prayer-cells .pc-end { font-size: 0.8rem; }
 }
