@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest',

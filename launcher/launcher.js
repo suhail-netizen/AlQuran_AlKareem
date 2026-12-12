@@ -19,6 +19,9 @@
 const SIGNUP = {
   ask: true,
   endpoint: '',
+  // Each tablet also sends a status row (model, screen, battery, Mushaf saved...) at most this
+  // often, to the "Tablets" tab of the same sheet. 0 turns it off.
+  statusEveryMinutes: 60,
 };
 
 const APPS = [
@@ -174,7 +177,10 @@ function submitEmail(e) {
   if (!$('consent-input').checked) return fail(null, 'errConsent');
   session = { name, email };
   store.set('app.user', JSON.stringify(session));
-  queueSignup({ name, email, lang, consent: true, time: new Date().toISOString(), device: store.get('app.device') });
+  queueSignup({
+    kind: 'signup', name, email, lang, consent: true, time: new Date().toISOString(), device: store.get('app.device'),
+    model: deviceInfo.model, android: deviceInfo.android, screen: deviceInfo.screen, inches: deviceInfo.inches,
+  });
   document.activeElement.blur();
   show('menu');
 }
@@ -182,7 +188,8 @@ function submitEmail(e) {
 // Sign-ups wait in localStorage (app.outbox) until they reach the Google Sheet, so none are lost offline.
 function readOutbox() { try { return JSON.parse(store.get('app.outbox', '[]')) || []; } catch (e) { return []; } }
 function queueSignup(entry) {
-  const box = readOutbox();
+  // Only the newest tablet status is worth sending: drop older ones still waiting.
+  const box = entry.kind === 'tablet' ? readOutbox().filter((e) => e.kind !== 'tablet') : readOutbox();
   box.push(entry);
   store.set('app.outbox', JSON.stringify(box.slice(-2000)));
   flushOutbox();
@@ -204,6 +211,71 @@ async function flushOutbox() {
     }
   } catch (e) { /* offline or blocked: try again later */ }
   flushing = false;
+}
+
+// ---- Tablet details (no personal data) ----
+// Read once at start; sent with each sign-up and in the hourly status row. Android counts screen
+// sizes in "dp" of about 1/160 inch, so the diagonal in CSS pixels / 160 estimates the screen in inches.
+let deviceInfo = {};
+async function readDevice() {
+  const info = {};
+  const ua = navigator.userAgent;
+  const m = ua.match(/Android ([\d.]+);\s*([^;)]+)?/);
+  info.android = m ? m[1] : '';
+  info.model = m && m[2] && m[2] !== 'K' ? m[2].replace(/\s*Build\/.*$/, '').trim() : '';
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']);
+      if (h.model) info.model = h.model;
+      if (h.platformVersion && navigator.userAgentData.platform === 'Android') info.android = h.platformVersion;
+      if (!info.android) info.platform = navigator.userAgentData.platform;
+    }
+  } catch (e) { /* not offered */ }
+  if (!m && !info.platform) info.platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  const w = screen.width, h = screen.height, dpr = window.devicePixelRatio || 1;
+  info.screen = `${Math.max(w, h)}x${Math.min(w, h)}`;
+  info.pixels = `${Math.round(Math.max(w, h) * dpr)}x${Math.round(Math.min(w, h) * dpr)}`;
+  info.dpr = Math.round(dpr * 100) / 100;
+  info.inches = Math.round((Math.hypot(w, h) / 160) * 10) / 10;
+  info.orientation = (screen.orientation && screen.orientation.type) || (w > h ? 'landscape' : 'portrait');
+  info.memoryGB = navigator.deviceMemory || '';
+  info.cores = navigator.hardwareConcurrency || '';
+  try {
+    const est = await navigator.storage.estimate();
+    info.storageUsedMB = Math.round(est.usage / 1048576);
+    info.storageQuotaMB = Math.round(est.quota / 1048576);
+  } catch (e) { /* not offered */ }
+  try {
+    const b = await navigator.getBattery();
+    info.battery = Math.round(b.level * 100);
+    info.charging = b.charging;
+  } catch (e) { /* not offered */ }
+  // Fully Kiosk's JavaScript interface (Settings -> Advanced Web Settings -> Enable JavaScript Interface).
+  if (window.fully) {
+    const call = (fn) => { try { return typeof window.fully[fn] === 'function' ? window.fully[fn]() : ''; } catch (e) { return ''; } };
+    info.fullyId = call('getDeviceId');
+    info.fullyName = call('getDeviceName');
+    if (info.battery === undefined) info.battery = call('getBatteryLevel');
+    if (!info.android) info.android = call('getAndroidVersion');
+  }
+  return info;
+}
+
+async function mushafPagesSaved() {
+  const app = APPS.find((a) => a.offline);
+  try { return app && (await caches.has(app.offline.cache)) ? (await (await caches.open(app.offline.cache)).keys()).length : 0; } catch (e) { return ''; }
+}
+
+async function sendStatus() {
+  if (!SIGNUP.statusEveryMinutes) return;
+  const last = parseInt(store.get('app.lastStatus', '0'), 10) || 0;
+  if (Date.now() - last < SIGNUP.statusEveryMinutes * 60000) return;
+  store.set('app.lastStatus', String(Date.now()));
+  deviceInfo = await readDevice();
+  queueSignup({
+    kind: 'tablet', time: new Date().toISOString(), device: store.get('app.device'), kiosk: KIOSK, lang,
+    mushafPages: await mushafPagesSaved(), online: navigator.onLine, ...deviceInfo,
+  });
 }
 
 // ---- Clock and dates on the welcome screen ----
@@ -254,6 +326,9 @@ setLang(lang);
 tick();
 setInterval(tick, 15000);
 setupOffline();
+readDevice().then((d) => { deviceInfo = d; }).catch(() => {});
+setTimeout(sendStatus, 20000);                 // after the page settles (and the Mushaf count is known)
+setInterval(sendStatus, 5 * 60000);
 flushOutbox();
 // Coming back from an app keeps the person who signed in (until the welcome screen shows again).
 try { const u = JSON.parse(store.get('app.user', 'null')); if (u === 'skipped' || (u && u.email)) session = u; } catch (e) { /* ignore */ }
