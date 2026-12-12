@@ -9,7 +9,7 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v14';
+const SHELL_VERSION = 'v15';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
@@ -19,7 +19,10 @@ const SHELL_FILES = [
   './fonts/KFGQPC-Hafs-V30.ttf',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png',
   './vendor/swiper-bundle.min.css', './vendor/swiper-bundle.min.js',
+  // Shared light/dark colours from the start screen (site root)
+  '../theme.css', '../theme.js',
 ];
+const SHARED = ['../theme.css', '../theme.js'].map((u) => new URL(u, self.registration.scope).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -61,7 +64,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(staleWhileRevalidate(event, new Request(new URL('./index.html', self.registration.scope))));
     return;
   }
-  if (url.origin === self.location.origin && url.pathname.startsWith(new URL(self.registration.scope).pathname)) {
+  if (SHARED.includes(url.origin + url.pathname)
+      || (url.origin === self.location.origin && url.pathname.startsWith(new URL(self.registration.scope).pathname))) {
     event.respondWith(staleWhileRevalidate(event, req));
   }
 });

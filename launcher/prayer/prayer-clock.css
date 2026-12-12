@@ -3,16 +3,16 @@
 .pk-face { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; }
 .pk-slice { stroke: none; opacity: 0.32; }
 .pk-slice.now { opacity: 0.6; }
-.pk-fajr { fill: #7fb3ff; }
-.pk-dhuhr { fill: #ffd95a; }
-.pk-asr { fill: #ffa94d; }
-.pk-maghrib { fill: #ff7b7b; }
-.pk-isha { fill: #b48cff; }
+.pk-fajr { fill: var(--p-fajr, #7fb3ff); }
+.pk-dhuhr { fill: var(--p-dhuhr, #ffd95a); }
+.pk-asr { fill: var(--p-asr, #ffa94d); }
+.pk-maghrib { fill: var(--p-maghrib, #ff7b7b); }
+.pk-isha { fill: var(--p-isha, #b48cff); }
 .pk-hour { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2.5; }
 .pk-min { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
 .pk-num { fill: rgba(255, 255, 255, 0.75); font-size: 17px; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
-.pk-prayer { stroke: #4cd17a; stroke-width: 5; stroke-linecap: round; }
-.pk-end { stroke: #5aa9e6; stroke-width: 4; stroke-linecap: round; }
+.pk-prayer { stroke: var(--tick-start, #4cd17a); stroke-width: 5; stroke-linecap: round; }
+.pk-end { stroke: var(--end-on-dark, #a9cde3); stroke-width: 4; stroke-linecap: round; }
 .pk-label, .pk-time { fill: #fff; text-anchor: middle; dominant-baseline: central; }
 .pk-label { font-size: 18px; font-weight: 600; }
 .pk-time { font-size: 15px; opacity: 0.8; direction: ltr; unicode-bidi: plaintext; }
@@ -21,5 +21,5 @@
 .pk-hub { fill: var(--gold, #d4af37); }
 .pk-legend { display: flex; justify-content: center; gap: 18px; margin-top: 4px; font-size: clamp(0.75rem, 1.8vmin, 0.9rem); opacity: 0.85; }
 .pk-legend span::before { content: ""; display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-inline-end: 6px; vertical-align: middle; }
-.lg-prayer::before { background: #4cd17a; }
-.lg-end::before { background: #5aa9e6; }
+.lg-prayer::before { background: var(--tick-start, #4cd17a); }
+.lg-end::before { background: var(--end-on-dark, #a9cde3); }

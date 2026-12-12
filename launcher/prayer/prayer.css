@@ -1,18 +1,6 @@
 /* Prayer times app */
-:root {
-  --green: #1a3636;
-  --gold: #d4af37;
-  --gold-soft: rgba(212, 175, 55, 0.16);
-  --cream: #f4f1ea;
-  --ink: #2b2b2b;
-  --muted: #6b6b6b;
-  --line: #e4ddd0;
-  --surface: #fff;
-  --shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-}
-@media (prefers-color-scheme: dark) {
-  :root { --cream: #161a1a; --ink: #ece8df; --muted: #a39f96; --line: #333b3b; --surface: #1f2525; }
-}
+/* Colours come from ../theme.css */
+:root { --shadow: 0 6px 24px rgba(0, 0, 0, 0.12); }
 * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
 html, body { height: 100%; }
 body {
@@ -73,6 +61,7 @@ body[data-view="month"] .content { overflow: hidden; }
 .views { display: flex; width: min(100%, 420px); padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .view-btn { flex: 1; min-height: 48px; border: none; border-radius: 10px; background: none; font-size: 1.05rem; font-weight: 600; cursor: pointer; color: var(--muted); }
 .view-btn[aria-selected="true"] { background: var(--green); color: #fff; }
+:root[data-theme="dark"] .view-btn[aria-selected="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
 /* Today: next prayer beside the list when the screen is wide */
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .content > .today.card { width: min(100%, 1100px); display: grid; grid-template-columns: 1fr 1.3fr; column-gap: 32px; align-content: start; }
@@ -86,13 +75,11 @@ body[data-view="month"] .content { overflow: hidden; }
 
 /* Today */
 .dates { text-align: center; }
-.hijri { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--green); }
-@media (prefers-color-scheme: dark) { .hijri { color: var(--gold); } }
+.hijri { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--title); }
 .greg { color: var(--muted); margin-top: 2px; }
 .next { text-align: center; margin: clamp(14px, 3vh, 26px) 0; }
 .next-label { color: var(--muted); font-size: 0.95rem; }
-.next-name { font-size: clamp(2rem, 7vmin, 3.2rem); font-weight: 700; color: var(--green); line-height: 1.25; }
-@media (prefers-color-scheme: dark) { .next-name { color: var(--gold); } }
+.next-name { font-size: clamp(2rem, 7vmin, 3.2rem); font-weight: 700; color: var(--title); line-height: 1.25; }
 .next-time { font-size: clamp(1.3rem, 4vmin, 1.8rem); }
 .next-left { margin-top: 6px; display: inline-block; padding: 4px 14px; border-radius: 20px; background: var(--gold-soft); font-variant-numeric: tabular-nums; }
 .times { list-style: none; display: grid; gap: 6px; }
@@ -102,20 +89,20 @@ body[data-view="month"] .content { overflow: hidden; }
 }
 /* When Fajr, Maghrib and Isha end (sunrise, red twilight, midnight): a soft blue second line */
 .times li { flex-wrap: wrap; }
-.times .ends { flex-basis: 100%; font-size: 0.85rem; color: #3b6a86; margin-top: 2px; }
-.times li.is-next .ends { color: #cfe4f0; }
-@media (prefers-color-scheme: dark) { .times .ends { color: #9cc4dc; } }
+.times .ends { flex-basis: 100%; font-size: 0.85rem; color: var(--end); margin-top: 2px; }
+.times li.is-next .ends { color: var(--end-on-dark); }
 .times li.is-next { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+/* Dark pages: a gold outline instead of teal, which would hardly show on a dark card */
+:root[data-theme="dark"] .times li.is-next { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+:root[data-theme="dark"] .times li.is-next .ends { color: var(--end); }
 .times .time { font-variant-numeric: tabular-nums; }
 /* Countdown to the end of the running prayer's time */
 .times .ends .left { font-weight: 700; }
-.times li.is-current { border-color: #3b6a86; }
-.cur-end { margin-top: 8px; color: #3b6a86; font-size: 0.95rem; font-weight: 600; }
+.times li.is-current { border-color: var(--end); }
+.cur-end { margin-top: 8px; color: var(--end); font-size: 0.95rem; font-weight: 600; }
 .cur-end:empty { display: none; }
-@media (prefers-color-scheme: dark) { .cur-end { color: #9cc4dc; } }
 /* The last third of the night: not a prayer, so softer, in the end-time blue */
-.times li.extra { border-style: dashed; color: #3b6a86; font-size: 1rem; }
-@media (prefers-color-scheme: dark) { .times li.extra { color: #9cc4dc; } }
+.times li.extra { border-style: dashed; color: var(--end); font-size: 1rem; }
 
 /* Month */
 .month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -141,8 +128,7 @@ body[data-view="month"] .content { overflow: hidden; }
 .settings h2 { font-size: 1.25rem; }
 .row { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
 .row select { font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; }
-.link { align-self: flex-start; background: none; border: none; color: #8a6d12; text-decoration: underline; cursor: pointer; padding: 2px 0; }
-@media (prefers-color-scheme: dark) { .link { color: var(--gold); } }
+.link { align-self: flex-start; background: none; border: none; color: var(--gold-ink); text-decoration: underline; cursor: pointer; padding: 2px 0; }
 .hint { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 .hint:empty { display: none; }
 .primary { margin-top: 4px; padding: 14px; border: none; border-radius: 12px; background: var(--green); color: #fff; font-weight: 600; font-size: 1.05rem; cursor: pointer; }
@@ -152,13 +138,16 @@ body[data-view="month"] .content { overflow: hidden; }
 .list-head[hidden] { display: none; }
 
 /* Place picker in settings */
-.cur-place { font-weight: 400; font-size: 1.05rem; color: var(--green); }
+.cur-place { font-weight: 400; font-size: 1.05rem; color: var(--title); }
 .city-search { font: inherit; font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; color: inherit; }
 .city-list { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
 .city-list li { padding: 11px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-weight: 400; display: flex; justify-content: space-between; gap: 8px; }
 .city-list li:last-child { border-bottom: none; }
 .city-list li small { color: var(--muted); }
-.city-list li.chosen { background: var(--gold-soft, rgba(212,175,55,.18)); font-weight: 600; }
+.city-list li.chosen { background: var(--gold-soft); font-weight: 600; }
 .city-list li.more { color: var(--muted); cursor: default; font-size: 0.85rem; }
-@media (prefers-color-scheme: dark) { .cur-place { color: var(--gold); } .city-search { background: transparent; } }
+:root[data-theme="dark"] .city-search { background: transparent; }
 
+
+/* Name cell with its prayer-colour dot */
+.times .name { display: inline-flex; align-items: center; }

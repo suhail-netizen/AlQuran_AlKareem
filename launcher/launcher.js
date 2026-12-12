@@ -83,6 +83,8 @@ const T = {
     hello: (n) => `مرحبًا ${n}`,
     yourDetails: 'بياناتك', notSigned: 'لم تسجّل اسمك وبريدك بعد.', signUp: 'التسجيل', change: 'تعديل',
     prayerSettings: 'مواقيت الصلاة', prayerSettingsWhy: 'المدينة وطريقة الحساب ومذهب العصر والتقويم الهجري.', open: 'فتح',
+    themeTitle: 'المظهر', themeWhy: 'ألوان التطبيقات: حسب إعداد الجهاز، أو فاتح دائمًا، أو داكن دائمًا.',
+    themeAuto: 'حسب الجهاز', themeLight: 'فاتح', themeDark: 'داكن',
     deleteTitle: 'حذف بياناتي',
     deleteWhy: 'يحذف من هذا الجهاز اسمك وبريدك ولغتك وموضع قراءتك وإعداداتك، ويحذف تسجيلك من قائمتنا. يبقى المصحف المحفوظ على الجهاز.',
     deleteBtn: 'حذف بياناتي', deleteSure: 'هل أنت متأكد؟ لا يمكن التراجع عن الحذف.', deleteYes: 'نعم، احذف', cancel: 'إلغاء',
@@ -99,6 +101,8 @@ const T = {
     hello: (n) => `Welcome, ${n}`,
     yourDetails: 'Your details', notSigned: 'You have not entered your name and email yet.', signUp: 'Sign up', change: 'Change',
     prayerSettings: 'Prayer times', prayerSettingsWhy: 'City, calculation method, Asr and Hijri calendar.', open: 'Open',
+    themeTitle: 'Appearance', themeWhy: 'Colours of the apps: follow the tablet’s setting, always light, or always dark.',
+    themeAuto: 'Follow tablet', themeLight: 'Light', themeDark: 'Dark',
     deleteTitle: 'Delete my data',
     deleteWhy: 'Removes your name, email, language, reading place and settings from this tablet, and removes your sign-up from our list. The saved Mushaf stays on the tablet.',
     deleteBtn: 'Delete my data', deleteSure: 'Are you sure? This cannot be undone.', deleteYes: 'Yes, delete', cancel: 'Cancel',
@@ -264,6 +268,13 @@ function showSettings() {
   $('set-signup').textContent = signed ? T[lang].change : T[lang].signUp;
   $('set-confirm').hidden = true;
   $('set-delete').hidden = false;
+  showTheme();
+}
+
+// Appearance: follow the tablet (default), light or dark, for every app (theme.js).
+function showTheme() {
+  const m = window.Theme ? Theme.get() : 'auto';
+  document.querySelectorAll('#set-theme [data-theme-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeMode === m)));
 }
 
 // "Delete my data": the only thing that removes what the user saved. Tablet setup from the Start URL
@@ -440,6 +451,7 @@ function tick() {
       if (p === n.next) li.className = 'next';
       li.innerHTML = '<span class="pc-name"></span><span class="pc-time"></span>';
       li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.listDay);
+      li.querySelector('.pc-name').prepend(Object.assign(document.createElement('i'), { className: `p-dot ${p}` }));   // colour as on the prayer clock
       li.querySelector('.pc-time').textContent = Prayer.formatTime(n.listTimes[p], L, s);
       // Name, start time, then when its time ends, all on one line (see Prayer.SPAN_END).
       const end = Prayer.SPAN_END[p];
@@ -513,6 +525,10 @@ $('settings-lang').addEventListener('click', () => { toggleLang(); showSettings(
 $('set-signup').addEventListener('click', () => show('email'));
 $('set-delete').addEventListener('click', () => { $('set-confirm').hidden = false; $('set-delete').hidden = true; });
 $('set-delete-no').addEventListener('click', showSettings);
+document.querySelectorAll('#set-theme [data-theme-mode]').forEach((b) => b.addEventListener('click', () => {
+  if (window.Theme) Theme.set(b.dataset.themeMode);
+  showTheme();
+}));
 $('set-delete-yes').addEventListener('click', deleteMyData);
 $('email-lang').addEventListener('click', toggleLang);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
