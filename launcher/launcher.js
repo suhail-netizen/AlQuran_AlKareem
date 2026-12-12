@@ -68,6 +68,18 @@ const APPS = [
     // Shows the temperature and sky under the tile (last saved forecast).
     status: () => (window.Weather ? Weather.short(lang) : ''),
   },
+  {
+    id: 'radio',
+    url: 'radio/',
+    icon: 'radio/icon.svg',
+    name: { ar: 'الإذاعة', en: 'Radio' },
+    desc: {
+      ar: 'إذاعة القرآن الكريم من السعودية وإذاعات القرّاء والتفسير والأذكار (تحتاج إلى الإنترنت)',
+      en: 'Saudi Quran Radio plus reciter, tafsir and adhkar stations (needs the internet)',
+    },
+    // Shows the last station played under the tile.
+    status: () => (window.Radio ? Radio.short(lang) : ''),
+  },
 ];
 
 const T = {
