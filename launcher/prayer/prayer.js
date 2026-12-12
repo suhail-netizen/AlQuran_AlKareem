@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Prayer times app: today's times with a countdown, a month table with Hijri dates, and settings.
 // Calculation and settings: prayer-core.js. Language and kiosk mode come from the start screen.
-// Settings open from the Settings button, from the welcome screen's Settings button (prayer/#settings),
+// Settings open from the Settings button, from the Settings button on the Prayer times tile in the apps menu (prayer/#settings),
 // or by holding the title for 3 seconds.
 // ------------------------------------------------------------------
 (function () {

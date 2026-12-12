@@ -50,12 +50,14 @@ const APPS = [
     },
     // Shows the next prayer under the tile.
     status: () => nextPrayerText(),
+    // Small Settings button on the tile: city, method, Asr and Hijri calendar.
+    settings: 'prayer/#settings',
   },
 ];
 
 const T = {
   ar: {
-    home: 'الرئيسية', language: 'اللغة', menuTitle: 'التطبيقات',
+    home: 'الرئيسية', language: 'اللغة', settings: 'الإعدادات', menuTitle: 'التطبيقات',
     offlineReady: 'محفوظ للقراءة دون اتصال', offlinePart: (n, t) => `محفوظ ${ar(n)} من ${ar(t)} صفحة دون اتصال`,
     emailTitle: 'سجّل اسمك وبريدك الإلكتروني',
     emailWhy: 'لنرسل لك المسابقات والمحتوى الجديد. يمكنك التخطي والمتابعة دون تسجيل.',
@@ -66,7 +68,7 @@ const T = {
     hello: (n) => `مرحبًا ${n}`,
   },
   en: {
-    home: 'Home', language: 'Language', menuTitle: 'Apps',
+    home: 'Home', language: 'Language', settings: 'Settings', menuTitle: 'Apps',
     offlineReady: 'Saved for offline reading', offlinePart: (n, t) => `${n} of ${t} pages saved for offline reading`,
     emailTitle: 'Enter your name and email',
     emailWhy: 'So we can send you competitions and new content. You can skip this and continue without signing up.',
@@ -133,6 +135,8 @@ function toggleLang() {
   showUser();
 }
 
+const GEAR = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+
 function renderApps() {
   const grid = $('app-grid');
   grid.replaceChildren();
@@ -146,7 +150,17 @@ function renderApps() {
     a.querySelector('.app-name').textContent = app.name[lang];
     a.querySelector('.app-desc').textContent = app.desc[lang];
     a.addEventListener('click', () => a.classList.add('opening'));
-    grid.appendChild(a);
+    if (!app.settings) { grid.appendChild(a); continue; }
+    const cell = document.createElement('div');
+    cell.className = 'app-cell';
+    const g = document.createElement('a');
+    g.className = 'app-gear';
+    g.href = app.settings;
+    g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg><span></span>`;
+    g.querySelector('span').textContent = T[lang].settings;
+    g.setAttribute('aria-label', `${T[lang].settings} · ${app.name[lang]}`);
+    cell.append(a, g);
+    grid.appendChild(cell);
   }
   refreshOffline();
 }
@@ -373,7 +387,7 @@ function setupOffline() {
 }
 
 // ---- Start ----
-$('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#prayer-settings')) show('lang'); });
+$('screen-welcome').addEventListener('click', () => show('lang'));
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => { session = 'skipped'; store.set('app.user', '"skipped"'); show('menu'); });
