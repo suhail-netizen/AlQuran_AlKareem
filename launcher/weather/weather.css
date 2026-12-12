@@ -94,3 +94,12 @@ button { font: inherit; color: inherit; }
 .d-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #6fb7e8, #f0b44a); }
 [dir="rtl"] .d-bar i { background: linear-gradient(270deg, #6fb7e8, #f0b44a); }
 @media (max-width: 420px) { .days li { grid-template-columns: minmax(4.5em, 1fr) 34px 2.6em 2.6em minmax(40px, 1.5fr) 2.6em; gap: 5px; font-size: 0.9rem; } }
+
+/* Data source */
+.src { display: grid; gap: 8px; }
+.src div { display: grid; grid-template-columns: minmax(9em, 1fr) 2.2fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.src div:last-child { border-bottom: none; }
+.src dt { color: var(--muted); font-size: 0.9rem; }
+.src dd { font-size: 0.95rem; line-height: 1.5; }
+[dir="rtl"] #s-coords { text-align: right; }
+@media (max-width: 480px) { .src div { grid-template-columns: 1fr; gap: 2px; } }
