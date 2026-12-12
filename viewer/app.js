@@ -353,8 +353,7 @@ const pending = new Map();      // page -> Promise
 const PAGE_EXTRA_CSS = `
   .text * { pointer-events: none; }            /* glyphs sit above the ayah outlines: let taps through */
   .text .ayahPolygon { pointer-events: all; cursor: pointer; transition: fill-opacity .15s; }
-  .ayahPolygon:hover { fill: #d4af37; fill-opacity: .12; }
-  /* Ruku/khatm marker layers: every page carries all three, the radio group sets
+    /* Ruku/khatm marker layers: every page carries all three, the radio group sets
      --standard-display / --pagetheme-display / --ramadan-display on <body> so at most one shows.
      Ramadan also draws the تراويح/تهجد label above its circle and the الليلة banner at the page top. */
   .marker-fill-standard { display: var(--standard-display, none); }
@@ -363,6 +362,8 @@ const PAGE_EXTRA_CSS = `
   /* Thematic colouring: the tinted layer under the text; --theme-display from its menu switch. */
   .text svg.theme-layer { display: var(--theme-display, block); }
   .ayahPolygon.selected { fill: #d4af37; fill-opacity: .35; }
+  .ayahPolygon.pressing { fill: #d4af37; fill-opacity: .2; }
+  :host, svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 `;
 
 function loadPageContent(p) {
@@ -421,13 +422,39 @@ function fitPage(p) {
 
 let selected = null;            // { surah, ayah, page }
 
+// An ayah's details open on a long press (about half a second), so a tap or a swipe to turn the page
+// never opens them by mistake. Moving the finger or lifting it early cancels.
+const LONG_PRESS_MS = 500;
 function bindSvgInteractions(root, page) {
-  root.addEventListener('click', (e) => {
-    const poly = e.target.closest && e.target.closest('.ayahPolygon');
-    if (!poly) return;
-    e.stopPropagation();
-    selectAyah(+poly.getAttribute('surah'), +poly.getAttribute('ayah'), page);
+  let timer = null, glow = null, start = null, poly = null, fired = false;
+  const cancel = () => {
+    clearTimeout(timer); clearTimeout(glow); timer = glow = null;
+    if (poly) poly.classList.remove('pressing');
+    poly = null;
+  };
+  root.addEventListener('pointerdown', (e) => {
+    cancel();
+    fired = false;
+    const target = e.target.closest && e.target.closest('.ayahPolygon');
+    if (!target || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    poly = target;
+    start = { x: e.clientX, y: e.clientY };
+    glow = setTimeout(() => poly && poly.classList.add('pressing'), 150);
+    timer = setTimeout(() => {
+      fired = true;
+      const p = poly;
+      cancel();
+      if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) { /* ignore */ } }
+      selectAyah(+p.getAttribute('surah'), +p.getAttribute('ayah'), page);
+    }, LONG_PRESS_MS);
   });
+  root.addEventListener('pointermove', (e) => {
+    if (poly && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => root.addEventListener(ev, cancel));
+  // The click that ends a long press must not reach the reader, which would close the sheet again.
+  root.addEventListener('click', (e) => { if (fired) { e.stopPropagation(); fired = false; } });
+  root.addEventListener('contextmenu', (e) => e.preventDefault());
   if (selected && selected.page === page) highlight(selected);
 }
 

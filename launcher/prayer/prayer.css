@@ -117,3 +117,7 @@ button, select { font: inherit; color: inherit; }
 .hint { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 .hint:empty { display: none; }
 .primary { margin-top: 4px; padding: 14px; border: none; border-radius: 12px; background: var(--green); color: #fff; font-weight: 600; font-size: 1.05rem; cursor: pointer; }
+
+/* "Tomorrow's times" above the list after Isha */
+.list-head { font-size: 0.95rem; font-weight: 600; opacity: 0.7; margin: 4px 4px 8px; }
+.list-head[hidden] { display: none; }

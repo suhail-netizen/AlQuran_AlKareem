@@ -125,12 +125,88 @@
     return { y: get('year'), m: get('month'), d: get('day') };
   }
 
+  // ---- Hijri calendars, calculated here so they don't depend on the browser's Intl calendar support ----
+  // (Android WebView can format the Hijri day and year but show Gregorian month names and "BC").
+  // Umm al-Qura: the official table of month lengths for 1343-1500 AH (1924-2077), from
+  // hijri-converter (MIT, see vendor/HIJRI-CONVERTER-LICENSE). Each month is 2 bits: length - 28.
+  const UQ_FIRST_YEAR = 1343;
+  const UQ_START = 23999 - 40588;   // 1 Muharram 1343 as days since 1970-01-01 (reduced Julian day 23999)
+  const UQ_MONTHS = 1896;
+  const UQ_BITS =
+    'j9l2kmcpj6cth9iqd5klkqd5j6d5p6cqhpj5j9kpimj9j6cpj9j9cpj9j6cpj9ipj9cpj6cqkpcmjacmb6cpj6kpj6cpj6cpj6cp' +
+    'l6col6cpj6kpj6cpj6cpj6cpl6cqd6cpj6cpcpl6cpcqcpj6d6cqbacpiqb5l6cpcpkqj6cpipj6cqcpj6cqcmcpkqb6cqcpj6cp' +
+    'j6d5jad5j6d5j6cqd6cpj6cpjacpkpcpj6d5j6cqj5cpl6cpd6d6b6cqj5j6d6cpj6d6cpj6d6j5j6j6cmcqj6b6d9j5iqd9ipd6' +
+    'j6cpj6j6cpj6j6cmd6j6b6d9j5j6j9ipd6kpcmj9kmb6kpj5j9kpj5j9j9j5j6kpipj9kpipl9ipbaj9cll6j6b6d6j5j6d6d6b6' +
+    'd6j5j6j9ipd9kpcmj9kmcpj9j6b6kpj5j9kpipj9kmcpj9j6cpj9kmcmjab5j6kpipjacpcpkqcmcpkpj6cpkpkmcpl6b5jad5ip' +
+    'l6cpcqd6cmcqd6cmcqd6b6cqj5j6d9cpiqj6cpd6d6cmcqj6b5kqj5iqd9ipd6j6cmj6j6cpj6d6cmd6j6b6d9j5iqkpipj9kpcp' +
+    'j9j6cmj9kmb9jab5j9kpj5j9j9ipj9kpcpjacmb6kqb5j9l5ipkqcpcpkpkmcpj9kpcpkqcmb9l6b5kqd5iqcqipj6d6cpcqd6cm' +
+    'cqj6b6d6j5j6d6d5j6d6ipiqd9cmcqj6b6d9j5j6j9cpj6j6cpj6d6ipcqg';
+  let uqStarts = null;
+  function uqTable() {
+    if (uqStarts) return uqStarts;
+    const A32 = '0123456789abcdefghijklmnopqrstuv';
+    let bits = '';
+    for (const ch of UQ_BITS) bits += A32.indexOf(ch).toString(2).padStart(5, '0');
+    uqStarts = [UQ_START];
+    for (let i = 0; i < UQ_MONTHS; i++) uqStarts.push(uqStarts[i] + 28 + parseInt(bits.substr(i * 2, 2), 2));
+    return uqStarts;
+  }
+  function fromUmmAlQura(days) {
+    const t = uqTable();
+    if (days < t[0] || days >= t[t.length - 1]) return null;
+    let lo = 0, hi = t.length - 2;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (t[mid] <= days) lo = mid; else hi = mid - 1; }
+    return { y: UQ_FIRST_YEAR + Math.floor(lo / 12), m: (lo % 12) + 1, d: days - t[lo] + 1 };
+  }
+  // Tabular Islamic calendar (30-year cycle, leap years 2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29).
+  // civil: epoch Friday 16 July 622 (Julian); astronomical ("tbla"): one day earlier.
+  function fromTabular(days, astronomical) {
+    const epoch = (astronomical ? 1948439 : 1948440) - 2440588;   // Julian day of 1 Muharram 1 -> days since 1970
+    const n = days - epoch;
+    const y = Math.floor((30 * n + 10646) / 10631);
+    const yearStart = (yy) => (yy - 1) * 354 + Math.floor((3 + 11 * yy) / 30);
+    let m = Math.min(12, Math.ceil((n - 29 - yearStart(y)) / 29.5) + 1);
+    if (m < 1) m = 1;
+    const d = n - yearStart(y) - Math.ceil(29.5 * (m - 1)) + 1;
+    return { y, m, d };
+  }
+  // Astronomical ("islamic"): only the browser has it; use its numbers when they look right.
+  function fromIntl(days) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-nu-latn', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' })
+        .formatToParts(new Date(days * 86400000 + 43200000));
+      const get = (t) => parseInt((parts.find((p) => p.type === t) || {}).value, 10);
+      const r = { y: get('year'), m: get('month'), d: get('day') };
+      const ref = fromTabular(days, false);
+      if (r.m >= 1 && r.m <= 12 && r.d >= 1 && r.d <= 30 && Math.abs(r.y - ref.y) <= 1) return r;
+    } catch (e) { /* not supported */ }
+    return null;
+  }
+  // The Hijri date {y, m, d} of a date's calendar day in the city's time zone, with the ± day adjustment.
+  function hijriDate(date, s = getSettings()) {
+    const day = cityToday(location(s).tz, date);
+    const days = Date.UTC(day.y, day.m - 1, day.d) / 86400000 + (s.hijriAdjust || 0);
+    let r = null;
+    if (s.hijri === 'islamic-civil') r = fromTabular(days, false);
+    else if (s.hijri === 'islamic-tbla') r = fromTabular(days, true);
+    else if (s.hijri === 'islamic') r = fromIntl(days);
+    if (!r) r = fromUmmAlQura(days) || fromTabular(days, false);
+    r.weekday = new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay();
+    return r;
+  }
+  const HIJRI_MONTHS = {
+    ar: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+    en: ['Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani", 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qa'dah", 'Dhu al-Hijjah'],
+    enShort: ['Muh', 'Saf', 'Rab I', 'Rab II', 'Jum I', 'Jum II', 'Raj', 'Sha', 'Ram', 'Shaw', 'Dhul-Q', 'Dhul-H'],
+  };
+  const WEEKDAYS = {
+    ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+    en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  };
+
   // Hijri month number (1-12) of a date in the chosen calendar, with the day adjustment applied.
   function hijriMonth(date, s = getSettings()) {
-    const d = new Date(date.getTime() + s.hijriAdjust * 86400000);
-    try {
-      return parseInt(new Intl.DateTimeFormat('en-u-ca-' + s.hijri + '-nu-latn', { month: 'numeric' }).format(d), 10);
-    } catch (e) { return 0; }
+    try { return hijriDate(date, s).m; } catch (e) { return 0; }
   }
 
   // Prayer times for a calendar day {y, m, d} at the configured place.
@@ -157,14 +233,19 @@
     const times = timesFor(today, s);
     let next = PRAYERS.filter((p) => p !== 'sunrise').find((p) => times[p] > at);
     let nextTime = next ? times[next] : null;
+    // After Isha the next prayer is tomorrow's Fajr, so lists show tomorrow's times (listDay/listTimes)
+    // and the next prayer matches the list.
+    let listDay = today, listTimes = times, tomorrow = false;
     if (!next) {
       const t = new Date(Date.UTC(today.y, today.m - 1, today.d + 1, 12));
-      const tomorrow = timesFor({ y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }, s);
+      listDay = { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+      listTimes = timesFor(listDay, s);
+      tomorrow = true;
       next = 'fajr';
-      nextTime = tomorrow.fajr;
+      nextTime = listTimes.fajr;
     }
     const current = [...PRAYERS].reverse().find((p) => p !== 'sunrise' && times[p] <= at) || null;
-    return { loc, today, times, next, nextTime, current, msLeft: nextTime - at };
+    return { loc, today, times, next, nextTime, current, msLeft: nextTime - at, listDay, listTimes, tomorrow };
   }
 
   const isFriday = (day) => new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay() === 5;
@@ -185,12 +266,16 @@
     return txt;                       // Western digits in both languages
   }
 
-  // Hijri date text for a date in the chosen calendar (with the ± day adjustment).
+  // Hijri date text in the chosen calendar, with our own month names (Western digits in both languages).
+  // opts picks the parts, like Intl: { weekday, day, month: 'long' | 'short', year }; none = the full date.
   function hijriText(date, lang, opts, s = getSettings()) {
-    const d = new Date(date.getTime() + s.hijriAdjust * 86400000);
-    const loc = lang === 'ar' ? 'ar-SA' : 'en';
     try {
-      return new Intl.DateTimeFormat(`${loc}-u-ca-${s.hijri}-nu-latn`, { timeZone: location(s).tz, ...(opts || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }).format(d);
+      const h = hijriDate(date, s);
+      const o = opts || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      const ar = lang === 'ar';
+      const month = o.month ? (ar ? HIJRI_MONTHS.ar : o.month === 'short' ? HIJRI_MONTHS.enShort : HIJRI_MONTHS.en)[h.m - 1] : '';
+      const body = [o.day ? String(h.d) : '', month, o.year ? `${h.y} ${ar ? 'هـ' : 'AH'}` : ''].filter(Boolean).join(' ');
+      return o.weekday ? `${WEEKDAYS[ar ? 'ar' : 'en'][h.weekday]}${ar ? '، ' : ', '}${body}` : body;
     } catch (e) { return ''; }
   }
   function gregText(date, lang, opts, s = getSettings()) {
@@ -199,6 +284,6 @@
 
   window.Prayer = {
     CITIES, METHODS, HIJRI, PRAYERS, NAMES, getSettings, saveSettings, applyUrlParams, location,
-    cityToday, timesFor, now, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
+    cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
