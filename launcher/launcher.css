@@ -156,7 +156,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow-y: auto;
   padding: clamp(24px, 5vw, 56px);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 280px));
+  justify-content: center;
   align-content: start;
   gap: clamp(18px, 3vw, 32px);
 }
@@ -192,3 +193,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .app-tile .app-status { color: #81c784; }
 }
 .lang-btn.last { border-color: rgba(212, 175, 55, 0.6); }
+
+/* Short screens (phones held sideways): smaller tiles so more fit */
+@media (max-height: 520px) {
+  .menu-bar { min-height: 56px; }
+  .app-tile { padding: 16px 14px; gap: 8px; }
+  .app-tile img { width: 72px; height: 72px; border-radius: 18px; }
+  .app-tile .app-name { font-size: 1.15rem; }
+}

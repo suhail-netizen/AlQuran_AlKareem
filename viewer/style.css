@@ -557,6 +557,12 @@ button { font: inherit; color: inherit; }
 @media (max-width: 480px) {
   .page-info { font-size: 0.85rem; gap: 5px; }
 }
+/* Phones: icons only in the header, and the surah and page number without the juz */
+@media (max-width: 520px) {
+  .icon-btn.labeled { min-width: 42px; padding: 2px 4px; }
+  .icon-btn.labeled span { display: none; }
+  #juz-title, #juz-title + .sep { display: none; }
+}
 
 /* Menu and Home buttons share the start side of the header */
 .bar-start { display: flex; align-items: center; gap: 2px; flex: none; }
