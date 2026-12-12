@@ -79,7 +79,7 @@ const T = {
 };
 
 const $ = (id) => document.getElementById(id);
-const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const ar = (n) => String(n);          // Western digits (0-9) everywhere, in Arabic too
 const store = {
   get: (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
@@ -321,10 +321,10 @@ async function sendStatus() {
 function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
-  $('clock-time').textContent = fmt('ar-SA', { hour: 'numeric', minute: '2-digit' });
+  $('clock-time').textContent = fmt('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
-    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
     return;
   }
   try {
