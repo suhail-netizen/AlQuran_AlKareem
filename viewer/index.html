@@ -26,6 +26,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span data-en="Index">الفهرس</span>
       </button>
+      <!-- Search the Quran by word, root or surah (search.js) -->
+      <button id="search-btn" class="icon-btn labeled" title="البحث في القرآن (F)" data-en-title="Search the Quran (F)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+        <span data-en="Search">بحث</span>
+      </button>
       <!-- Shown when the reader was opened from the start screen (../): goes back to its apps menu -->
       <button id="home-btn" class="icon-btn labeled" title="الرئيسية" data-en-title="Home" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
@@ -146,6 +151,42 @@
     </div>
   </aside>
 
+  <!-- Search panel: word, root and surah search over data/search_data.js (tools/build_search.py) -->
+  <aside id="search-panel" class="drawer search-panel" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="search-top">
+        <strong data-en="Search the Quran">البحث في القرآن</strong>
+        <button id="search-lang" class="pill" type="button" title="English" data-en-title="العربية"><span data-en="العربية" lang="en">English</span></button>
+        <button id="search-close" class="icon-btn small" type="button" aria-label="إغلاق" data-en-aria="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="seg" role="tablist">
+        <button type="button" role="tab" data-mode="word" data-en="Word">كلمة</button>
+        <button type="button" role="tab" data-mode="root" data-en="Root">جذر</button>
+        <button type="button" role="tab" data-mode="surah" data-en="Surah">سورة</button>
+      </div>
+      <form id="search-form" class="search-form" autocomplete="off">
+        <input id="search-input" class="search" type="search" enterkeyhint="search" lang="ar" dir="rtl" spellcheck="false">
+      </form>
+      <label id="whole-row" class="check-row">
+        <input id="search-whole" type="checkbox">
+        <span data-en="Whole word only">الكلمة كاملة فقط</span>
+      </label>
+      <p id="search-hint" class="search-hint"></p>
+    </div>
+    <div id="search-body" class="drawer-body search-body">
+      <div id="root-chips" class="root-chips"></div>
+      <p id="search-summary" class="search-summary"></p>
+      <ul id="search-results" class="list results"></ul>
+      <button id="search-more" class="more-btn" type="button" hidden data-en="Show more">عرض المزيد</button>
+    </div>
+    <div class="credits search-credits">
+      <p data-only="ar">نص البحث: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (النص المبسّط 1.0.2، رخصة CC BY 3.0). الجذور: المدوّنة القرآنية العربية، الإصدار 0.4، جامعة ليدز (<a href="https://corpus.quran.com" target="_blank" rel="noopener">corpus.quran.com</a>، رخصة GNU GPL)، رُوجعت مع قائمة جذور مستقلة لمركز نور (CRCIS) فاتفقتا في 99% من المواضع.</p>
+      <p data-only="en">Search text: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Simple text 1.0.2, CC BY 3.0). Roots: Quranic Arabic Corpus 0.4, University of Leeds (<a href="https://corpus.quran.com" target="_blank" rel="noopener">corpus.quran.com</a>, GNU GPL), checked against an independent root list by CRCIS (Noor); they agree on 99% of places.</p>
+    </div>
+  </aside>
+
   <!-- Ayah details sheet -->
   <div id="ayah-sheet" class="sheet" aria-hidden="true">
     <div class="sheet-head">
@@ -179,6 +220,7 @@
         <li><b>الفهرس:</b> زر «الفهرس» أعلى الشاشة يفتح قائمة السور والأجزاء والمحفوظات، ومنه تنتقل إلى أي صفحة.</li>
         <li><b>حفظ الصفحة:</b> زر «حفظ الصفحة» يضعها في المحفوظات لتعود إليها لاحقًا.</li>
         <li><b>الآية:</b> اضغط مطوّلًا على أي آية لتظهر لك نصّها وموضوعها، مع زرَّي النسخ والحفظ.</li>
+        <li><b>البحث:</b> زر «بحث» أعلى الشاشة يبحث في القرآن بكلمة أو بجذر أو باسم السورة ورقمها، ويعمل دون اتصال. اضغط على أي نتيجة للانتقال إلى صفحتها وآيتها.</li>
         <li><b>علامات الركوع وختم القرآن:</b> اختر من «الفهرس» بين لا شيء، أو علامات الركوع القياسية، أو علامات نهاية الصفحة (تجريبية)، أو علامات ختمة رمضان («الليلة» و«تراويح» و«تهجد»).</li>
         <li><b>التلوين الموضوعي:</b> ألوان الخلفية تميّز موضوعات الآيات، ويمكن إطفاؤها من مفتاح في «الفهرس» لقراءة صفحة بيضاء.</li>
         <li><b>متابعة القراءة:</b> يفتح التطبيق دائمًا على آخر صفحة قرأتها.</li>
@@ -188,6 +230,7 @@
         <li><b>Index:</b> the «Index» button at the top opens the list of surahs, juz and bookmarks. Tap any of them to go to its page.</li>
         <li><b>Bookmarks:</b> the «Bookmark» button saves the page so you can come back to it later.</li>
         <li><b>Ayah:</b> press and hold any ayah to see its text and theme, with buttons to copy or bookmark it.</li>
+        <li><b>Search:</b> the «Search» button at the top searches the Quran by word, by root, or by surah name or number, even offline. Tap a result to go to its page and ayah.</li>
         <li><b>Ruku and khatm markers:</b> choose in the «Index» between none, the standard ruku markers, the page-end markers (experimental), or the Ramadan khatm markers (night, Taraweeh and Tahajjud).</li>
         <li><b>Thematic colours:</b> the background colours mark the themes of the ayahs. Turn them off with the switch in the «Index» for a plain white page.</li>
         <li><b>Continue reading:</b> the app always opens on the last page you read.</li>
@@ -210,5 +253,6 @@
   <script src="data/app_index.js"></script>
   <script src="data/quran_text.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="search.js" defer></script>
 </body>
 </html>

@@ -597,3 +597,54 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
 .tafsir-list .t-sub { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
 .tafsir-list .t-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tafsir-list .t-status { font-size: 0.8rem; color: var(--muted); }
+
+/* Search panel (search.js): a wider drawer with the search box, word / root / surah modes and results */
+.search-panel { width: min(480px, 100vw); z-index: 21; }
+.search-panel .drawer-head { padding-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.search-top { display: flex; align-items: center; gap: 8px; }
+.search-top strong { flex: 1; font-size: 1.05rem; }
+.pill {
+  padding: 5px 12px; border: 1px solid var(--line); border-radius: 16px;
+  background: none; color: var(--ink); cursor: pointer; font-size: 0.85rem;
+}
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button {
+  flex: 1; padding: 9px 4px; border: none; background: none; color: var(--muted);
+  cursor: pointer; font-size: 0.95rem;
+}
+.seg button + button { border-inline-start: 1px solid var(--line); }
+.seg button[aria-selected="true"] { background: var(--bar); color: var(--bar-ink); font-weight: 600; }
+.search-form .search { margin: 0; font-size: 1.05rem; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; }
+.check-row[hidden] { display: none; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+.search-hint { color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
+.search-body { padding: 4px 14px 16px; }
+.search-summary { color: var(--muted); font-size: 0.85rem; padding: 8px 2px; }
+.search-summary:empty { display: none; }
+.root-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.root-chips:empty { display: none; }
+.root-chips button {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--ink);
+  cursor: pointer; font-size: 1rem;
+}
+.root-chips button small { color: var(--muted); font-size: 0.75rem; }
+.root-chips button[aria-pressed="true"] { background: var(--bar); color: var(--bar-ink); border-color: var(--bar); }
+.root-chips button[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+.results li.result { display: block; padding: 10px 6px; }
+.r-ref { font-size: 0.8rem; color: var(--muted); }
+.r-text {
+  font-family: "KFGQPC HAFS Uthmanic Script", "Amiri Quran", "Amiri", "Traditional Arabic", serif;
+  font-size: 1.3rem; line-height: 2; margin-top: 2px; text-align: right;
+}
+.r-text mark { background: var(--accent-soft); color: inherit; border-radius: 4px; box-shadow: 0 -2px 0 var(--accent) inset; }
+.more-btn {
+  display: block; width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: none; color: var(--ink); cursor: pointer;
+}
+.more-btn[hidden] { display: none; }
+.search-credits { flex: none; margin: 0; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); font-size: 0.72rem; line-height: 1.6; }
+.search-credits p { margin: 0; }
+html[dir="ltr"] .search-panel { right: auto; left: 0; transform: translateX(-105%); }
+html[dir="ltr"] .search-panel.open { transform: none; }
