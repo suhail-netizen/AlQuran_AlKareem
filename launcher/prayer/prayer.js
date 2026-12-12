@@ -16,7 +16,7 @@
     ar: {
       title: 'مواقيت الصلاة', home: 'الرئيسية', settings: 'الإعدادات', nextPrayer: 'الصلاة القادمة', remaining: 'بعد',
       city: 'المدينة', useLocation: 'استخدام موقع الجهاز', method: 'طريقة الحساب', asr: 'وقت العصر',
-      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', midnightCalc: 'حساب الليل (لمنتصف الليل والثلث الأخير)', viewDay: 'اليوم', viewMonth: 'الشهر', views: 'عرض المواقيت', shafaqCalc: 'غياب الشفق الأحمر', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
+      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', midnightCalc: 'حساب الليل (لمنتصف الليل والثلث الأخير)', viewDay: 'اليوم', viewMonth: 'الشهر', views: 'عرض المواقيت', shafaqCalc: 'غياب الشفق الأحمر', dayStart: 'بداية اليوم', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
       hijriAdjust: 'تعديل التاريخ الهجري (أيام)', clock: 'صيغة الوقت', c12: '12 ساعة', c24: '24 ساعة', done: 'تم',
       tomorrow: 'مواقيت الغد', day: 'اليوم', hijriCol: 'هجري', gps: 'موقع الجهاز', locating: 'جارٍ تحديد الموقع…', located: 'تم حفظ موقع الجهاز.',
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
@@ -26,7 +26,7 @@
     en: {
       title: 'Prayer times', home: 'Home', settings: 'Settings', nextPrayer: 'Next prayer', remaining: 'in',
       city: 'City', useLocation: "Use this device's location", method: 'Calculation method', asr: 'Asr time',
-      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', midnightCalc: 'The night (for midnight and its last third)', viewDay: 'Today', viewMonth: 'Month', views: 'Show times', shafaqCalc: 'Red twilight ends', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
+      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', midnightCalc: 'The night (for midnight and its last third)', viewDay: 'Today', viewMonth: 'Month', views: 'Show times', shafaqCalc: 'Red twilight ends', dayStart: 'The day starts at', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
       hijriAdjust: 'Hijri date adjustment (days)', clock: 'Time format', c12: '12-hour', c24: '24-hour', done: 'Done',
       tomorrow: "Tomorrow's times", day: 'Day', hijriCol: 'Hijri', gps: 'Device location', locating: 'Finding your location…', located: "Saved this device's location.",
       noGps: 'Could not find the location. Choose a city from the list.',
@@ -52,7 +52,7 @@
     $('place').textContent = n.loc.name[lang] + (n.loc.country ? (lang === 'ar' ? '، ' : ', ') + n.loc.country[lang] : '');
     // A city saved before country names were kept: look its country up once (cities.json is saved offline).
     if (!n.loc.country && n.loc.cc && !fillCountry.done) fillCountry(n.loc.cc);
-    $('hijri').textContent = P.hijriText(at, lang, null, s);
+    $('hijri').textContent = P.hijriNow(at, lang, null, s);
     $('greg').textContent = P.gregText(at, lang, null, s);
     $('next-name').textContent = P.prayerName(n.next, lang, n.today);
     $('next-time').textContent = P.formatTime(n.nextTime, lang, s);
@@ -271,6 +271,7 @@
     fillSelect($('set-hijri'), P.HIJRI.map((h) => [h[0], lang === 'ar' ? h[1] : h[2]]), s.hijri);
     $('set-adjust').value = String(s.hijriAdjust);
     fillSelect($('set-clock'), [['12', T.c12], ['24', T.c24]], s.clock);
+    fillSelect($('set-daystart'), P.DAY_START.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.dayStart);
     fillSelect($('set-shafaq'), P.SHAFAQ.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), String(s.shafaq));
     fillSelect($('set-midnight'), P.MIDNIGHT.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.midnight);
     $('gps-status').textContent = '';
@@ -293,7 +294,7 @@
   function onSetting() {
     P.saveSettings({
       method: $('set-method').value, asr: $('set-asr').value, hijri: $('set-hijri').value,
-      hijriAdjust: parseInt($('set-adjust').value, 10) || 0, clock: $('set-clock').value, midnight: $('set-midnight').value, shafaq: $('set-shafaq').value,
+      hijriAdjust: parseInt($('set-adjust').value, 10) || 0, clock: $('set-clock').value, midnight: $('set-midnight').value, shafaq: $('set-shafaq').value, dayStart: $('set-daystart').value,
     });
     month = null;
     render();
@@ -329,7 +330,7 @@
   $('set-region').addEventListener('change', onRegion);
   $('set-country').addEventListener('change', onCountry);
   $('city-search').addEventListener('input', renderCities);
-  ['set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock', 'set-midnight', 'set-shafaq'].forEach((id) => $(id).addEventListener('change', onSetting));
+  ['set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock', 'set-midnight', 'set-shafaq', 'set-daystart'].forEach((id) => $(id).addEventListener('change', onSetting));
   $('view-day').addEventListener('click', () => showView('day'));
   $('view-month').addEventListener('click', () => showView('month'));
   $('month-prev').addEventListener('click', () => shiftMonth(-1));

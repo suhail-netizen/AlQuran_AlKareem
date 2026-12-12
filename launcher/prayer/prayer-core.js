@@ -115,9 +115,16 @@
     'Asia/Muscat': ['عمان', 'Oman'], 'Asia/Amman': ['الأردن', 'Jordan'], 'Africa/Cairo': ['مصر', 'Egypt'],
   };
 
+  // Where the day starts: at midnight (00:00), or at sunset (the Islamic day: the Hijri date moves on at
+  // Maghrib, and the 24-hour clock has sunset at the top).
+  const DAY_START = [
+    ['midnight', 'منتصف الليل (00:00)', 'Midnight (00:00)'],
+    ['sunset', 'غروب الشمس (اليوم الهجري)', 'Sunset (the Islamic day)'],
+  ];
+
   const DEFAULTS = {
     city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '', country: '', countryAr: '',
-    method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12', midnight: 'sunrise', shafaq: 'ahmer',
+    method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12', midnight: 'sunrise', shafaq: 'ahmer', dayStart: 'midnight',
   };
 
   const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -131,6 +138,7 @@
     if (!HIJRI.some((h) => h[0] === s.hijri)) s.hijri = DEFAULTS.hijri;
     if (!MIDNIGHT.some((m) => m[0] === s.midnight)) s.midnight = DEFAULTS.midnight;
     if (!SHAFAQ.some((m) => m[0] === String(s.shafaq))) s.shafaq = DEFAULTS.shafaq;
+    if (!DAY_START.some((m) => m[0] === s.dayStart)) s.dayStart = DEFAULTS.dayStart;
     s.hijriAdjust = Math.max(-2, Math.min(2, parseInt(s.hijriAdjust, 10) || 0));
     return s;
   }
@@ -151,6 +159,7 @@
     if (params.has('hijriAdjust')) s.hijriAdjust = parseInt(params.get('hijriAdjust'), 10) || 0;
     if (MIDNIGHT.some((m) => m[0] === params.get('midnight'))) s.midnight = params.get('midnight');
     if (SHAFAQ.some((m) => m[0] === params.get('shafaq'))) s.shafaq = params.get('shafaq');
+    if (DAY_START.some((m) => m[0] === params.get('daystart'))) s.dayStart = params.get('daystart');
     if (Object.keys(s).length) saveSettings(s);
   }
 
@@ -350,6 +359,16 @@
     return h ? `in ${h} h${m ? ` ${m} min` : ''}` : `in ${m} min`;
   }
 
+  // Today's Hijri date: with the day starting at sunset, it moves on to the next date at Maghrib.
+  function hijriNow(at, lang, opts, s = getSettings()) {
+    let d = at;
+    if (s.dayStart === 'sunset') {
+      const t = timesFor(cityToday(location(s).tz, at), s);
+      if (t.maghrib && at >= t.maghrib) d = new Date(at.getTime() + 24 * 3600000);
+    }
+    return hijriText(d, lang, opts, s);
+  }
+
   // Hijri date text in the chosen calendar, with our own month names (Western digits in both languages).
   // opts picks the parts, like Intl: { weekday, day, month: 'long' | 'short', year }; none = the full date.
   function hijriText(date, lang, opts, s = getSettings()) {
@@ -367,7 +386,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, DAY_START, hijriNow, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();

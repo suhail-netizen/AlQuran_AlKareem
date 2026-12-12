@@ -17,7 +17,7 @@
     const s = P.getSettings();
     const n = P.now(s, now);
     $('time').textContent = P.formatTime(now, lang, s);
-    $('date').textContent = `${P.hijriText(now, lang, null, s)} · ${P.gregText(now, lang, null, s)}`;
+    $('date').textContent = `${P.hijriNow(now, lang, null, s)} · ${P.gregText(now, lang, null, s)}`;
     $('dial').innerHTML = PrayerClock.svg(n, s, lang, now);
     $('next').innerHTML = '';
     const label = document.createElement('span');

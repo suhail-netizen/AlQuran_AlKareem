@@ -111,7 +111,7 @@ const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
 // Prayer presets in the Start URL are applied once (and again only if the preset changes),
 // so the user's own prayer settings are never overwritten when Fully reloads the Start URL.
-const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight', 'shafaq'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
+const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight', 'shafaq', 'daystart'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
 if (window.Prayer && /=[^&]/.test(prayerPreset) && store.get('prayer.preset') !== prayerPreset) {
   Prayer.applyUrlParams(params);
   store.set('prayer.preset', prayerPreset);
@@ -405,7 +405,7 @@ function tick() {
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
     // Shown in the chosen language; the other language's prayer name is added small beside each one.
     const L = lang, other = lang === 'ar' ? 'en' : 'ar';
-    $('clock-hijri').textContent = Prayer.hijriText(now, L);
+    $('clock-hijri').textContent = Prayer.hijriNow(now, L);
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);

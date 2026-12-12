@@ -1,5 +1,6 @@
 // ------------------------------------------------------------------
-// Prayer clock: today's prayer times on a 24-hour dial (one turn a day), noon at the top, midnight at the bottom.
+// Prayer clock: today's prayer times on a 24-hour dial (one turn a day). The day starts at the top:
+// midnight (00:00) by default, or sunset when the day is set to start at sunset.
 // Green ticks with labels: the five prayers. Blue ticks: when Fajr, Maghrib and Isha end (sunrise,
 // red twilight, midnight). The night (sunset to sunrise) is shaded; the gold hand is the time now in the prayer city.
 // Used by the welcome screen and the screensaver page (clock/). Styles: prayer/prayer-clock.css. Needs prayer-core.js.
@@ -16,7 +17,9 @@
     return g('hour') + g('minute') / 60;
   };
   const C = 240, R = 150;
-  const pt = (h, r) => { const a = (h - 12) * Math.PI / 12; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
+  // The day starts at the top: midnight (00:00), or sunset when the day starts at sunset.
+  const top = s.dayStart === 'sunset' && n.times.maghrib ? hourOf(n.times.maghrib) : 0;
+  const pt = (h, r) => { const a = (h - top) * Math.PI / 12; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
   const f = (v) => v.toFixed(1);
   const line = (h, r1, r2, cls) => { const [x1, y1] = pt(h, r1), [x2, y2] = pt(h, r2); return `<line class="${cls}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`; };
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
