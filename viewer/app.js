@@ -329,6 +329,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupKhatmRadio();
   setupLayerSwitch('theme-toggle', 'quran.showThemes', '--theme-display', tx('التلوين الموضوعي', 'Thematic colours'));
   setupOffline();
+  setupTafsir();
   setupIdle();
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', EN ? 'ar' : 'en'); } catch (e) { /* ignore */ }
@@ -480,6 +481,7 @@ function selectAyah(surah, ayah, page) {
   const text = window.QURAN_TEXT ? window.QURAN_TEXT[surah - 1][ayah - 1] : '';
   $('ayah-text').textContent = text ? `${text} ﴿${ayahDigits(ayah)}﴾` : '';
   $('ayah-theme').textContent = themeFor(surah, ayah);
+  showTafsir();
   getBookmark(`a:${surah}:${ayah}`).then((bm) => {
     $('ayah-bookmark').textContent = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
   });
@@ -799,4 +801,159 @@ function toast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ------------------------------------------------------------------
+// 9. Tafsir and translations (optional downloads)
+// ------------------------------------------------------------------
+// tafsir/catalog.json lists the works (built and cross-checked by tools/build_tafsir.py). Nothing is
+// downloaded until the user chooses it; a download is checked against the catalog's SHA-256, kept in
+// the "quran-tafsir" cache for offline reading, and can be removed again from the Tafsir tab.
+const TAFSIR_CACHE = 'quran-tafsir';
+let tafsirCatalog = [];
+const tafsirData = new Map();        // id -> 114 arrays of ayah texts
+const tafsirBusy = new Set();         // ids downloading now
+let tafsirSaved = new Set();          // ids stored on the device
+
+const tafsirUrl = (w) => new URL(`${w.file}?v=${w.v}`, location.href).href;
+
+async function setupTafsir() {
+  try {
+    tafsirCatalog = await (await fetch('tafsir/catalog.json')).json();
+  } catch (e) { tafsirCatalog = []; }
+  await refreshTafsirSaved();
+  renderTafsirList();
+}
+
+async function refreshTafsirSaved() {
+  tafsirSaved = new Set();
+  if (!window.caches) return;
+  try {
+    const keys = (await (await caches.open(TAFSIR_CACHE)).keys()).map((r) => r.url);
+    for (const w of tafsirCatalog) if (keys.includes(tafsirUrl(w))) tafsirSaved.add(w.id);
+  } catch (e) { /* ignore */ }
+}
+
+async function sha256Hex(buf) {
+  if (!(window.crypto && crypto.subtle)) return null;
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function downloadTafsir(id) {
+  const w = tafsirCatalog.find((x) => x.id === id);
+  if (!w || tafsirBusy.has(id)) return;
+  tafsirBusy.add(id);
+  renderTafsirList(); showTafsir();
+  try {
+    const res = await fetch(tafsirUrl(w), { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const buf = await res.arrayBuffer();
+    const hash = await sha256Hex(buf);
+    if (hash && hash !== w.sha256) throw new Error('checksum');
+    const cache = await caches.open(TAFSIR_CACHE);
+    // Older versions of this work are dropped when a new one is saved.
+    for (const r of await cache.keys()) if (r.url.split('?')[0] === tafsirUrl(w).split('?')[0]) await cache.delete(r);
+    await cache.put(tafsirUrl(w), new Response(buf, { headers: { 'Content-Type': 'application/json' } }));
+    tafsirSaved.add(id);
+    store('quran.tafsir', id);
+    toast(tx('تم تنزيل التفسير وحفظه على الجهاز', 'Downloaded and saved on this device'));
+  } catch (e) {
+    toast(e.message === 'checksum'
+      ? tx('تعذّر التحقق من الملف، لم يُحفظ. حاول مرة أخرى.', 'The file could not be verified and was not saved. Please try again.')
+      : tx('تعذّر التنزيل. تحقق من الاتصال وحاول مرة أخرى.', 'Download failed. Check the connection and try again.'));
+  }
+  tafsirBusy.delete(id);
+  renderTafsirList(); showTafsir();
+}
+
+async function removeTafsir(id) {
+  const w = tafsirCatalog.find((x) => x.id === id);
+  if (!w) return;
+  try {
+    const cache = await caches.open(TAFSIR_CACHE);
+    for (const r of await cache.keys()) if (r.url.split('?')[0] === tafsirUrl(w).split('?')[0]) await cache.delete(r);
+  } catch (e) { /* ignore */ }
+  tafsirSaved.delete(id);
+  tafsirData.delete(id);
+  renderTafsirList(); showTafsir();
+}
+
+async function loadTafsir(id) {
+  if (tafsirData.has(id)) return tafsirData.get(id);
+  const w = tafsirCatalog.find((x) => x.id === id);
+  const hit = w && window.caches ? await caches.match(tafsirUrl(w), { cacheName: TAFSIR_CACHE }) : null;
+  if (!hit) return null;
+  const data = (await hit.json()).s;
+  tafsirData.set(id, data);
+  return data;
+}
+
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+
+const sizeMB = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+
+function renderTafsirList() {
+  const list = $('tafsir-list');
+  if (!list) return;
+  list.replaceChildren();
+  for (const w of tafsirCatalog) {
+    const li = document.createElement('li');
+    const saved = tafsirSaved.has(w.id), busy = tafsirBusy.has(w.id);
+    li.innerHTML = '<div class="t-name"></div><div class="t-sub t-by"></div><div class="t-sub t-lic"></div><div class="t-actions"><button type="button"></button><span class="t-status"></span></div>';
+    li.querySelector('.t-name').textContent = w.name[EN ? 'en' : 'ar'];
+    li.querySelector('.t-by').textContent = `${w.by[EN ? 'en' : 'ar']} · ${w.shown[EN ? 'en' : 'ar']}`;
+    li.querySelector('.t-lic').textContent = w.licence[EN ? 'en' : 'ar'];
+    const b = li.querySelector('button');
+    b.textContent = busy ? tx('جارٍ التنزيل…', 'Downloading…') : saved ? tx('حذف من الجهاز', 'Remove from device') : `${tx('تنزيل', 'Download')} (${sizeMB(w.bytes)})`;
+    b.disabled = busy;
+    if (saved) b.classList.add('ghost');
+    b.addEventListener('click', () => (saved ? removeTafsir(w.id) : downloadTafsir(w.id)));
+    li.querySelector('.t-status').textContent = saved ? `✓ ${tx('محفوظ على الجهاز', 'Saved on this device')}` : '';
+    list.appendChild(li);
+  }
+}
+
+// The ayah sheet: chips for the downloaded works, the chosen one's text, and its credit.
+async function showTafsir() {
+  const box = $('ayah-tafsir');
+  if (!box || !selected) return;
+  const chips = $('tafsir-chips'), body = $('tafsir-body'), credit = $('tafsir-credit');
+  chips.replaceChildren(); body.replaceChildren(); credit.textContent = '';
+  const saved = tafsirCatalog.filter((w) => tafsirSaved.has(w.id));
+  if (!saved.length) {
+    if (!tafsirCatalog.length) return;
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = tx('نزّل تفسيرًا أو ترجمة لتظهر هنا، حتى دون اتصال:', 'Download a tafsir or translation to read it here, even offline:');
+    body.appendChild(p);
+    for (const w of tafsirCatalog) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = tafsirBusy.has(w.id);
+      b.textContent = tafsirBusy.has(w.id) ? tx('جارٍ التنزيل…', 'Downloading…') : `${w.name[EN ? 'en' : 'ar']} (${sizeMB(w.bytes)})`;
+      b.addEventListener('click', () => downloadTafsir(w.id));
+      body.appendChild(b);
+    }
+    return;
+  }
+  let id = localStorage.getItem('quran.tafsir');
+  if (!saved.some((w) => w.id === id)) id = (saved.find((w) => w.lang === (EN ? 'en' : 'ar')) || saved[0]).id;
+  for (const w of saved) {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.setAttribute('role', 'tab');
+    c.setAttribute('aria-selected', String(w.id === id));
+    c.textContent = w.name[EN ? 'en' : 'ar'].replace(/\s*\(.*\)$/, '');
+    c.addEventListener('click', () => { store('quran.tafsir', w.id); showTafsir(); });
+    chips.appendChild(c);
+  }
+  const w = saved.find((x) => x.id === id);
+  const { surah, ayah } = selected;
+  const data = await loadTafsir(id);
+  if (!selected || selected.surah !== surah || selected.ayah !== ayah) return;   // another ayah was chosen meanwhile
+  body.lang = w.lang;
+  body.dir = w.lang === 'ar' ? 'rtl' : 'ltr';
+  body.textContent = data ? data[surah - 1][ayah - 1] : tx('تعذّرت قراءة الملف المحفوظ. احذفه ونزّله من جديد.', 'The saved file could not be read. Remove it and download it again.');
+  credit.textContent = `${w.name[EN ? 'en' : 'ar']} · ${w.by[EN ? 'en' : 'ar']}`;
 }

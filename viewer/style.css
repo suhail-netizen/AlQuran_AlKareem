@@ -580,3 +580,31 @@ html[dir="ltr"] .switch-row input:checked + .switch::after { right: auto; left: 
 body.kiosk #offline-remove,
 body.kiosk #install-btn { display: none !important; }
 body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* Tafsir: in the ayah sheet and the drawer's Tafsir tab */
+.ayah-tafsir { border-top: 1px solid var(--line, rgba(0,0,0,.1)); margin: 6px 0 12px; padding-top: 10px; }
+.ayah-tafsir:empty { display: none; }
+.tafsir-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tafsir-chips:empty { display: none; }
+.tafsir-chips button {
+  padding: 6px 12px; border-radius: 16px; border: 1px solid var(--line, rgba(0,0,0,.15));
+  background: none; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.tafsir-chips button[aria-selected="true"] { background: var(--bar); color: #fff; border-color: var(--bar); }
+.tafsir-body { font-size: 1.05rem; line-height: 1.9; white-space: pre-line; }
+.tafsir-body .muted, .tafsir-credit { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+.tafsir-credit:empty { display: none; }
+.tafsir-body button, .tafsir-list button {
+  padding: 8px 14px; border: none; border-radius: 8px; background: var(--bar); color: #fff;
+  font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.tafsir-body button { margin: 6px 0 0; margin-inline-end: 8px; }
+.tafsir-list button.ghost { background: none; color: var(--ink); border: 1px solid var(--line, rgba(0,0,0,.2)); }
+.tafsir-list button:disabled { opacity: 0.6; cursor: default; }
+.tafsir-intro { color: var(--muted); font-size: 0.88rem; line-height: 1.7; padding: 8px 4px 12px; }
+.tafsir-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tafsir-list li { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tafsir-list .t-name { font-weight: 600; }
+.tafsir-list .t-sub { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+.tafsir-list .t-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tafsir-list .t-status { font-size: 0.8rem; color: var(--muted); }
