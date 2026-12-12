@@ -24,6 +24,11 @@
         <div id="clock-hijri" class="clock-date" lang="ar" dir="rtl"></div>
         <div id="clock-greg" class="clock-date small" lang="ar" dir="rtl"></div>
       </div>
+      <!-- Prayer times (prayer/prayer-core.js): next prayer and today's times -->
+      <div id="prayer-strip" class="prayer-strip" lang="ar" dir="rtl" hidden>
+        <div class="prayer-next"><span id="pn-label">الصلاة القادمة</span> <b id="pn-name"></b> <span id="pn-time"></span> · <span id="pn-left"></span></div>
+        <ol id="prayer-cells" class="prayer-cells"></ol>
+      </div>
       <button id="welcome-start" class="start-btn" type="button">
         <span lang="ar" dir="rtl">اضغط للبدء</span>
         <span class="dot">·</span>
@@ -92,6 +97,8 @@
     <div id="app-grid" class="app-grid"></div>
   </section>
 
+  <script src="prayer/vendor/adhan.umd.min.js"></script>
+  <script src="prayer/prayer-core.js"></script>
   <script src="launcher.js"></script>
 </body>
 </html>

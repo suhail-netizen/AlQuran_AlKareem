@@ -5,11 +5,13 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
+  './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
+  './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js',
 ];
 // Folders that belong to apps with their own service worker.
 const APP_FOLDERS = ['quran/'];
@@ -43,7 +45,10 @@ self.addEventListener('fetch', (event) => {
   const shared = FILES.some((f) => new URL(f, self.registration.scope).href === url.href);
   if (inAppFolder(url) && !shared) return;          // the app's own worker (or the network) handles it
   if (req.mode === 'navigate') {
-    event.respondWith(staleWhileRevalidate(event, new Request(new URL('./index.html', self.registration.scope))));
+    // A page of the start screen (./ or prayer/): serve that page; anything else gets the start screen.
+    const page = url.pathname.endsWith('/') ? new URL('index.html', url) : url;
+    const known = FILES.some((f) => new URL(f, self.registration.scope).href === page.href);
+    event.respondWith(staleWhileRevalidate(event, new Request(known ? page : new URL('./index.html', self.registration.scope))));
     return;
   }
   event.respondWith(staleWhileRevalidate(event, req));
