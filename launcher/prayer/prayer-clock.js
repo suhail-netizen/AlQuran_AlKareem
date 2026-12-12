@@ -28,7 +28,7 @@
   // Each prayer's time as a pie slice from the centre: from when it starts to when it ends
   // (Fajr to sunrise, Dhuhr to Asr, Asr to Maghrib, Maghrib to red twilight, Isha to midnight).
   // The running prayer's slice is a little stronger.
-  const until = { fajr: 'sunrise', dhuhr: 'asr', asr: 'maghrib', maghrib: 'shafaq', isha: 'midnight' };
+  const until = P.SPAN_END;
   for (const p of P.LIST) {
     const a = t[p], b = t[until[p]];
     if (!a || !b) continue;

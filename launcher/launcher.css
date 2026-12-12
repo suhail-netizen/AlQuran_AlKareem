@@ -98,32 +98,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {
   list-style: none;
-  width: min(100%, 640px);
+  width: min(100%, 520px);
   margin: 0 auto;
-  /* One line per prayer, all the same height, in shared columns: name, other-language name, time, when it ends */
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: stretch;
+  /* One line per prayer, all the same height, in shared columns: name, time, when it ends */
+  display: grid; grid-template-columns: auto auto 1fr; align-items: stretch;
 }
 .prayer-cells li { display: contents; }
 .prayer-cells li > span {
   display: flex; align-items: center;
   white-space: nowrap;
-  padding: clamp(4px, 0.9vmin, 8px) 7px;
+  padding: clamp(4px, 0.9vmin, 8px) clamp(6px, 2vw, 16px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 .prayer-cells li:last-child > span { border-bottom: none; }
-.prayer-cells .pc-end { font-size: clamp(0.75rem, 1.8vmin, 0.92rem); color: #a9cde3; font-weight: 400; justify-content: flex-end; }   /* when the prayer's time ends */
+.prayer-cells .pc-end { font-size: clamp(0.85rem, 2vmin, 1rem); color: #a9cde3; font-weight: 400; }   /* when the prayer's time ends */
 .prayer-cells .pc-end b { font-weight: 700; }
 .prayer-cells li.next > span:not(.pc-end) { color: var(--gold); font-weight: 700; }
-/* Narrow phones: drop the other-language name to keep one line per prayer */
+/* Narrow phones: tighter, so each prayer stays on one line */
 @media (max-width: 520px) {
   .prayer-cells { grid-template-columns: auto auto 1fr; }
-  .prayer-cells .pc-en { display: none; }
   .prayer-cells li > span { padding-inline: 4px; }
-  .prayer-cells .pc-end { font-size: 0.72rem; }
+  .prayer-cells .pc-end { font-size: 0.8rem; }
 }
 .pc-name { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); }
-.pc-en { font-size: clamp(0.7rem, 1.6vmin, 0.85rem); opacity: 0.6; text-align: start; }
-.pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; direction: ltr; justify-content: flex-end; }
+.pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; }
 
 /* Prayer clock (prototype): 24 hours on one dial */
 .prayer-cells[hidden], .prayer-clock[hidden] { display: none; }

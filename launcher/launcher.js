@@ -403,8 +403,8 @@ function tick() {
     // so it is right even if a tablet's own time zone is set wrong (the time itself comes from the tablet).
     $('clock-time').textContent = Prayer.formatTime(now, lang);
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
-    // Shown in the chosen language; the other language's prayer name is added small beside each one.
-    const L = lang, other = lang === 'ar' ? 'en' : 'ar';
+    // Shown in the chosen language only.
+    const L = lang;
     $('clock-hijri').textContent = Prayer.hijriNow(now, L);
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
@@ -415,24 +415,22 @@ function tick() {
     $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
     $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
     // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
-    const ce = Prayer.currentEnd(n, now);
+    const ce = Prayer.currentEnd(n, now, Prayer.SPAN_END);
     if (ce && n.tomorrow) $('pn-left').textContent += ` · ${Prayer.NAMES[L][ce.prayer]}: ${Prayer.ENDS[L][ce.prayer]} ${Prayer.formatIn(ce.ms, L)}`;
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.LIST) {
       const li = document.createElement('li');
       if (p === n.next) li.className = 'next';
-      li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
+      li.innerHTML = '<span class="pc-name"></span><span class="pc-time"></span>';
       li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.listDay);
-      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.listDay);
-      li.querySelector('.pc-en').lang = other;
       li.querySelector('.pc-time').textContent = Prayer.formatTime(n.listTimes[p], L, s);
-      // Fajr, Maghrib and Isha: when their time ends, on the same line (empty in the other rows, so all rows match).
-      const end = Prayer.END_OF[p];
+      // Name, start time, then when its time ends, all on one line (see Prayer.SPAN_END).
+      const end = Prayer.SPAN_END[p];
       const sub = document.createElement('span');
       sub.className = 'pc-end';
       if (end) {
-        sub.textContent = `${Prayer.UNTIL[L][p]} ${Prayer.formatTime(n.listTimes[end], L, s)}`;
+        sub.textContent = `${L === 'ar' ? 'حتى' : 'until'} ${Prayer.formatTime(n.listTimes[end], L, s)}`;
         if (ce && !n.tomorrow && ce.prayer === p) {
           const left = document.createElement('b');
           left.textContent = ` · ${Prayer.formatIn(ce.ms, L)}`;
