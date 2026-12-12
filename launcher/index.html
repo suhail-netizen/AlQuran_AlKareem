@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="quran/icons/favicon.png" type="image/png">
   <link rel="stylesheet" href="launcher.css">
+  <link rel="stylesheet" href="prayer/prayer-clock.css">
 </head>
 <body>
 
@@ -26,6 +27,9 @@
       <div id="prayer-strip" class="prayer-strip" lang="ar" dir="rtl" hidden>
         <div class="prayer-next"><span id="pn-label">الصلاة القادمة</span> <b id="pn-name"></b> <span id="pn-time"></span> · <span id="pn-left"></span></div>
         <ol id="prayer-cells" class="prayer-cells"></ol>
+        <!-- Prototype: the same times on a 24-hour clock (one turn a day); the button switches clock / list -->
+        <div id="prayer-clock" class="prayer-clock" hidden></div>
+        <button id="prayer-view" class="prayer-view" type="button"></button>
       </div>
       <button id="welcome-start" class="start-btn" type="button">
         <span lang="ar" dir="rtl">اضغط للبدء</span>
@@ -145,6 +149,8 @@
 
   <script src="prayer/vendor/adhan.umd.min.js"></script>
   <script src="prayer/prayer-core.js"></script>
+  <script src="prayer/prayer-clock.js"></script>
+  <script src="clock/saver.js"></script>
   <script src="launcher.js"></script>
 </body>
 </html>

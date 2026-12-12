@@ -10,6 +10,9 @@
 //   ?kiosk=0      back to the normal website behaviour.
 //   ?idle=10      minutes without a touch before returning to the welcome screen (kiosk mode;
 //                 default 10, 0 turns it off).
+//   ?clockidle=3  minutes without a touch on the start screen before the prayer clock screensaver
+//                 (clock/) opens (kiosk mode; default 3, 0 turns it off). It also opens when the screen
+//                 comes back on; ?clockwake=0 turns that off. See clock/saver.js.
 //   ?device=Tablet-01  a name for this tablet, sent with each sign-up (otherwise a random id).
 //   ?city=riyadh&method=UmmAlQura&asr=shafi&hijri=islamic-umalqura&hijriAdjust=0
 //                 prayer times and Hijri calendar for this tablet (see prayer/prayer-core.js).
@@ -101,12 +104,14 @@ const store = {
 const params = new URLSearchParams(location.search);
 if (params.has('kiosk')) store.set('app.kiosk', params.get('kiosk') === '1' ? '1' : '0');
 if (params.has('idle')) store.set('app.idleMin', String(Math.max(0, parseInt(params.get('idle'), 10) || 0)));
+if (params.has('clockidle')) store.set('app.clockIdle', String(Math.max(0, parseInt(params.get('clockidle'), 10) || 0)));
+if (params.has('clockwake')) store.set('app.clockWake', params.get('clockwake') === '0' ? '0' : '1');
 const KIOSK = store.get('app.kiosk') === '1';
 const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
 // Prayer presets in the Start URL are applied once (and again only if the preset changes),
 // so the user's own prayer settings are never overwritten when Fully reloads the Start URL.
-const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight', 'shafaq'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
+const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight', 'shafaq', 'daystart'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
 if (window.Prayer && /=[^&]/.test(prayerPreset) && store.get('prayer.preset') !== prayerPreset) {
   Prayer.applyUrlParams(params);
   store.set('prayer.preset', prayerPreset);
@@ -128,6 +133,7 @@ function show(name) {
   if (name === 'welcome' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (name === 'settings') showSettings();
   if (name === 'email') startEmail();
+  if (window.ClockSaver) ClockSaver.pause(name === 'email');   // no screensaver while typing their details
   resetIdle();
 }
 
@@ -246,7 +252,7 @@ function showSettings() {
 
 // "Delete my data": the only thing that removes what the user saved. Tablet setup from the Start URL
 // (kiosk, idle, tablet name), the queue of rows still to send and the saved Mushaf pages stay.
-const KEEP_KEYS = ['app.kiosk', 'app.idleMin', 'app.launcher', 'app.device', 'app.outbox', 'app.lastStatus', 'quran.pagesVersion'];
+const KEEP_KEYS = ['app.kiosk', 'app.idleMin', 'app.clockIdle', 'app.clockWake', 'app.launcher', 'app.device', 'app.outbox', 'app.lastStatus', 'quran.pagesVersion'];
 function deleteMyData() {
   if (session && session.email) {
     // A sign-up still waiting to be sent is just dropped; one already sent is removed from the sheet.
@@ -399,7 +405,7 @@ function tick() {
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
     // Shown in the chosen language; the other language's prayer name is added small beside each one.
     const L = lang, other = lang === 'ar' ? 'en' : 'ar';
-    $('clock-hijri').textContent = Prayer.hijriText(now, L);
+    $('clock-hijri').textContent = Prayer.hijriNow(now, L);
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
@@ -436,6 +442,12 @@ function tick() {
       }
       cells.appendChild(li);
     }
+    // Clock or list (the user's choice is kept; the list is the default).
+    const asClock = store.get('app.prayerView') === 'clock';
+    $('prayer-cells').hidden = asClock;
+    $('prayer-clock').hidden = !asClock;
+    $('prayer-view').textContent = asClock ? (L === 'ar' ? 'عرض القائمة' : 'Show list') : (L === 'ar' ? 'عرض الساعة' : 'Show clock');
+    if (asClock) $('prayer-clock').innerHTML = PrayerClock.svg(n, s, L, now) + PrayerClock.legend(L);
     $('prayer-strip').hidden = false;
   } catch (e) { $('prayer-strip').hidden = true; }
 }
@@ -452,6 +464,8 @@ function resetIdle() {
   if (IDLE_MIN > 0) idleTimer = setTimeout(() => show('welcome'), IDLE_MIN * 60000);
 }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
+// Prayer clock screensaver (kiosk mode): after a few minutes untouched, and when the screen comes back on.
+if (KIOSK && window.ClockSaver) ClockSaver.init({ idle: true });
 
 // ---- Offline: this page, and the Quran reader's files before it is first opened ----
 function setupOffline() {
@@ -463,10 +477,11 @@ function setupOffline() {
 // ---- Start ----
 // First visit: language, then name and email. After that the tablet's user goes straight to the apps.
 $('screen-welcome').addEventListener('click', (e) => {
-  if (e.target.closest('#welcome-lang')) return;
+  if (e.target.closest('#welcome-lang, #prayer-view')) return;
   if (store.get('app.langChosen') === '1') afterLanguage(); else show('lang');
 });
 $('welcome-lang').addEventListener('click', toggleLang);
+$('prayer-view').addEventListener('click', () => { store.set('app.prayerView', store.get('app.prayerView') === 'clock' ? 'list' : 'clock'); tick(); });
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => {
