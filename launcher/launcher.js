@@ -402,6 +402,7 @@ function tick() {
     // The big clock uses the chosen city's time zone and 12/24-hour setting, like the prayer times,
     // so it is right even if a tablet's own time zone is set wrong (the time itself comes from the tablet).
     $('clock-time').textContent = Prayer.formatTime(now, lang);
+    $('clock-time').dir = lang === 'ar' ? 'rtl' : 'ltr';   // Arabic: ص/م on the left of the time
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
     // Shown in the chosen language only.
     const L = lang;
