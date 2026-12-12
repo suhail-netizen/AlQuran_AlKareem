@@ -37,10 +37,17 @@
       <span class="sep">|</span>
       <span id="page-num">صفحة ١</span>
     </div>
-    <button id="bookmark-btn" class="icon-btn labeled" title="حفظ هذه الصفحة في المحفوظات (B)" data-en-title="Bookmark this page (B)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
-      <span id="bookmark-label">حفظ الصفحة</span>
-    </button>
+    <div class="bar-start">
+      <!-- Switches the buttons and menus between Arabic and English (the Mushaf stays as it is) -->
+      <button id="lang-btn" class="icon-btn labeled" title="English" data-en-title="العربية">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+        <span data-en="العربية" lang="en">English</span>
+      </button>
+      <button id="bookmark-btn" class="icon-btn labeled" title="حفظ هذه الصفحة في المحفوظات (B)" data-en-title="Bookmark this page (B)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
+        <span id="bookmark-label">حفظ الصفحة</span>
+      </button>
+    </div>
   </header>
 
   <!-- Main Quran Swiper Slider Container -->

@@ -4,7 +4,7 @@ Three parts built around the 604-page Madinah Mushaf (Ḥafṣ):
 
 1. **Mushaf generator** (repository root): builds the 604 pages as HTML, and optionally as one merged PDF. Theme colours, the Ramadan khatm markers, standard ruku markers and the juz / hizb / half-hizb / quarter labels can each be switched on or off.
 2. **Mushaf reader** (`viewer/`): an installable web app for reading those pages. It has a surah and juz index, bookmarks, and ayah details on tap. It works offline, and readers can switch the theme colours and the khatm markers on or off. Its buttons and menus come in Arabic and English.
-3. **Start screen** (`launcher/`): the front page of the site, made for the kiosk tablets. It shows a welcome screen, then a choice of Arabic or English, then an optional name and email sign-up, then a menu of apps. The reader is the first app.
+3. **Start screen** (`launcher/`): the front page of the site, made for the kiosk tablets. It shows a welcome screen, then a choice of Arabic or English, then an optional name and email sign-up, then a menu of apps. A language button at the top of the sign-up screen, the menu and every app switches between Arabic and English at any time. The reader is the first app.
 
 ## Mushaf generator
 
