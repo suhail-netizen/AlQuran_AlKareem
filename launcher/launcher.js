@@ -416,7 +416,7 @@ function tick() {
     $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
     // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
     const ce = Prayer.currentEnd(n, now, Prayer.SPAN_END);
-    if (ce && n.tomorrow) $('pn-left').textContent += ` · ${Prayer.NAMES[L][ce.prayer]}: ${Prayer.ENDS[L][ce.prayer]} ${Prayer.formatIn(ce.ms, L)}`;
+    $('pn-end').textContent = ce && n.tomorrow ? `${Prayer.NAMES[L][ce.prayer]}: ${Prayer.ENDS[L][ce.prayer]} ${Prayer.formatIn(ce.ms, L)}` : '';
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.LIST) {
