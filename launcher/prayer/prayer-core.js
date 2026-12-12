@@ -88,6 +88,9 @@
   // Fajr at sunrise, Maghrib when the red twilight disappears, Isha at midnight.
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   const END_OF = { fajr: 'sunrise', maghrib: 'shafaq', isha: 'midnight' };
+  // Each prayer's whole time, start to end, for one-line lists and the clock: Fajr to sunrise, Dhuhr to Asr,
+  // Asr to Maghrib, Maghrib to the end of the red twilight, Isha to midnight.
+  const SPAN_END = { fajr: 'sunrise', dhuhr: 'asr', asr: 'maghrib', maghrib: 'shafaq', isha: 'midnight' };
   const ENDS = {
     ar: { fajr: 'ينتهي بالشروق', maghrib: 'ينتهي بغياب الشفق الأحمر', isha: 'ينتهي بمنتصف الليل' },
     en: { fajr: 'Ends at sunrise', maghrib: 'Ends when the red twilight fades', isha: 'Ends at midnight' },
@@ -345,8 +348,8 @@
   }
 
   // While Fajr, Maghrib or Isha is running: when its time ends, from today's times (null otherwise).
-  function currentEnd(n, at = new Date()) {
-    const end = END_OF[n.current];
+  function currentEnd(n, at = new Date(), ends = END_OF) {
+    const end = ends[n.current];
     if (!end || !n.times[end] || n.times[end] <= at) return null;
     return { prayer: n.current, end: n.times[end], ms: n.times[end] - at };
   }
@@ -385,7 +388,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, DAY_START, hijriNow, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, DAY_START, hijriNow, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, SPAN_END, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
