@@ -25,8 +25,9 @@
       </div>
       <!-- Prayer times (prayer/prayer-core.js): next prayer and today's times -->
       <div id="prayer-strip" class="prayer-strip" lang="ar" dir="rtl" hidden>
-        <div class="prayer-next"><span id="pn-label">الصلاة القادمة</span> <b id="pn-name"></b> <span id="pn-time"></span> · <span id="pn-left"></span></div>
+        <!-- When the current prayer's time ends (if one is running), then the next prayer -->
         <div id="pn-end" class="prayer-end-now"></div>
+        <div class="prayer-next"><span id="pn-label">الصلاة القادمة</span> <b id="pn-name"></b> <span id="pn-time"></span></div>
         <ol id="prayer-cells" class="prayer-cells"></ol>
         <!-- Prototype: the same times on a 24-hour clock (one turn a day); the button switches clock / list -->
         <div id="prayer-clock" class="prayer-clock" hidden></div>

@@ -17,6 +17,7 @@
     const s = P.getSettings();
     const n = P.now(s, now);
     $('time').textContent = P.formatTime(now, lang, s);
+    $('time').dir = lang === 'ar' ? 'rtl' : 'ltr';   // Arabic: ص/م on the left of the time
     $('date').textContent = `${P.hijriNow(now, lang, null, s)} · ${P.gregText(now, lang, null, s)}`;
     $('dial').innerHTML = PrayerClock.svg(n, s, lang, now);
     $('next').innerHTML = '';
