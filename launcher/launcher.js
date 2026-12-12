@@ -50,12 +50,14 @@ const APPS = [
     },
     // Shows the next prayer under the tile.
     status: () => nextPrayerText(),
+    // Small Settings button on the tile: city, method, Asr and Hijri calendar.
+    settings: 'prayer/#settings',
   },
 ];
 
 const T = {
   ar: {
-    home: 'الرئيسية', language: 'اللغة', menuTitle: 'التطبيقات',
+    home: 'الرئيسية', language: 'اللغة', settings: 'الإعدادات', menuTitle: 'التطبيقات',
     offlineReady: 'محفوظ للقراءة دون اتصال', offlinePart: (n, t) => `محفوظ ${ar(n)} من ${ar(t)} صفحة دون اتصال`,
     emailTitle: 'سجّل اسمك وبريدك الإلكتروني',
     emailWhy: 'لنرسل لك المسابقات والمحتوى الجديد. يمكنك التخطي والمتابعة دون تسجيل.',
@@ -66,7 +68,7 @@ const T = {
     hello: (n) => `مرحبًا ${n}`,
   },
   en: {
-    home: 'Home', language: 'Language', menuTitle: 'Apps',
+    home: 'Home', language: 'Language', settings: 'Settings', menuTitle: 'Apps',
     offlineReady: 'Saved for offline reading', offlinePart: (n, t) => `${n} of ${t} pages saved for offline reading`,
     emailTitle: 'Enter your name and email',
     emailWhy: 'So we can send you competitions and new content. You can skip this and continue without signing up.',
@@ -124,7 +126,13 @@ function setLang(l) {
     el.textContent = l === 'ar' ? 'English' : 'العربية';
     el.lang = l === 'ar' ? 'en' : 'ar';
   });
+  // The welcome screen's dates and prayer list follow the language too.
+  for (const id of ['clock-hijri', 'clock-greg', 'prayer-strip']) {
+    const el = $(id);
+    if (el) { el.lang = l; el.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+  }
   renderApps();
+  if (typeof tick === 'function' && $('clock-time')) tick();
 }
 
 function toggleLang() {
@@ -132,6 +140,8 @@ function toggleLang() {
   $('email-error').textContent = '';
   showUser();
 }
+
+const GEAR = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
 
 function renderApps() {
   const grid = $('app-grid');
@@ -146,7 +156,17 @@ function renderApps() {
     a.querySelector('.app-name').textContent = app.name[lang];
     a.querySelector('.app-desc').textContent = app.desc[lang];
     a.addEventListener('click', () => a.classList.add('opening'));
-    grid.appendChild(a);
+    if (!app.settings) { grid.appendChild(a); continue; }
+    const cell = document.createElement('div');
+    cell.className = 'app-cell';
+    const g = document.createElement('a');
+    g.className = 'app-gear';
+    g.href = app.settings;
+    g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg><span></span>`;
+    g.querySelector('span').textContent = T[lang].settings;
+    g.setAttribute('aria-label', `${T[lang].settings} · ${app.name[lang]}`);
+    cell.append(a, g);
+    grid.appendChild(cell);
   }
   refreshOffline();
 }
@@ -321,31 +341,38 @@ async function sendStatus() {
 function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
-  $('clock-time').textContent = fmt('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+  $('clock-time').textContent = fmt(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
     $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
     return;
   }
   try {
+    // The big clock uses the chosen city's time zone and 12/24-hour setting, like the prayer times,
+    // so it is right even if a tablet's own time zone is set wrong (the time itself comes from the tablet).
+    $('clock-time').textContent = Prayer.formatTime(now, lang);
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
-    $('clock-hijri').textContent = Prayer.hijriText(now, 'ar');
-    $('clock-greg').textContent = Prayer.gregText(now, 'ar');
+    // Shown in the chosen language; the other language's prayer name is added small beside each one.
+    const L = lang, other = lang === 'ar' ? 'en' : 'ar';
+    $('clock-hijri').textContent = Prayer.hijriText(now, L);
+    $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
-    $('pn-name').textContent = Prayer.prayerName(n.next, 'ar', n.today);
-    $('pn-time').textContent = Prayer.formatTime(n.nextTime, 'ar', s);
-    $('pn-left').textContent = `بعد ${Prayer.formatLeft(n.msLeft, 'ar')}`;
+    $('pn-label').textContent = L === 'ar' ? 'الصلاة القادمة' : 'Next prayer';
+    $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
+    $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
+    $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.PRAYERS) {
       const li = document.createElement('li');
       if (p === n.next) li.className = 'next';
       if (p === 'sunrise') li.classList.add('sunrise');
-      li.innerHTML = '<span class="pc-name"></span><span class="pc-en" lang="en"></span><span class="pc-time"></span>';
-      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, 'ar', n.today);
-      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, 'en', n.today);
-      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.times[p], 'ar', s);
+      li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
+      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.today);
+      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.today);
+      li.querySelector('.pc-en').lang = other;
+      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.times[p], L, s);
       cells.appendChild(li);
     }
     $('prayer-strip').hidden = false;
@@ -373,7 +400,8 @@ function setupOffline() {
 }
 
 // ---- Start ----
-$('screen-welcome').addEventListener('click', () => show('lang'));
+$('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#welcome-lang')) show('lang'); });
+$('welcome-lang').addEventListener('click', toggleLang);
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => { session = 'skipped'; store.set('app.user', '"skipped"'); show('menu'); });
