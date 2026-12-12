@@ -143,7 +143,7 @@
       const tr = document.createElement('tr');
       if (day.y === today.y && day.m === today.m && d === today.d) tr.className = 'today';
       if (P.isFriday(day)) tr.classList.add('friday');
-      const short = (d) => P.formatTime(d, lang, s).replace(/\s?(ص|م|am|pm|AM|PM)$/, '');
+      const short = (d) => P.formatTime(d, lang, s);   // with AM/PM in 12-hour, none in 24-hour
       const cells = [
         P.gregText(noon, lang, { weekday: 'short', day: 'numeric' }, s),
         P.hijriText(noon, lang, { day: 'numeric', month: 'short' }, s),

@@ -318,11 +318,13 @@
   const isFriday = (day) => new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay() === 5;
   function prayerName(p, lang, day) { return p === 'dhuhr' && day && isFriday(day) ? NAMES[lang].jumuah : NAMES[lang][p]; }
 
+  // The time in the user's format: 12-hour with AM/PM (ص/م in Arabic), or 24-hour with none (00:00-23:59).
   function formatTime(date, lang, s = getSettings()) {
     if (!date || isNaN(date)) return '–';
     const loc = location(s);
+    const h24 = s.clock === '24';
     return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', {
-      timeZone: loc.tz, hour: 'numeric', minute: '2-digit', hour12: s.clock !== '24',
+      timeZone: loc.tz, hour: h24 ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: h24 ? 'h23' : 'h12',
     }).format(date);
   }
 

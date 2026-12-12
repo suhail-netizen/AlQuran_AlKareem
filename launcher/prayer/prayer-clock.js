@@ -37,7 +37,7 @@
     const h = hourOf(t[p]);
     svg += line(h, R - 22, R + 10, 'pk-prayer' + (p === n.next ? ' next' : ''));
     const [x, y] = pt(h, R + 44);
-    const time = P.formatTime(t[p], L, s).replace(/\s?(ص|م|am|pm|AM|PM)$/, '');
+    const time = P.formatTime(t[p], L, s);
     svg += `<text class="pk-label${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y - 8)}">${esc(P.NAMES[L][p])}</text>`;
     svg += `<text class="pk-time${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y + 12)}">${esc(time)}</text>`;
   }
