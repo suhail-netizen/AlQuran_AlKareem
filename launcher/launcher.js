@@ -56,6 +56,18 @@ const APPS = [
     // Small Settings button on the tile: city, method, Asr and Hijri calendar.
     settings: 'prayer/#settings',
   },
+  {
+    id: 'weather',
+    url: 'weather/',
+    icon: 'weather/icon.svg',
+    name: { ar: 'الطقس', en: 'Weather' },
+    desc: {
+      ar: 'الطقس الآن والساعات القادمة والأيام السبعة لمدينة مواقيت الصلاة',
+      en: 'Weather now, the next hours and 7 days for the prayer times city',
+    },
+    // Shows the temperature and sky under the tile (last saved forecast).
+    status: () => (window.Weather ? Weather.short(lang) : ''),
+  },
 ];
 
 const T = {
@@ -129,7 +141,11 @@ function show(name) {
   if (name === 'lang') {
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('last', b.dataset.lang === lang));
   }
-  if (name === 'menu') { refreshOffline(); showUser(); }
+  if (name === 'menu') {
+    refreshOffline(); showUser();
+    // A new forecast only if the saved one is 30+ minutes old; then the weather tile updates.
+    if (window.Weather) Weather.load().then(refreshOffline).catch(() => {});
+  }
   if (name === 'welcome' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (name === 'settings') showSettings();
   if (name === 'email') startEmail();

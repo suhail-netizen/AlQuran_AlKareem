@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3636">
+  <title>الطقس</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="weather.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="home-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span data-t="home"></span>
+    </button>
+    <div class="bar-title">
+      <h1 data-t="title"></h1>
+      <div id="place" class="bar-sub"></div>
+    </div>
+    <button id="lang-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      <span id="lang-other"></span>
+    </button>
+  </header>
+
+  <main class="content">
+    <p id="message" class="message" hidden></p>
+    <!-- Now -->
+    <section id="now" class="card now" hidden>
+      <div class="now-main">
+        <div id="now-icon" class="now-icon"></div>
+        <div>
+          <div id="now-temp" class="now-temp" dir="ltr"></div>
+          <div id="now-text" class="now-text"></div>
+          <div id="now-hilo" class="now-hilo"></div>
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt data-t="feels"></dt><dd id="f-feels" dir="ltr"></dd></div>
+        <div><dt data-t="humidity"></dt><dd id="f-hum" dir="ltr"></dd></div>
+        <div><dt data-t="wind"></dt><dd id="f-wind"></dd></div>
+        <div><dt data-t="uv"></dt><dd id="f-uv"></dd></div>
+        <div><dt data-t="sunrise"></dt><dd id="f-rise"></dd></div>
+        <div><dt data-t="sunset"></dt><dd id="f-set"></dd></div>
+      </dl>
+    </section>
+    <!-- Next 24 hours -->
+    <section id="hours-card" class="card" hidden>
+      <h2 data-t="hours"></h2>
+      <ol id="hours" class="hours"></ol>
+    </section>
+    <!-- 7 days -->
+    <section id="days-card" class="card" hidden>
+      <h2 data-t="days"></h2>
+      <ol id="days" class="days"></ol>
+    </section>
+    <p id="updated" class="note"></p>
+  </main>
+
+  <script src="../prayer/vendor/adhan.umd.min.js"></script>
+  <script src="../prayer/prayer-core.js"></script>
+  <script src="../clock/saver.js"></script>
+  <script src="weather-core.js"></script>
+  <script src="weather.js"></script>
+</body>
+</html>

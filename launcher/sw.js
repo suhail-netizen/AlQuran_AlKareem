@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v19';
+const VERSION = 'v20';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest',
@@ -13,6 +13,7 @@ const FILES = [
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
   './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',
   './prayer/prayer-clock.js', './prayer/prayer-clock.css', './clock/', './clock/index.html', './clock/clock.css', './clock/clock.js', './clock/saver.js',
+  './weather/', './weather/index.html', './weather/weather.css', './weather/weather.js', './weather/weather-core.js', './weather/icon.svg',
 ];
 // Folders that belong to apps with their own service worker.
 const APP_FOLDERS = ['quran/'];
@@ -46,7 +47,7 @@ self.addEventListener('fetch', (event) => {
   const shared = FILES.some((f) => new URL(f, self.registration.scope).href === url.href);
   if (inAppFolder(url) && !shared) return;          // the app's own worker (or the network) handles it
   if (req.mode === 'navigate') {
-    // A page of the start screen (./, prayer/ or clock/): serve that page; anything else gets the start screen.
+    // A page of the start screen (./, prayer/, clock/ or weather/): serve that page; anything else gets the start screen.
     const page = url.pathname.endsWith('/') ? new URL('index.html', url) : url;
     const known = FILES.some((f) => new URL(f, self.registration.scope).href === page.href);
     event.respondWith(staleWhileRevalidate(event, new Request(known ? page : new URL('./index.html', self.registration.scope))));
