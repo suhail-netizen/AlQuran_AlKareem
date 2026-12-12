@@ -61,6 +61,12 @@
       li.className = (p === n.next ? 'is-next ' : '') + (P.NOT_PRAYERS.includes(p) ? 'sunrise' : '');
       li.innerHTML = '<span class="name"></span><span class="time"></span>';
       li.querySelector('.name').textContent = P.prayerName(p, lang, n.listDay);
+      if (P.ENDS[lang][p]) {
+        const small = document.createElement('small');
+        small.className = 'ends';
+        small.textContent = P.ENDS[lang][p];
+        li.querySelector('.name').append(' ', small);
+      }
       li.querySelector('.time').textContent = P.formatTime(n.listTimes[p], lang, s);
       list.appendChild(li);
     }
@@ -80,9 +86,10 @@
       (h2.startsWith(h1) ? h2 : `${h1} – ${h2}`);
     const head = $('month-headrow');
     head.replaceChildren();
-    for (const label of [T.day, T.hijriCol, ...P.PRAYERS.map((p) => P.NAMES[lang][p])]) {
+    for (const [label, tip] of [[T.day], [T.hijriCol], ...P.PRAYERS.map((p) => [P.NAMES[lang][p], P.ENDS[lang][p]])]) {
       const th = document.createElement('th');
       th.textContent = label;
+      if (tip) { th.title = tip; th.className = 'ends-col'; }
       head.appendChild(th);
     }
     const body = $('month-body');
@@ -100,9 +107,11 @@
         P.hijriText(noon, lang, { day: 'numeric', month: 'short' }, s),
         ...P.PRAYERS.map((p) => P.formatTime(times[p], lang, s).replace(/\s?(ص|م|am|pm|AM|PM)$/, '')),
       ];
-      for (const c of cells) {
+      const endCols = P.PRAYERS.map((p, i) => (P.ENDS.en[p] ? i + 2 : -1));
+      for (const [i, c] of cells.entries()) {
         const td = document.createElement('td');
         td.textContent = c;
+        if (endCols.includes(i)) td.className = 'ends-col';
         tr.appendChild(td);
       }
       body.appendChild(tr);

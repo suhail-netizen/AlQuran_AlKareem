@@ -416,8 +416,10 @@ function tick() {
       if (Prayer.NOT_PRAYERS.includes(p)) li.classList.add('sunrise');
       li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
       li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.listDay);
-      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.listDay);
-      li.querySelector('.pc-en').lang = other;
+      // Sunrise and Midnight say what they mark (end of Fajr / Isha) instead of the other language's name.
+      const ends = Prayer.ENDS[L][p];
+      li.querySelector('.pc-en').textContent = ends || Prayer.prayerName(p, other, n.listDay);
+      li.querySelector('.pc-en').lang = ends ? L : other;
       li.querySelector('.pc-time').textContent = Prayer.formatTime(n.listTimes[p], L, s);
       cells.appendChild(li);
     }

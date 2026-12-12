@@ -72,6 +72,11 @@
   // Shown with the prayers but not prayers themselves (never the "next prayer").
   const NOT_PRAYERS = ['sunrise', 'midnight'];
   const isPrayer = (p) => !NOT_PRAYERS.includes(p);
+  // What those two times mark: sunrise ends Fajr's time, midnight ends Isha's.
+  const ENDS = {
+    ar: { sunrise: 'نهاية وقت الفجر', midnight: 'نهاية وقت العشاء' },
+    en: { sunrise: 'End of Fajr', midnight: 'End of Isha' },
+  };
   // Midnight (منتصف الليل): halfway between sunset and the next sunrise; or, if chosen, halfway
   // between Maghrib and the next Fajr (another common definition).
   const MIDNIGHT = [
@@ -305,7 +310,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, PRAYERS, NOT_PRAYERS, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, PRAYERS, NOT_PRAYERS, ENDS, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
