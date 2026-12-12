@@ -1,0 +1,119 @@
+/* Prayer times app */
+:root {
+  --green: #1a3636;
+  --gold: #d4af37;
+  --gold-soft: rgba(212, 175, 55, 0.16);
+  --cream: #f4f1ea;
+  --ink: #2b2b2b;
+  --muted: #6b6b6b;
+  --line: #e4ddd0;
+  --surface: #fff;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --cream: #161a1a; --ink: #ece8df; --muted: #a39f96; --line: #333b3b; --surface: #1f2525; }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+body.kiosk { -webkit-user-select: none; user-select: none; }
+body.kiosk #settings-btn { visibility: hidden; }
+button, select { font: inherit; color: inherit; }
+
+/* Header */
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: env(safe-area-inset-top) 10px 0;
+  background: var(--green);
+  color: #fff;
+}
+.bar-title { flex: 1; min-width: 0; text-align: center; }
+.bar-title h1 { font-size: clamp(1.15rem, 3vmin, 1.5rem); font-weight: 600; }
+.bar-sub { font-size: 0.85rem; opacity: 0.8; }
+.bar-btn {
+  flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem;
+}
+.bar-btn:active, .bar-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.bar-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Layout: one column on phones and upright tablets, side by side when wide */
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(12px, 3vw, 28px);
+  display: grid;
+  gap: clamp(12px, 2.5vw, 24px);
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  .content { grid-template-columns: minmax(320px, 2fr) 3fr; align-content: stretch; overflow: hidden; }
+  .month { display: flex; flex-direction: column; min-height: 0; }
+  .table-wrap { flex: 1; min-height: 0; }
+}
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); padding: clamp(14px, 3vw, 24px); }
+
+/* Today */
+.dates { text-align: center; }
+.hijri { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--green); }
+@media (prefers-color-scheme: dark) { .hijri { color: var(--gold); } }
+.greg { color: var(--muted); margin-top: 2px; }
+.next { text-align: center; margin: clamp(14px, 3vh, 26px) 0; }
+.next-label { color: var(--muted); font-size: 0.95rem; }
+.next-name { font-size: clamp(2rem, 7vmin, 3.2rem); font-weight: 700; color: var(--green); line-height: 1.25; }
+@media (prefers-color-scheme: dark) { .next-name { color: var(--gold); } }
+.next-time { font-size: clamp(1.3rem, 4vmin, 1.8rem); }
+.next-left { margin-top: 6px; display: inline-block; padding: 4px 14px; border-radius: 20px; background: var(--gold-soft); font-variant-numeric: tabular-nums; }
+.times { list-style: none; display: grid; gap: 6px; }
+.times li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); font-size: 1.1rem;
+}
+.times li.sunrise { color: var(--muted); font-size: 1rem; }
+.times li.is-next { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+.times .time { font-variant-numeric: tabular-nums; }
+
+/* Month */
+.month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.month-head h2 { font-size: clamp(1rem, 2.6vmin, 1.2rem); text-align: center; flex: 1; }
+.nav { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: none; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+.table-wrap { overflow: auto; max-height: 60vh; border-radius: 12px; border: 1px solid var(--line); }
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) { .table-wrap { max-height: none; } }
+.month-table { width: 100%; border-collapse: collapse; font-size: clamp(0.8rem, 1.9vmin, 0.95rem); font-variant-numeric: tabular-nums; }
+.month-table th, .month-table td { padding: 8px 6px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.month-table th { position: sticky; top: 0; background: var(--green); color: #fff; font-weight: 600; z-index: 1; }
+.month-table tr.friday td { background: rgba(127, 127, 127, 0.06); }
+.month-table tr.today td { background: var(--gold-soft); font-weight: 700; }
+.note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; text-align: center; }
+
+/* Settings */
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 10; }
+.scrim[hidden], .settings[hidden] { display: none; }
+.settings {
+  position: fixed; z-index: 11; inset: auto 0 0 0; margin: 0 auto;
+  width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
+  background: var(--surface); color: var(--ink); border-radius: 20px 20px 0 0; box-shadow: var(--shadow);
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px;
+}
+.settings h2 { font-size: 1.25rem; }
+.row { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
+.row select { font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; }
+.link { align-self: flex-start; background: none; border: none; color: #8a6d12; text-decoration: underline; cursor: pointer; padding: 2px 0; }
+@media (prefers-color-scheme: dark) { .link { color: var(--gold); } }
+.hint { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+.hint:empty { display: none; }
+.primary { margin-top: 4px; padding: 14px; border: none; border-radius: 12px; background: var(--green); color: #fff; font-weight: 600; font-size: 1.05rem; cursor: pointer; }

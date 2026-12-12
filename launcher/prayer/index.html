@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3636">
+  <title>مواقيت الصلاة</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="prayer.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="home-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span data-t="home"></span>
+    </button>
+    <div class="bar-title">
+      <h1 id="title" data-t="title"></h1>
+      <div id="place" class="bar-sub"></div>
+    </div>
+    <button id="settings-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span data-t="settings"></span>
+    </button>
+  </header>
+
+  <main class="content">
+    <!-- Today -->
+    <section class="today card">
+      <div class="dates">
+        <div id="hijri" class="hijri"></div>
+        <div id="greg" class="greg"></div>
+      </div>
+      <div class="next">
+        <div class="next-label" data-t="nextPrayer"></div>
+        <div id="next-name" class="next-name"></div>
+        <div id="next-time" class="next-time"></div>
+        <div class="next-left"><span data-t="remaining"></span> <span id="next-left" dir="ltr"></span></div>
+      </div>
+      <ol id="today-list" class="times"></ol>
+    </section>
+
+    <!-- Month -->
+    <section class="month card">
+      <div class="month-head">
+        <button id="month-prev" class="nav" type="button" aria-label="Previous month">‹</button>
+        <h2 id="month-title"></h2>
+        <button id="month-next" class="nav" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="table-wrap">
+        <table class="month-table">
+          <thead><tr id="month-headrow"></tr></thead>
+          <tbody id="month-body"></tbody>
+        </table>
+      </div>
+      <p id="method-note" class="note"></p>
+    </section>
+  </main>
+
+  <!-- Settings -->
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="settings" class="settings" hidden>
+    <h2 data-t="settings"></h2>
+    <label class="row"><span data-t="city"></span><select id="set-city"></select></label>
+    <button id="set-gps" class="link" type="button" data-t="useLocation"></button>
+    <p id="gps-status" class="hint"></p>
+    <label class="row"><span data-t="method"></span><select id="set-method"></select></label>
+    <label class="row"><span data-t="asr"></span>
+      <select id="set-asr"><option value="shafi"></option><option value="hanafi"></option></select>
+    </label>
+    <label class="row"><span data-t="hijriCal"></span><select id="set-hijri"></select></label>
+    <label class="row"><span data-t="hijriAdjust"></span>
+      <select id="set-adjust"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
+    </label>
+    <label class="row"><span data-t="clock"></span>
+      <select id="set-clock"><option value="12"></option><option value="24"></option></select>
+    </label>
+    <p class="hint" data-t="ramadanNote"></p>
+    <button id="settings-close" class="primary" type="button" data-t="done"></button>
+  </aside>
+
+  <script src="vendor/adhan.umd.min.js"></script>
+  <script src="prayer-core.js"></script>
+  <script src="prayer.js"></script>
+</body>
+</html>

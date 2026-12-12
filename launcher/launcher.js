@@ -11,6 +11,8 @@
 //   ?idle=10      minutes without a touch before returning to the welcome screen (kiosk mode;
 //                 default 10, 0 turns it off).
 //   ?device=Tablet-01  a name for this tablet, sent with each sign-up (otherwise a random id).
+//   ?city=riyadh&method=UmmAlQura&asr=shafi&hijri=islamic-umalqura&hijriAdjust=0
+//                 prayer times and Hijri calendar for this tablet (see prayer/prayer-core.js).
 // ------------------------------------------------------------------
 
 // Name and email sign-ups (for competitions and future content). Paste the web app URL of the
@@ -36,6 +38,18 @@ const APPS = [
     },
     // How many Mushaf pages are saved on this tablet (shown under the tile).
     offline: { cache: 'quran-pages-v2', total: 604 },
+  },
+  {
+    id: 'prayer',
+    url: 'prayer/',
+    icon: 'prayer/icon.svg',
+    name: { ar: 'مواقيت الصلاة', en: 'Prayer times' },
+    desc: {
+      ar: 'مواقيت اليوم والشهر مع التقويم الهجري (أم القرى أو غيره)',
+      en: 'Daily and monthly prayer times with the Hijri calendar (Umm al-Qura or others)',
+    },
+    // Shows the next prayer under the tile.
+    status: () => nextPrayerText(),
   },
 ];
 
@@ -78,6 +92,7 @@ if (params.has('idle')) store.set('app.idleMin', String(Math.max(0, parseInt(par
 const KIOSK = store.get('app.kiosk') === '1';
 const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
+if (window.Prayer) Prayer.applyUrlParams(params);
 if (params.get('device')) store.set('app.device', params.get('device').slice(0, 40));
 if (!store.get('app.device')) store.set('app.device', `T-${Math.random().toString(36).slice(2, 8)}`);
 
@@ -125,7 +140,20 @@ function renderApps() {
   refreshOffline();
 }
 
+function nextPrayerText() {
+  if (!window.Prayer) return '';
+  try {
+    const n = Prayer.now();
+    return `${lang === 'ar' ? 'القادمة' : 'Next'}: ${Prayer.prayerName(n.next, lang, n.today)} ${Prayer.formatTime(n.nextTime, lang)}`;
+  } catch (e) { return ''; }
+}
+
 async function refreshOffline() {
+  for (const app of APPS) {
+    if (!app.status) continue;
+    const el = document.querySelector(`.app-tile[data-app="${app.id}"] .app-status`);
+    if (el) el.textContent = app.status();
+  }
   if (!window.caches) return;
   for (const app of APPS) {
     if (!app.offline) continue;
@@ -283,8 +311,34 @@ function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
   $('clock-time').textContent = fmt('ar-SA', { hour: 'numeric', minute: '2-digit' });
-  $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (!window.Prayer) {
+    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' });
+    return;
+  }
+  try {
+    // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
+    $('clock-hijri').textContent = Prayer.hijriText(now, 'ar');
+    $('clock-greg').textContent = Prayer.gregText(now, 'ar');
+    const s = Prayer.getSettings();
+    const n = Prayer.now(s, now);
+    $('pn-name').textContent = Prayer.prayerName(n.next, 'ar', n.today);
+    $('pn-time').textContent = Prayer.formatTime(n.nextTime, 'ar', s);
+    $('pn-left').textContent = `بعد ${Prayer.formatLeft(n.msLeft, 'ar')}`;
+    const cells = $('prayer-cells');
+    cells.replaceChildren();
+    for (const p of Prayer.PRAYERS) {
+      const li = document.createElement('li');
+      if (p === n.next) li.className = 'next';
+      if (p === 'sunrise') li.classList.add('sunrise');
+      li.innerHTML = '<span class="pc-name"></span><span class="pc-en" lang="en"></span><span class="pc-time"></span>';
+      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, 'ar', n.today);
+      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, 'en', n.today);
+      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.times[p], 'ar', s);
+      cells.appendChild(li);
+    }
+    $('prayer-strip').hidden = false;
+  } catch (e) { $('prayer-strip').hidden = true; }
 }
 
 // ---- Idle: back to the welcome screen (kiosk mode) ----
