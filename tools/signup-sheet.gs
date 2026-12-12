@@ -42,6 +42,7 @@ function doPost(e) {
     return ContentService.createTextOutput('bad request');
   }
   if (data.kind === 'tablet') return saveTablet(data);
+  if (data.kind === 'delete') return deleteSignup(data);
   const email = String(data.email || '').trim().toLowerCase().slice(0, 254);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return ContentService.createTextOutput('bad email');
 
@@ -67,6 +68,36 @@ function doPost(e) {
       safe(data.screen, 20),
       safe(data.inches, 10),
     ]);
+  } finally {
+    lock.releaseLock();
+  }
+  return ContentService.createTextOutput('ok');
+}
+
+// "Delete my data" on a tablet: removes that person's rows (same email, sent from the same tablet)
+// from the Sign-ups tab, and notes the deletion (without the email) in a "Deletions" tab.
+function deleteSignup(data) {
+  const email = String(data.email || '').trim().toLowerCase();
+  const device = String(data.device || '');
+  if (!email) return ContentService.createTextOutput('bad request');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let removed = 0;
+  try {
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = book.getSheetByName(SHEET_NAME);
+    if (sheet && sheet.getLastRow() > 1) {
+      const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getValues();
+      const emailCol = HEADERS.indexOf('Email'), deviceCol = HEADERS.indexOf('Tablet');
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const rowEmail = String(rows[i][emailCol]).replace(/^'/, '').trim().toLowerCase();
+        const rowDevice = String(rows[i][deviceCol]).replace(/^'/, '');
+        if (rowEmail === email && rowDevice === device) { sheet.deleteRow(i + 2); removed++; }
+      }
+    }
+    const log = book.getSheetByName('Deletions') || book.insertSheet('Deletions');
+    if (log.getLastRow() === 0) { log.appendRow(['Received', 'Requested on tablet', 'Tablet', 'Rows removed']); log.setFrozenRows(1); }
+    log.appendRow([new Date(), safe(data.time, 40), safe(device, 40), removed]);
   } finally {
     lock.releaseLock();
   }
