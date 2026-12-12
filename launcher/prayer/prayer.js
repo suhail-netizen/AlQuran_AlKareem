@@ -1,7 +1,8 @@
 // ------------------------------------------------------------------
 // Prayer times app: today's times with a countdown, a month table with Hijri dates, and settings.
 // Calculation and settings: prayer-core.js. Language and kiosk mode come from the start screen.
-// In kiosk mode the Settings button is hidden; press and hold the title for 3 seconds to open it.
+// Settings open from the Settings button, from the welcome screen's Settings button (prayer/#settings),
+// or by holding the title for 3 seconds.
 // ------------------------------------------------------------------
 (function () {
   const P = window.Prayer;
@@ -192,7 +193,7 @@
   $('month-prev').setAttribute('aria-label', lang === 'ar' ? 'الشهر السابق' : 'Previous month');
   $('month-next').setAttribute('aria-label', lang === 'ar' ? 'الشهر التالي' : 'Next month');
 
-  // Kiosk: the settings are for whoever sets up the tablet. Hold the title for 3 seconds to open them.
+  // Holding the title for 3 seconds also opens the settings.
   let hold = null;
   $('title').addEventListener('pointerdown', () => { hold = setTimeout(openSettings, 3000); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('title').addEventListener(ev, () => clearTimeout(hold)));
@@ -206,6 +207,7 @@
   }
 
   render();
+  if (location.hash === '#settings') { openSettings(); history.replaceState(null, '', location.pathname); }
   setInterval(renderToday, 20000);
   // Redraw the month at midnight so "today" moves on.
   let lastDay = P.cityToday(P.location().tz).d;

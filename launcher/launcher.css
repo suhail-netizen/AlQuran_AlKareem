@@ -102,7 +102,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Prayer times on the welcome screen */
 .prayer-strip { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .prayer-strip[hidden] { display: none; }
+.prayer-head { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .prayer-next { font-size: clamp(1rem, 2.6vmin, 1.3rem); }
+.prayer-gear {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06);
+  color: #fff; text-decoration: none; font-size: 0.85rem;
+}
+.prayer-gear:active, .prayer-gear:hover { border-color: var(--gold); background: var(--gold-soft); }
+.prayer-gear svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .prayer-next b { color: var(--gold); }
 .prayer-cells {
   list-style: none;

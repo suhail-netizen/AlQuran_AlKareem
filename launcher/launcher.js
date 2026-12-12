@@ -373,7 +373,7 @@ function setupOffline() {
 }
 
 // ---- Start ----
-$('screen-welcome').addEventListener('click', () => show('lang'));
+$('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#prayer-settings')) show('lang'); });
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => { session = 'skipped'; store.set('app.user', '"skipped"'); show('menu'); });
