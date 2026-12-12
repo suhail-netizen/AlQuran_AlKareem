@@ -82,6 +82,7 @@
         <button class="tab active" data-tab="surahs" role="tab" data-en="Surahs">السور</button>
         <button class="tab" data-tab="juz" role="tab" data-en="Juz">الأجزاء</button>
         <button class="tab" data-tab="bookmarks" role="tab" data-en="Bookmarks">المحفوظات</button>
+        <button class="tab" data-tab="tafsir" role="tab" data-en="Tafsir">التفسير</button>
       </div>
       <fieldset class="radio-group">
         <legend data-en="Ruku and khatm markers">علامات الركوع وختم القرآن</legend>
@@ -121,6 +122,11 @@
         <ul id="bookmark-list" class="list"></ul>
         <p id="bookmark-empty" class="empty" data-en="No bookmarks yet. Tap the bookmark button at the top, or press and hold an ayah and then «Bookmark ayah».">لا توجد محفوظات بعد. اضغط على زر الحفظ أعلى الصفحة، أو اضغط مطوّلًا على آية ثم «حفظ الآية».</p>
       </section>
+      <!-- Tafsir and translations: optional downloads, kept on the tablet for offline reading -->
+      <section id="tab-tafsir" class="tab-panel">
+        <p class="tafsir-intro" data-en="Choose a tafsir or translation to download. It is saved on this device and shows when you press and hold an ayah, even offline.">اختر تفسيرًا أو ترجمة لتنزيلها. تُحفظ على الجهاز وتظهر عند الضغط مطوّلًا على أي آية، حتى دون اتصال.</p>
+        <ul id="tafsir-list" class="tafsir-list"></ul>
+      </section>
     </div>
     <div id="offline-box" class="offline-box" hidden>
       <div class="offline-row">
@@ -148,6 +154,12 @@
     </div>
     <p id="ayah-text" class="ayah-text" lang="ar" dir="rtl"></p>
     <p id="ayah-theme" class="ayah-theme" lang="ar" dir="rtl"></p>
+    <!-- Tafsir of the ayah, from a downloaded tafsir or translation (chips choose which) -->
+    <section id="ayah-tafsir" class="ayah-tafsir">
+      <div id="tafsir-chips" class="tafsir-chips" role="tablist"></div>
+      <div id="tafsir-body" class="tafsir-body"></div>
+      <p id="tafsir-credit" class="tafsir-credit"></p>
+    </section>
     <div class="sheet-actions">
       <button id="ayah-copy" data-en="Copy ayah">نسخ الآية</button>
       <button id="ayah-bookmark">حفظ الآية</button>

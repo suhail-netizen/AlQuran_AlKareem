@@ -3,18 +3,19 @@
 //  - App shell (HTML/CSS/JS/data/font/icons + Swiper in vendor/): stored at install, then served
 //    from the cache and refreshed in the background, so an update shows on the next launch.
 //    Bump SHELL_VERSION when you change which files make up the shell.
+//  - tafsir/*.json: never stored here; app.js saves the ones the user chooses to download.
 //  - Pages/NNN.html: stored the first time each is read (or all at once by the app's
 //    "download for offline" button) and served from the cache from then on. app.js clears this
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v13';
+const SHELL_VERSION = 'v14';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
 const SHELL_FILES = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
-  './data/app_index.js', './data/quran_text.js',
+  './data/app_index.js', './data/quran_text.js', './tafsir/catalog.json',
   './fonts/KFGQPC-Hafs-V30.ttf',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png',
   './vendor/swiper-bundle.min.css', './vendor/swiper-bundle.min.js',
@@ -39,6 +40,8 @@ self.addEventListener('activate', (event) => {
 });
 
 const isPage = (url) => /\/Pages\/\d{3}\.html$/.test(url.pathname);
+// Tafsir files are stored only when the user downloads one (app.js keeps them in "quran-tafsir").
+const isTafsir = (url) => /\/tafsir\/[\w-]+\.json$/.test(url.pathname) && !url.pathname.endsWith('/catalog.json');
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -47,6 +50,10 @@ self.addEventListener('fetch', (event) => {
 
   if (isPage(url)) {
     event.respondWith(cacheFirst(req, PAGES_CACHE));
+    return;
+  }
+  if (isTafsir(url)) {
+    event.respondWith(caches.match(req, { cacheName: 'quran-tafsir' }).then((hit) => hit || fetch(req)));
     return;
   }
   if (req.mode === 'navigate') {
