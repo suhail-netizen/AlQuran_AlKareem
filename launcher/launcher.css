@@ -1,0 +1,203 @@
+/* Start screen for the kiosk tablets: welcome -> language -> apps menu. */
+@font-face {
+  font-family: "KFGQPC HAFS Uthmanic Script";
+  src: url("quran/fonts/KFGQPC-Hafs-V30.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --green: #1a3636;
+  --green-2: #234848;
+  --gold: #d4af37;
+  --gold-soft: rgba(212, 175, 55, 0.16);
+  --cream: #f4f1ea;
+  --ink: #2b2b2b;
+  --muted: #6b6b6b;
+  --line: #e4ddd0;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background: var(--green);
+  color: #fff;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.screen.active { opacity: 1; pointer-events: auto; }
+
+/* Soft geometric backdrop shared by the welcome and language screens */
+.welcome, .lang {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(212, 175, 55, 0.14), transparent 55%),
+    repeating-conic-gradient(from 22.5deg at 50% 50%, rgba(255, 255, 255, 0.025) 0 22.5deg, transparent 22.5deg 45deg),
+    var(--green);
+}
+
+/* 1. Welcome */
+.welcome { cursor: pointer; }
+.welcome-inner {
+  margin: auto;
+  width: min(92vw, 760px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 3.5vh, 40px);
+}
+.bismillah {
+  font-family: "KFGQPC HAFS Uthmanic Script", "Amiri Quran", serif;
+  font-size: clamp(2rem, 6vmin, 3.6rem);
+  line-height: 1.9;
+  color: var(--gold);
+}
+.welcome-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+.welcome-title [lang="ar"] { font-size: clamp(2.2rem, 7vmin, 4rem); }
+.welcome-title [lang="en"] { font-size: clamp(1.3rem, 3.6vmin, 2rem); opacity: 0.85; font-weight: 400; letter-spacing: 0.04em; }
+
+.clock { display: flex; flex-direction: column; gap: 4px; }
+.clock-time { font-size: clamp(2.4rem, 8vmin, 4.6rem); font-weight: 300; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.clock-date { font-size: clamp(1rem, 2.6vmin, 1.35rem); opacity: 0.9; }
+.clock-date.small { font-size: clamp(0.85rem, 2.1vmin, 1.1rem); opacity: 0.65; }
+
+.start-btn {
+  margin-top: 8px;
+  padding: 16px 34px;
+  border: 1.5px solid var(--gold);
+  border-radius: 40px;
+  background: var(--gold-soft);
+  font-size: clamp(1.05rem, 2.6vmin, 1.4rem);
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.start-btn .dot { opacity: 0.5; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35); }
+  50% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+}
+
+/* 2. Language */
+.lang { align-items: center; justify-content: center; gap: clamp(28px, 6vh, 64px); }
+.lang-title { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; text-align: center; }
+.lang-title [lang="ar"] { font-size: clamp(1.8rem, 5vmin, 2.8rem); }
+.lang-title [lang="en"] { font-size: clamp(1.1rem, 3vmin, 1.6rem); opacity: 0.8; font-weight: 400; }
+.lang-options { display: flex; gap: clamp(16px, 4vw, 40px); flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+.lang-btn {
+  width: clamp(220px, 34vw, 320px);
+  height: clamp(130px, 20vh, 180px);
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, border-color 0.2s, transform 0.1s;
+}
+.lang-btn:active { transform: scale(0.97); }
+.lang-btn:hover, .lang-btn:focus-visible { border-color: var(--gold); background: var(--gold-soft); outline: none; }
+.lang-name { font-size: clamp(1.8rem, 5vmin, 2.6rem); font-weight: 600; }
+
+/* 3. Apps menu */
+.menu { background: var(--cream); color: var(--ink); }
+.menu-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 16px;
+  background: var(--green);
+  color: #fff;
+}
+.menu-title { font-size: clamp(1.2rem, 3vmin, 1.6rem); font-weight: 600; text-align: center; flex: 1; }
+.bar-btn {
+  flex: none;
+  min-width: 84px;
+  height: 56px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+.bar-btn:hover, .bar-btn:active { background: rgba(255, 255, 255, 0.12); }
+.bar-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.app-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(24px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 280px));
+  justify-content: center;
+  align-content: start;
+  gap: clamp(18px, 3vw, 32px);
+}
+.app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 28px 18px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.1s, box-shadow 0.2s, border-color 0.2s;
+}
+.app-tile:active { transform: scale(0.97); }
+.app-tile:hover { border-color: var(--gold); box-shadow: var(--shadow); }
+.app-tile img { width: 128px; height: 128px; border-radius: 28px; flex: none; }
+.app-tile .app-name { font-size: 1.4rem; font-weight: 700; color: var(--green); }
+.app-tile .app-desc { font-size: 0.92rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.app-tile .app-status { font-size: 0.8rem; color: #2e7d32; margin-top: 10px; }
+.app-tile .app-status:empty { display: none; }
+.app-tile.opening { opacity: 0.6; }
+
+@media (prefers-color-scheme: dark) {
+  .menu { background: #161a1a; color: #ece8df; }
+  .app-tile { background: #1f2525; border-color: #333b3b; }
+  .app-tile .app-name { color: #e0b84a; }
+  .app-tile .app-desc { color: #a39f96; }
+  .app-tile .app-status { color: #81c784; }
+}
+.lang-btn.last { border-color: rgba(212, 175, 55, 0.6); }
+
+/* Short screens (phones held sideways): smaller tiles so more fit */
+@media (max-height: 520px) {
+  .menu-bar { min-height: 56px; }
+  .app-tile { padding: 16px 14px; gap: 8px; }
+  .app-tile img { width: 72px; height: 72px; border-radius: 18px; }
+  .app-tile .app-name { font-size: 1.15rem; }
+}

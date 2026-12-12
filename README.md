@@ -1,9 +1,10 @@
 # AlQuran AlKareem — Madinah Mushaf with thematic colours
 
-Two applications built on the 604-page Madinah Mushaf (Ḥafṣ):
+Three parts built around the 604-page Madinah Mushaf (Ḥafṣ):
 
 1. **Mushaf generator** (repository root): builds the 604 pages as HTML, and optionally as one merged PDF. Theme colours, the Ramadan khatm markers, standard ruku markers and the juz / hizb / half-hizb / quarter labels can each be switched on or off.
-2. **Mushaf reader** (`viewer/`): an installable web app for reading those pages. It has a surah and juz index, bookmarks, and ayah details on tap. It works offline, and readers can switch the theme colours and the khatm markers on or off.
+2. **Mushaf reader** (`viewer/`): an installable web app for reading those pages. It has a surah and juz index, bookmarks, and ayah details on tap. It works offline, and readers can switch the theme colours and the khatm markers on or off. Its buttons and menus come in Arabic and English.
+3. **Start screen** (`launcher/`): the front page of the site, made for the kiosk tablets. It shows a welcome screen, then a choice of Arabic or English, then a menu of apps. The reader is the first app.
 
 ## Mushaf generator
 
@@ -27,7 +28,30 @@ python viewer/build_pages.py   # generates viewer/Pages (604 pages) and refreshe
 python viewer/serve.py         # opens http://127.0.0.1:8000/index.html
 ```
 
-The page files are generated, so they are not stored in git. Every push to `main` publishes the reader to GitHub Pages: `.github/workflows/publish-reader.yml` generates the pages and deploys `viewer/`. The one-time setup is Settings → Pages → Source: GitHub Actions. To host it elsewhere, upload the `viewer/` folder, including `Pages/`, to any HTTPS static host. `sw.js` and `manifest.webmanifest` make it installable and readable offline. If you add or rename app files, list them in `SHELL_FILES` in `sw.js` and bump `SHELL_VERSION`.
+The page files are generated, so they are not stored in git. Every push to `main` publishes the site to GitHub Pages: `.github/workflows/publish-reader.yml` generates the pages and deploys `launcher/` at the root and `viewer/` in `quran/`. The one-time setup is Settings → Pages → Source: GitHub Actions. To host it elsewhere, upload the contents of `launcher/` and put the `viewer/` folder, including `Pages/`, beside them as `quran/`, on any HTTPS static host. `sw.js` and `manifest.webmanifest` make it installable and readable offline. If you add or rename app files, list them in `SHELL_FILES` in `sw.js` and bump `SHELL_VERSION`.
+
+## Start screen and kiosk tablets
+
+The site is published as:
+
+- `/` the start screen (`launcher/`): welcome, language, apps menu.
+- `/quran/` the Mushaf reader (`viewer/`).
+
+```bash
+python viewer/build_pages.py   # once, to generate the reader's pages
+python serve_site.py           # serves both, as GitHub Pages does, at http://127.0.0.1:8000/
+```
+
+To add an app to the menu, add an entry to `APPS` at the top of `launcher/launcher.js`. The chosen language is stored on the device (`localStorage` key `app.lang`: `ar` or `en`), so apps on the same site can follow it.
+
+**Kiosk mode.** On the tablets, set Fully Kiosk's Start URL to the site with `?kiosk=1`, for example `https://suhail-netizen.github.io/AlQuran_AlKareem/?kiosk=1`. The tablet remembers the setting (`?kiosk=0` turns it off). In kiosk mode:
+
+- the reader saves the whole Mushaf (about 65 MB to download, about 320 MB stored) the first time it opens, and retries every 5 minutes or when the connection returns. The app's tile in the menu shows when it is complete;
+- the buttons that delete the saved copy or offer to install the app are hidden, and links that would leave the app become plain text;
+- after 10 minutes without a touch the tablet returns to the welcome screen. Change this with `?idle=MINUTES` in the Start URL (`?idle=0` turns it off);
+- the welcome screen reloads about once an hour when online, so changes to the site reach the tablets without anyone touching them.
+
+The page-swipe library (Swiper 11) is bundled in `viewer/vendor/`, so the site needs no outside server. If you change the files that make up the start screen, update `FILES` and `VERSION` in `launcher/sw.js`.
 
 ## Source data (`source_data/`)
 

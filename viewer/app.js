@@ -14,7 +14,56 @@ const INDEX = window.QURAN_INDEX;
 const $ = (id) => document.getElementById(id);
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
-const surahName = (id) => INDEX.surahs[id - 1].name;
+
+// ------------------------------------------------------------------
+// 0. Language and kiosk settings, chosen on the start screen (../) and shared through localStorage:
+//    app.lang     'ar' (default) or 'en': the buttons and menus; the Mushaf itself is always Arabic.
+//    app.kiosk    '1' on the kiosk tablets: hides links and buttons that leave or break the app,
+//                 saves the whole Mushaf for offline reading, and returns to the start screen when idle.
+//    app.idleMin  minutes without a touch before returning to the start screen (kiosk; default 10).
+//    app.launcher '1' when the start screen exists: shows the Home button.
+// ------------------------------------------------------------------
+const setting = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const EN = setting('app.lang') === 'en';
+const KIOSK = setting('app.kiosk') === '1';
+const FROM_LAUNCHER = setting('app.launcher') === '1';
+const IDLE_MIN = KIOSK ? (parseInt(setting('app.idleMin', '10'), 10) || 0) : 0;
+const tx = (arText, enText) => (EN ? enText : arText);
+const num = (n) => (EN ? String(n) : ar(n));
+const surahNameAr = (id) => INDEX.surahs[id - 1].name;
+const surahName = (id) => (EN ? INDEX.surahs[id - 1].tr : surahNameAr(id));
+const surahTitle = (id) => tx(`سورة ${surahNameAr(id)}`, `Surah ${INDEX.surahs[id - 1].tr}`);
+
+function applyLanguage() {
+  document.documentElement.lang = EN ? 'en' : 'ar';
+  document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  if (!EN) return;              // index.html is written in Arabic
+  document.querySelectorAll('[data-en]').forEach((el) => { el.textContent = el.dataset.en; });
+  document.querySelectorAll('[data-en-html]').forEach((el) => { el.innerHTML = el.dataset.enHtml; });
+  document.querySelectorAll('[data-en-title]').forEach((el) => { el.title = el.dataset.enTitle; });
+  document.querySelectorAll('[data-en-placeholder]').forEach((el) => { el.placeholder = el.dataset.enPlaceholder; });
+  document.querySelectorAll('[data-en-aria]').forEach((el) => el.setAttribute('aria-label', el.dataset.enAria));
+}
+
+function applyKiosk() {
+  if (!KIOSK) return;
+  document.body.classList.add('kiosk');
+  // Links in the credits would open outside the app: keep their text, drop the link.
+  document.querySelectorAll('.credits a').forEach((a) => a.replaceWith(document.createTextNode(a.textContent)));
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+// Back to the start screen's welcome page after IDLE_MIN minutes without a touch (kiosk only).
+function setupIdle() {
+  if (!(IDLE_MIN > 0 && FROM_LAUNCHER)) return;
+  let timer = null;
+  const reset = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!downloading) location.href = '../'; else reset(); }, IDLE_MIN * 60000);
+  };
+  ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
+  reset();
+}
 
 // ------------------------------------------------------------------
 // 1. IndexedDB Helper for Bookmarks
@@ -54,13 +103,13 @@ const putBookmark = (bm) => dbRequest('readwrite', (s) => s.put(bm));
 const deleteBookmark = (id) => dbRequest('readwrite', (s) => s.delete(id));
 
 async function toggleBookmark(bm) {
-  if (!db) return toast('لا يمكن الحفظ في هذا المتصفح');
+  if (!db) return toast(tx('لا يمكن الحفظ في هذا المتصفح', 'Bookmarks cannot be saved in this browser'));
   if (await getBookmark(bm.id)) {
     await deleteBookmark(bm.id);
-    toast('تمت إزالة العلامة');
+    toast(tx('تمت إزالة العلامة', 'Bookmark removed'));
   } else {
     await putBookmark({ ...bm, timestamp: new Date().toISOString() });
-    toast('تم الحفظ');
+    toast(tx('تم الحفظ', 'Bookmarked'));
   }
   refreshBookmarkButton();
   renderBookmarks();
@@ -89,7 +138,7 @@ function pageSurah(p) {
 
 function pageLabel(p) {
   const info = INDEX.pages[p - 1];
-  return { surah: `سورة ${surahName(pageSurah(p))}`, juz: `الجزء ${ar(info.juz)}`, hizb: Math.ceil(info.hq / 4) };
+  return { surah: surahTitle(pageSurah(p)), juz: tx(`الجزء ${ar(info.juz)}`, `Juz ${info.juz}`), hizb: Math.ceil(info.hq / 4) };
 }
 
 // ------------------------------------------------------------------
@@ -126,9 +175,9 @@ function onPageChange() {
   const lbl = pageLabel(currentPage);
   $('surah-title').textContent = lbl.surah;
   $('juz-title').textContent = lbl.juz;
-  $('page-num').textContent = `صفحة ${pages.map(ar).join('–')}`;
+  $('page-num').textContent = `${tx('صفحة', 'Page')} ${pages.map(num).join('–')}`;
   $('page-slider').value = currentPage;
-  document.title = `${lbl.surah} – صفحة ${ar(currentPage)}`;
+  document.title = `${lbl.surah} – ${tx('صفحة', 'Page')} ${num(currentPage)}`;
   history.replaceState(null, '', `#page=${currentPage}`);
   saveLastPage(currentPage);
   refreshBookmarkButton();
@@ -182,7 +231,7 @@ function setupLayerSwitch(inputId, storageKey, cssVar, name) {
   box.addEventListener('change', () => {
     apply(box.checked);
     try { localStorage.setItem(storageKey, box.checked ? '1' : '0'); } catch (e) { /* ignore */ }
-    toast(`${name}: ${box.checked ? 'ظاهر' : 'مخفي'}`);
+    toast(`${name}: ${box.checked ? tx('ظاهر', 'on') : tx('مخفي', 'off')}`);
   });
 }
 
@@ -191,9 +240,9 @@ function setupLayerSwitch(inputId, storageKey, cssVar, name) {
 // build_pages.py); this only switches which one is visible, through the same
 // CSS-variable-on-<body> mechanism as setupLayerSwitch, so it also reaches every page's shadow root
 // (see PAGE_EXTRA_CSS).
-const KHATM_LABEL = {
-  none: 'لا شيء', standard: 'علامات الركوع', pagetheme: 'علامات نهاية الصفحة', ramadan: 'ختمة رمضان',
-};
+const KHATM_LABEL = EN
+  ? { none: 'No markers', standard: 'Ruku markers', pagetheme: 'Page-end markers', ramadan: 'Ramadan khatm' }
+  : { none: 'لا شيء', standard: 'علامات الركوع', pagetheme: 'علامات نهاية الصفحة', ramadan: 'ختمة رمضان' };
 function setupKhatmRadio() {
   const radios = [...document.querySelectorAll('input[name="khatm-mode"]')];
   const apply = (mode) => {
@@ -229,7 +278,9 @@ function setupHelp() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  applyLanguage();
   if (location.protocol === 'file:') return showFileWarning();
+  applyKiosk();
   await initDB();
 
   const wrapper = $('swiper-wrapper');
@@ -264,7 +315,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('next-btn').addEventListener('click', () => swiper.slideNext());
   $('prev-btn').addEventListener('click', () => swiper.slidePrev());
   $('page-slider').addEventListener('input', (e) => {
-    $('page-num').textContent = `صفحة ${ar(e.target.value)}`;
+    $('page-num').textContent = `${tx('صفحة', 'Page')} ${num(e.target.value)}`;
   });
   $('page-slider').addEventListener('change', (e) => goToPage(+e.target.value));
 
@@ -273,8 +324,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupKeyboard();
   setupHelp();
   setupKhatmRadio();
-  setupLayerSwitch('theme-toggle', 'quran.showThemes', '--theme-display', 'التلوين الموضوعي');
+  setupLayerSwitch('theme-toggle', 'quran.showThemes', '--theme-display', tx('التلوين الموضوعي', 'Thematic colours'));
   setupOffline();
+  setupIdle();
+  if (FROM_LAUNCHER) {
+    $('home-btn').hidden = false;
+    $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+  }
   window.addEventListener('hashchange', () => {
     const p = parseInt((location.hash.match(/page=(\d+)/) || [])[1], 10);
     if (p && p !== currentPage) goToPage(p);
@@ -307,7 +363,7 @@ function loadPageContent(p) {
   if (pending.has(p)) return pending.get(p);
 
   const slot = $(`page-slot-${p}`);
-  slot.innerHTML = `<div class="page-loading">جارٍ تحميل صفحة ${ar(p)}…</div>`;
+  slot.innerHTML = `<div class="page-loading">${tx(`جارٍ تحميل صفحة ${ar(p)}…`, `Loading page ${p}…`)}</div>`;
   const job = fetch(`Pages/${String(p).padStart(3, '0')}.html`)
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then((html) => {
@@ -327,8 +383,8 @@ function loadPageContent(p) {
     })
     .catch(() => {
       slot.innerHTML = navigator.onLine
-        ? `<div class="page-loading">تعذّر تحميل صفحة ${ar(p)}</div>`
-        : `<div class="page-loading">صفحة ${ar(p)} غير محفوظة للقراءة دون اتصال</div>`;
+        ? `<div class="page-loading">${tx(`تعذّر تحميل صفحة ${ar(p)}`, `Could not load page ${p}`)}</div>`
+        : `<div class="page-loading">${tx(`صفحة ${ar(p)} غير محفوظة للقراءة دون اتصال`, `Page ${p} is not saved for offline reading`)}</div>`;
     })
     .finally(() => pending.delete(p));
   pending.set(p, job);
@@ -386,12 +442,12 @@ function themeFor(surah, ayah) {
 function selectAyah(surah, ayah, page) {
   selected = { surah, ayah, page };
   highlight(selected);
-  $('ayah-ref').textContent = `سورة ${surahName(surah)} – الآية ${ar(ayah)}`;
+  $('ayah-ref').textContent = `${surahTitle(surah)} – ${tx('الآية', 'Ayah')} ${num(ayah)}`;
   const text = window.QURAN_TEXT ? window.QURAN_TEXT[surah - 1][ayah - 1] : '';
   $('ayah-text').textContent = text ? `${text} ﴿${ar(ayah)}﴾` : '';
   $('ayah-theme').textContent = themeFor(surah, ayah);
   getBookmark(`a:${surah}:${ayah}`).then((bm) => {
-    $('ayah-bookmark').textContent = bm ? 'إزالة الحفظ' : 'حفظ الآية';
+    $('ayah-bookmark').textContent = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
   });
   $('ayah-sheet').classList.add('open');
   $('ayah-sheet').setAttribute('aria-hidden', 'false');
@@ -410,15 +466,15 @@ function setupSheet() {
   $('ayah-copy').addEventListener('click', async () => {
     if (!selected) return;
     const { surah, ayah } = selected;
-    const text = `${window.QURAN_TEXT[surah - 1][ayah - 1]} ﴿${ar(ayah)}﴾\n[سورة ${surahName(surah)}: ${ar(ayah)}]`;
-    try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch (e) { toast('تعذّر النسخ'); }
+    const text = `${window.QURAN_TEXT[surah - 1][ayah - 1]} ﴿${ar(ayah)}﴾\n[سورة ${surahNameAr(surah)}: ${ar(ayah)}]`;
+    try { await navigator.clipboard.writeText(text); toast(tx('تم النسخ', 'Copied')); } catch (e) { toast(tx('تعذّر النسخ', 'Could not copy')); }
   });
   $('ayah-bookmark').addEventListener('click', async () => {
     if (!selected) return;
     const { surah, ayah, page } = selected;
     await toggleBookmark({ id: `a:${surah}:${ayah}`, page, surah, ayah, type: 'ayah' });
     const bm = await getBookmark(`a:${surah}:${ayah}`);
-    $('ayah-bookmark').textContent = bm ? 'إزالة الحفظ' : 'حفظ الآية';
+    $('ayah-bookmark').textContent = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
   });
 }
 
@@ -461,7 +517,7 @@ function setupDrawer() {
   $('goto-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const p = parseInt($('goto-input').value, 10);
-    if (p >= 1 && p <= TOTAL_PAGES) { $('goto-input').value = ''; jump(p); } else toast('أدخل رقمًا بين ١ و٦٠٤');
+    if (p >= 1 && p <= TOTAL_PAGES) { $('goto-input').value = ''; jump(p); } else toast(tx('أدخل رقمًا بين ١ و٦٠٤', 'Enter a number from 1 to 604'));
   });
 
   // Surah list
@@ -470,7 +526,12 @@ function setupDrawer() {
     const li = document.createElement('li');
     li.dataset.surah = s.id;
     li.dataset.search = `${s.id} ${s.name} ${s.tr}`.toLowerCase();
-    li.innerHTML = `<span class="num">${ar(s.id)}</span>
+    li.innerHTML = EN
+      ? `<span class="num">${s.id}</span>
+      <span class="main"><div class="title">${s.tr}</div>
+      <div class="sub">${s.type === 'meccan' ? 'Meccan' : 'Medinan'} · ${s.verses} ayahs · <span lang="ar">${s.name}</span></div></span>
+      <span class="side">p. ${s.page}</span>`
+      : `<span class="num">${ar(s.id)}</span>
       <span class="main"><div class="title">${s.name}</div>
       <div class="sub">${s.type === 'meccan' ? 'مكية' : 'مدنية'} · ${ar(s.verses)} آية · ${s.tr}</div></span>
       <span class="side">ص ${ar(s.page)}</span>`;
@@ -487,7 +548,7 @@ function setupDrawer() {
   INDEX.juz.forEach((page, i) => {
     const b = document.createElement('button');
     b.dataset.juz = i + 1;
-    b.innerHTML = `الجزء ${ar(i + 1)}<small>ص ${ar(page)}</small>`;
+    b.innerHTML = EN ? `Juz ${i + 1}<small>p. ${page}</small>` : `الجزء ${ar(i + 1)}<small>ص ${ar(page)}</small>`;
     b.addEventListener('click', () => jump(page));
     grid.appendChild(b);
   });
@@ -508,13 +569,13 @@ async function renderBookmarks() {
   list.replaceChildren();
   for (const bm of bookmarks) {
     const li = document.createElement('li');
-    const date = new Date(bm.timestamp).toLocaleDateString('ar');
+    const date = new Date(bm.timestamp).toLocaleDateString(EN ? 'en-GB' : 'ar');
     const title = bm.type === 'ayah'
-      ? `سورة ${surahName(bm.surah)} – الآية ${ar(bm.ayah)}`
-      : `صفحة ${ar(bm.page)} – ${pageLabel(bm.page).surah}`;
+      ? `${surahTitle(bm.surah)} – ${tx('الآية', 'Ayah')} ${num(bm.ayah)}`
+      : `${tx('صفحة', 'Page')} ${num(bm.page)} – ${pageLabel(bm.page).surah}`;
     li.innerHTML = `<span class="num">${bm.type === 'ayah' ? '۝' : '▭'}</span>
       <span class="main"><div class="title"></div><div class="sub">${pageLabel(bm.page).juz} · ${date}</div></span>
-      <button class="remove" aria-label="حذف">✕</button>`;
+      <button class="remove" aria-label="${tx('حذف', 'Delete')}">✕</button>`;
     li.querySelector('.title').textContent = title;
     li.addEventListener('click', () => {
       jump(bm.page);
@@ -534,7 +595,7 @@ async function refreshBookmarkButton() {
   const on = !!(await getBookmark(`p:${currentPage}`));
   $('bookmark-btn').classList.toggle('on', on);
   $('bookmark-btn').setAttribute('aria-pressed', on);
-  $('bookmark-label').textContent = on ? 'محفوظة' : 'حفظ الصفحة';
+  $('bookmark-label').textContent = on ? tx('محفوظة', 'Saved') : tx('حفظ الصفحة', 'Bookmark');
 }
 
 // ------------------------------------------------------------------
@@ -563,7 +624,7 @@ function setupKeyboard() {
 // ------------------------------------------------------------------
 // 8. Install & offline reading (service worker in sw.js)
 // ------------------------------------------------------------------
-const PAGES_CACHE = 'quran-pages';      // must match sw.js
+const PAGES_CACHE = 'quran-pages-v2';   // must match sw.js (and APPS in ../launcher.js)
 const DOWNLOAD_PARALLEL = 6;
 const pageUrl = (p) => new URL(`Pages/${String(p).padStart(3, '0')}.html`, location.href).href;
 let offlineReady = false;
@@ -575,6 +636,8 @@ async function setupOffline() {
   if (!('serviceWorker' in navigator) || !window.caches) return;
   try { await navigator.serviceWorker.register('sw.js'); } catch (e) { return; }
   offlineReady = true;
+  // Before the reader moved to quran/, pages were stored under another cache name: free that space.
+  caches.delete('quran-pages').catch(() => {});
 
   // Pages regenerated since they were stored: drop the stale copies.
   try {
@@ -592,7 +655,7 @@ async function setupOffline() {
     installPrompt = e;
     $('install-btn').hidden = false;
   });
-  window.addEventListener('appinstalled', () => { $('install-btn').hidden = true; toast('تم تثبيت التطبيق'); });
+  window.addEventListener('appinstalled', () => { $('install-btn').hidden = true; toast(tx('تم تثبيت التطبيق', 'App installed')); });
   $('install-btn').addEventListener('click', async () => {
     if (!installPrompt) return;
     installPrompt.prompt();
@@ -600,8 +663,20 @@ async function setupOffline() {
     installPrompt = null;
     $('install-btn').hidden = true;
   });
-  refreshOfflineStatus();
+  await refreshOfflineStatus();
+  if (KIOSK) autoDownload();
 }
+
+// Kiosk tablets save the whole Mushaf by themselves, and try again when the connection returns.
+let retryTimer = null;
+async function autoDownload() {
+  clearTimeout(retryTimer);
+  if (downloading) return;
+  if ((await cachedPages()).size >= TOTAL_PAGES) return;
+  if (navigator.onLine) await downloadAll(true);
+  if ((await cachedPages()).size < TOTAL_PAGES) retryTimer = setTimeout(autoDownload, 5 * 60000);
+}
+window.addEventListener('online', () => { if (KIOSK && offlineReady) autoDownload(); });
 
 async function cachedPages() {
   const cache = await caches.open(PAGES_CACHE);
@@ -621,22 +696,22 @@ async function refreshOfflineStatus() {
   if (!offlineReady || downloading) return;
   const n = (await cachedPages()).size;
   let msg = n === TOTAL_PAGES
-    ? 'المصحف كامل محفوظ على هذا الجهاز'
-    : `محفوظ ${ar(n)} من ${ar(TOTAL_PAGES)} صفحة`;
+    ? tx('المصحف كامل محفوظ على هذا الجهاز', 'The whole Mushaf is saved on this device')
+    : tx(`محفوظ ${ar(n)} من ${ar(TOTAL_PAGES)} صفحة`, `${n} of ${TOTAL_PAGES} pages saved`);
   if (navigator.storage && navigator.storage.estimate) {
     const { usage } = await navigator.storage.estimate();
-    if (usage) msg += ` · ${ar(Math.round(usage / 1048576))} م.ب`;
+    if (usage) msg += ` · ${num(Math.round(usage / 1048576))} ${tx('م.ب', 'MB')}`;
   }
-  if (isIOS() && !isStandalone()) msg += ' · للتثبيت: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»';
+  if (isIOS() && !isStandalone()) msg += tx(' · للتثبيت: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»', ' · To install: Share → «Add to Home Screen»');
   $('offline-status').textContent = msg;
   $('offline-progress').value = n;
-  $('offline-download').textContent = n === TOTAL_PAGES ? 'تم التنزيل' : 'تنزيل المصحف كاملًا';
+  $('offline-download').textContent = n === TOTAL_PAGES ? tx('تم التنزيل', 'Downloaded') : tx('تنزيل المصحف كاملًا', 'Download the whole Mushaf');
   $('offline-download').disabled = n === TOTAL_PAGES;
   $('offline-remove').disabled = n === 0;
 }
 
-async function downloadAll() {
-  if (!navigator.onLine) return toast('لا يوجد اتصال بالإنترنت');
+async function downloadAll(quiet = false) {
+  if (!navigator.onLine) return quiet ? undefined : toast(tx('لا يوجد اتصال بالإنترنت', 'No internet connection'));
   // Ask the browser not to evict the stored Mushaf when space runs low.
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
@@ -647,11 +722,11 @@ async function downloadAll() {
   let done = have.size, failed = 0;
 
   downloading = true;
-  $('offline-download').textContent = 'إيقاف';
+  $('offline-download').textContent = tx('إيقاف', 'Stop');
   $('offline-remove').disabled = true;
   const show = () => {
     $('offline-progress').value = done;
-    $('offline-status').textContent = `جارٍ التنزيل… ${ar(done)} من ${ar(TOTAL_PAGES)}`;
+    $('offline-status').textContent = tx(`جارٍ التنزيل… ${ar(done)} من ${ar(TOTAL_PAGES)}`, `Downloading… ${done} of ${TOTAL_PAGES}`);
   };
   show();
 
@@ -667,16 +742,19 @@ async function downloadAll() {
 
   const stopped = !downloading;
   downloading = false;
-  if (failed) toast(`تعذّر تنزيل ${ar(failed)} صفحة، حاول مرة أخرى`);
-  else if (stopped && done < TOTAL_PAGES) toast('تم إيقاف التنزيل');
-  else toast('المصحف محفوظ للقراءة دون اتصال');
+  if (quiet) { if (!failed && done >= TOTAL_PAGES) toast(tx('المصحف محفوظ للقراءة دون اتصال', 'The Mushaf is saved for offline reading')); }
+  else if (failed) toast(tx(`تعذّر تنزيل ${ar(failed)} صفحة، حاول مرة أخرى`, `${failed} pages could not be downloaded, please try again`));
+  else if (stopped && done < TOTAL_PAGES) toast(tx('تم إيقاف التنزيل', 'Download stopped'));
+  else toast(tx('المصحف محفوظ للقراءة دون اتصال', 'The Mushaf is saved for offline reading'));
   refreshOfflineStatus();
 }
 
 async function removeOffline() {
-  if (!confirm('حذف الصفحات المحفوظة من هذا الجهاز؟ ستبقى المحفوظات والعلامات كما هي.')) return;
+  if (KIOSK) return;            // the button is hidden in kiosk mode; never delete the tablet's copy
+  if (!confirm(tx('حذف الصفحات المحفوظة من هذا الجهاز؟ ستبقى المحفوظات والعلامات كما هي.',
+    'Delete the saved pages from this device? Your bookmarks stay as they are.'))) return;
   await caches.delete(PAGES_CACHE);
-  toast('تم حذف النسخة المحفوظة');
+  toast(tx('تم حذف النسخة المحفوظة', 'Saved copy deleted'));
   refreshOfflineStatus();
 }
 
