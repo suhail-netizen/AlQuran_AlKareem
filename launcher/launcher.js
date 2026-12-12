@@ -126,7 +126,13 @@ function setLang(l) {
     el.textContent = l === 'ar' ? 'English' : 'العربية';
     el.lang = l === 'ar' ? 'en' : 'ar';
   });
+  // The welcome screen's dates and prayer list follow the language too.
+  for (const id of ['clock-hijri', 'clock-greg', 'prayer-strip']) {
+    const el = $(id);
+    if (el) { el.lang = l; el.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+  }
   renderApps();
+  if (typeof tick === 'function' && $('clock-time')) tick();
 }
 
 function toggleLang() {
@@ -335,7 +341,7 @@ async function sendStatus() {
 function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
-  $('clock-time').textContent = fmt('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+  $('clock-time').textContent = fmt(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
     $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -343,23 +349,27 @@ function tick() {
   }
   try {
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
-    $('clock-hijri').textContent = Prayer.hijriText(now, 'ar');
-    $('clock-greg').textContent = Prayer.gregText(now, 'ar');
+    // Shown in the chosen language; the other language's prayer name is added small beside each one.
+    const L = lang, other = lang === 'ar' ? 'en' : 'ar';
+    $('clock-hijri').textContent = Prayer.hijriText(now, L);
+    $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
-    $('pn-name').textContent = Prayer.prayerName(n.next, 'ar', n.today);
-    $('pn-time').textContent = Prayer.formatTime(n.nextTime, 'ar', s);
-    $('pn-left').textContent = `بعد ${Prayer.formatLeft(n.msLeft, 'ar')}`;
+    $('pn-label').textContent = L === 'ar' ? 'الصلاة القادمة' : 'Next prayer';
+    $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
+    $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
+    $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.PRAYERS) {
       const li = document.createElement('li');
       if (p === n.next) li.className = 'next';
       if (p === 'sunrise') li.classList.add('sunrise');
-      li.innerHTML = '<span class="pc-name"></span><span class="pc-en" lang="en"></span><span class="pc-time"></span>';
-      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, 'ar', n.today);
-      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, 'en', n.today);
-      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.times[p], 'ar', s);
+      li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
+      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.today);
+      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.today);
+      li.querySelector('.pc-en').lang = other;
+      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.times[p], L, s);
       cells.appendChild(li);
     }
     $('prayer-strip').hidden = false;
@@ -387,7 +397,8 @@ function setupOffline() {
 }
 
 // ---- Start ----
-$('screen-welcome').addEventListener('click', () => show('lang'));
+$('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#welcome-lang')) show('lang'); });
+$('welcome-lang').addEventListener('click', toggleLang);
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => { session = 'skipped'; store.set('app.user', '"skipped"'); show('menu'); });
