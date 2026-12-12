@@ -106,7 +106,7 @@ const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
 // Prayer presets in the Start URL are applied once (and again only if the preset changes),
 // so the user's own prayer settings are never overwritten when Fully reloads the Start URL.
-const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
+const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
 if (window.Prayer && /=[^&]/.test(prayerPreset) && store.get('prayer.preset') !== prayerPreset) {
   Prayer.applyUrlParams(params);
   store.set('prayer.preset', prayerPreset);
@@ -413,7 +413,7 @@ function tick() {
     for (const p of Prayer.PRAYERS) {
       const li = document.createElement('li');
       if (p === n.next) li.className = 'next';
-      if (p === 'sunrise') li.classList.add('sunrise');
+      if (Prayer.NOT_PRAYERS.includes(p)) li.classList.add('sunrise');
       li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
       li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.listDay);
       li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.listDay);
