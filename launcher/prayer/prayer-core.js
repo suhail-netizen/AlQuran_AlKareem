@@ -68,15 +68,29 @@
     ['islamic', 'الهجري الفلكي', 'Astronomical Islamic'],
   ];
 
-  const PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha', 'midnight'];
+  // Shown with the prayers but not prayers themselves (never the "next prayer").
+  const NOT_PRAYERS = ['sunrise', 'midnight'];
+  const isPrayer = (p) => !NOT_PRAYERS.includes(p);
+  // What those two times mark: sunrise ends Fajr's time, midnight ends Isha's.
+  const ENDS = {
+    ar: { sunrise: 'نهاية وقت الفجر', midnight: 'نهاية وقت العشاء' },
+    en: { sunrise: 'End of Fajr', midnight: 'End of Isha' },
+  };
+  // Midnight (منتصف الليل): halfway between sunset and the next sunrise; or, if chosen, halfway
+  // between Maghrib and the next Fajr (another common definition).
+  const MIDNIGHT = [
+    ['sunrise', 'منتصف ما بين الغروب والشروق', 'Halfway from sunset to sunrise'],
+    ['fajr', 'منتصف ما بين المغرب والفجر', 'Halfway from Maghrib to Fajr'],
+  ];
   const NAMES = {
-    ar: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumuah: 'الجمعة' },
-    en: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumuah: "Jumu'ah" },
+    ar: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', midnight: 'منتصف الليل', jumuah: 'الجمعة' },
+    en: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', midnight: 'Midnight', jumuah: "Jumu'ah" },
   };
 
   const DEFAULTS = {
     city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '',
-    method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12',
+    method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12', midnight: 'sunrise',
   };
 
   const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -88,6 +102,7 @@
     s = { ...DEFAULTS, ...s };
     if (!METHODS.some((m) => m[0] === s.method)) s.method = DEFAULTS.method;
     if (!HIJRI.some((h) => h[0] === s.hijri)) s.hijri = DEFAULTS.hijri;
+    if (!MIDNIGHT.some((m) => m[0] === s.midnight)) s.midnight = DEFAULTS.midnight;
     s.hijriAdjust = Math.max(-2, Math.min(2, parseInt(s.hijriAdjust, 10) || 0));
     return s;
   }
@@ -106,6 +121,7 @@
     const hijri = params.get('hijri');
     if (HIJRI.some((h) => h[0] === hijri)) s.hijri = hijri;
     if (params.has('hijriAdjust')) s.hijriAdjust = parseInt(params.get('hijriAdjust'), 10) || 0;
+    if (MIDNIGHT.some((m) => m[0] === params.get('midnight'))) s.midnight = params.get('midnight');
     if (Object.keys(s).length) saveSettings(s);
   }
 
@@ -224,9 +240,16 @@
     if (s.method === 'UmmAlQura' && hijriMonth(new Date(Date.UTC(day.y, day.m - 1, day.d, 12)), s) === 9) {
       params.adjustments.isha = (params.adjustments.isha || 0) + 30;
     }
-    const t = new A.PrayerTimes(new A.Coordinates(loc.lat, loc.lng), date, params);
+    const coords = new A.Coordinates(loc.lat, loc.lng);
+    const t = new A.PrayerTimes(coords, date, params);
     const out = {};
-    for (const p of PRAYERS) out[p] = t[p];
+    for (const p of PRAYERS) if (p !== 'midnight') out[p] = t[p];
+    const next = new A.PrayerTimes(coords, new Date(day.y, day.m - 1, day.d + 1), params);
+    // Sunset is Maghrib without the method's extra minutes (e.g. Dubai adds 3).
+    const extra = ((params.methodAdjustments || {}).maghrib || 0) + ((params.adjustments || {}).maghrib || 0);
+    const start = s.midnight === 'fajr' ? t.maghrib : new Date(t.maghrib.getTime() - extra * 60000);
+    const end = s.midnight === 'fajr' ? next.fajr : next.sunrise;
+    out.midnight = new Date(start.getTime() + Math.round((end - start) / 2 / 60000) * 60000);
     return out;
   }
 
@@ -235,7 +258,7 @@
     const loc = location(s);
     const today = cityToday(loc.tz, at);
     const times = timesFor(today, s);
-    let next = PRAYERS.filter((p) => p !== 'sunrise').find((p) => times[p] > at);
+    let next = PRAYERS.filter(isPrayer).find((p) => times[p] > at);
     let nextTime = next ? times[next] : null;
     // After Isha the next prayer is tomorrow's Fajr, so lists show tomorrow's times (listDay/listTimes)
     // and the next prayer matches the list.
@@ -248,7 +271,7 @@
       next = 'fajr';
       nextTime = listTimes.fajr;
     }
-    const current = [...PRAYERS].reverse().find((p) => p !== 'sunrise' && times[p] <= at) || null;
+    const current = [...PRAYERS].reverse().find((p) => isPrayer(p) && times[p] <= at) || null;
     return { loc, today, times, next, nextTime, current, msLeft: nextTime - at, listDay, listTimes, tomorrow };
   }
 
@@ -287,7 +310,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, PRAYERS, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, PRAYERS, NOT_PRAYERS, ENDS, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
