@@ -172,7 +172,7 @@
 
   function formatTime(date, lang, s = getSettings()) {
     const loc = location(s);
-    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA' : 'en-GB', {
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', {
       timeZone: loc.tz, hour: 'numeric', minute: '2-digit', hour12: s.clock !== '24',
     }).format(date);
   }
@@ -182,7 +182,7 @@
     const h = Math.floor(mins / 60), m = mins % 60;
     const two = (n) => String(n).padStart(2, '0');
     const txt = `${h}:${two(m)}`;
-    return lang === 'ar' ? txt.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : txt;
+    return txt;                       // Western digits in both languages
   }
 
   // Hijri date text for a date in the chosen calendar (with the ± day adjustment).
@@ -190,11 +190,11 @@
     const d = new Date(date.getTime() + s.hijriAdjust * 86400000);
     const loc = lang === 'ar' ? 'ar-SA' : 'en';
     try {
-      return new Intl.DateTimeFormat(`${loc}-u-ca-${s.hijri}`, { timeZone: location(s).tz, ...(opts || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }).format(d);
+      return new Intl.DateTimeFormat(`${loc}-u-ca-${s.hijri}-nu-latn`, { timeZone: location(s).tz, ...(opts || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }).format(d);
     } catch (e) { return ''; }
   }
   function gregText(date, lang, opts, s = getSettings()) {
-    return new Intl.DateTimeFormat(`${lang === 'ar' ? 'ar-SA' : 'en-GB'}-u-ca-gregory`, { timeZone: location(s).tz, ...(opts || { day: 'numeric', month: 'long', year: 'numeric' }) }).format(date);
+    return new Intl.DateTimeFormat(`${lang === 'ar' ? 'ar-SA' : 'en-GB'}-u-ca-gregory-nu-latn`, { timeZone: location(s).tz, ...(opts || { day: 'numeric', month: 'long', year: 'numeric' }) }).format(date);
   }
 
   window.Prayer = {
