@@ -1,0 +1,53 @@
+/* ------------------------------------------------------------------
+   Shared colours for every screen (start screen, prayer times, weather, clock, Quran reader).
+   theme.js sets <html data-theme="light|dark"> from the user's choice in My account
+   ('app.theme': auto = follow the tablet, light or dark). Change a colour here, not in each app.
+   ------------------------------------------------------------------ */
+:root {
+  --green: #1a3636;          /* brand teal: bars, main buttons */
+  --green-2: #234848;
+  --gold: #d4af37;           /* fills, borders and text on dark or teal backgrounds */
+  --gold-soft: rgba(212, 175, 55, 0.16);
+  --gold-ink: #8a6d12;       /* gold text on light backgrounds (readable contrast) */
+  --cream: #f4f1ea;          /* page background */
+  --surface: #fff;           /* cards */
+  --ink: #2b2b2b;
+  --muted: #6b6b6b;
+  --line: #e4ddd0;
+  --title: #1a3636;          /* headings and names on cards */
+  --end: #3b6a86;            /* when a prayer's time ends, on the page background */
+  --end-on-dark: #a9cde3;    /* the same, on teal or black backgrounds */
+  --danger: #b3261e;
+  --rain: #3d8fd1;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  /* Prayer colours: clock slices and the dots beside prayer names */
+  --p-fajr: #7fb3ff;
+  --p-dhuhr: #ffd95a;
+  --p-asr: #ffa94d;
+  --p-maghrib: #ff7b7b;
+  --p-isha: #b48cff;
+  --tick-start: #4cd17a;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --cream: #161a1a;
+  --surface: #1f2525;
+  --ink: #ece8df;
+  --muted: #a39f96;
+  --line: #333b3b;
+  --gold-ink: #e0b84a;
+  --gold-soft: rgba(224, 184, 74, 0.16);
+  --title: #e0b84a;
+  --end: #a9cde3;
+  --danger: #f28b82;
+  --rain: #6fb7e8;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+/* Small coloured dot before a prayer name, matching its slice on the prayer clock */
+.p-dot { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; margin-inline-end: 0.45em; vertical-align: 0.1em; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.p-dot.fajr { background: var(--p-fajr); }
+.p-dot.dhuhr { background: var(--p-dhuhr); }
+.p-dot.asr { background: var(--p-asr); }
+.p-dot.maghrib { background: var(--p-maghrib); }
+.p-dot.isha { background: var(--p-isha); }

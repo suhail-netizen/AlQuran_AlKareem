@@ -7,6 +7,8 @@
   <title>أهلًا وسهلًا</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="quran/icons/favicon.png" type="image/png">
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="launcher.css">
   <link rel="stylesheet" href="prayer/prayer-clock.css">
 </head>
@@ -128,6 +130,15 @@
         <h3 data-t="yourDetails"></h3>
         <p id="set-user" class="set-user"></p>
         <button id="set-signup" class="set-btn" type="button"></button>
+      </div>
+      <div class="set-card">
+        <h3 data-t="themeTitle"></h3>
+        <p data-t="themeWhy"></p>
+        <div id="set-theme" class="seg" role="radiogroup">
+          <button type="button" role="radio" data-theme-mode="auto" data-t="themeAuto"></button>
+          <button type="button" role="radio" data-theme-mode="light" data-t="themeLight"></button>
+          <button type="button" role="radio" data-theme-mode="dark" data-t="themeDark"></button>
+        </div>
       </div>
       <div class="set-card">
         <h3 data-t="prayerSettings"></h3>

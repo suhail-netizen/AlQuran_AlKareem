@@ -5,10 +5,10 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v20';
+const VERSION = 'v22';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
-  './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest',
+  './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
   './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',

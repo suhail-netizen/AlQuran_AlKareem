@@ -5,17 +5,7 @@
   font-display: swap;
 }
 
-:root {
-  --green: #1a3636;
-  --green-2: #234848;
-  --gold: #d4af37;
-  --gold-soft: rgba(212, 175, 55, 0.16);
-  --cream: #f4f1ea;
-  --ink: #2b2b2b;
-  --muted: #6b6b6b;
-  --line: #e4ddd0;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-}
+/* Colours come from theme.css (shared by every screen, light or dark). */
 
 * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
 html, body { height: 100%; }
@@ -95,7 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .prayer-strip[hidden] { display: none; }
 .prayer-next { font-size: clamp(1rem, 2.6vmin, 1.3rem); }
 .prayer-next b { color: var(--gold); }
-.prayer-end-now { font-size: clamp(1rem, 2.6vmin, 1.3rem); color: #a9cde3; }   /* when the running prayer's time ends */
+.prayer-end-now { font-size: clamp(1rem, 2.6vmin, 1.3rem); color: var(--end-on-dark); }   /* when the running prayer's time ends */
 .prayer-end-now:empty { display: none; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {
@@ -113,7 +103,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 .prayer-cells li:last-child > span { border-bottom: none; }
-.prayer-cells .pc-end { font-size: clamp(0.85rem, 2vmin, 1rem); color: #a9cde3; font-weight: 400; }   /* when the prayer's time ends */
+.prayer-cells .pc-end { font-size: clamp(0.85rem, 2vmin, 1rem); color: var(--end-on-dark); font-weight: 400; }   /* when the prayer's time ends */
 .prayer-cells .pc-end b { font-weight: 700; }
 .prayer-cells li.next > span:not(.pc-end) { color: var(--gold); font-weight: 700; }
 /* Narrow phones: tighter, so each prayer stays on one line */
@@ -184,7 +174,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   flex-direction: column;
   gap: 14px;
 }
-.email-title { font-size: clamp(1.3rem, 3.4vmin, 1.7rem); color: var(--green); }
+.email-title { font-size: clamp(1.3rem, 3.4vmin, 1.7rem); color: var(--title); }
 .email-why { color: var(--muted); line-height: 1.6; font-size: 0.98rem; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; font-weight: 600; }
 .field input {
@@ -194,16 +184,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 13px 14px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   -webkit-user-select: text;
   user-select: text;
 }
 .field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
-.field input[aria-invalid="true"] { border-color: #c0392b; }
+.field input[aria-invalid="true"] { border-color: var(--danger); }
 .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; line-height: 1.55; color: var(--muted); cursor: pointer; }
 .consent input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--green); }
-.email-error { color: #c0392b; font-size: 0.9rem; min-height: 1.2em; }
+.email-error { color: var(--danger); font-size: 0.9rem; min-height: 1.2em; }
 .email-error:empty { display: none; }
 .email-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .email-actions button { flex: 1; min-width: 140px; padding: 14px; border-radius: 12px; font-size: 1.05rem; }
@@ -264,7 +254,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute; top: 10px; inset-inline-end: 10px;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 12px; border-radius: 20px;
-  border: 1px solid var(--line); background: #fff; color: var(--green);
+  border: 1px solid var(--line); background: var(--surface); color: var(--title);
   text-decoration: none; font-size: 0.85rem; font-weight: 600;
 }
 .app-gear:hover, .app-gear:active { border-color: var(--gold); background: var(--gold-soft); }
@@ -278,7 +268,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 28px 18px 24px;
   border-radius: 24px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   text-decoration: none;
   color: inherit;
@@ -287,20 +277,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app-tile:active { transform: scale(0.97); }
 .app-tile:hover { border-color: var(--gold); box-shadow: var(--shadow); }
 .app-tile img { width: 128px; height: 128px; border-radius: 28px; flex: none; }
-.app-tile .app-name { font-size: 1.4rem; font-weight: 700; color: var(--green); }
+.app-tile .app-name { font-size: 1.4rem; font-weight: 700; color: var(--title); }
 .app-tile .app-desc { font-size: 0.92rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
-.app-tile .app-status { font-size: 0.8rem; color: #2e7d32; margin-top: 10px; }
+.app-tile .app-status { font-size: 0.8rem; color: var(--gold-ink); font-weight: 600; margin-top: 10px; }
 .app-tile .app-status:empty { display: none; }
 .app-tile.opening { opacity: 0.6; }
 
-@media (prefers-color-scheme: dark) {
-  .menu { background: #161a1a; color: #ece8df; }
-  .app-tile { background: #1f2525; border-color: #333b3b; }
-  .app-tile .app-name { color: #e0b84a; }
-  .app-tile .app-desc { color: #a39f96; }
-  .app-tile .app-status { color: #81c784; }
-  .app-gear { background: #1f2525; border-color: #333b3b; color: #e0b84a; }
-}
 .lang-btn.last { border-color: rgba(212, 175, 55, 0.6); }
 
 /* Short screens (phones held sideways): smaller tiles so more fit */
@@ -319,10 +301,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .set-card {
   width: min(100%, 560px);
-  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
   padding: 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
 }
-.set-card h3 { font-size: 1.15rem; color: var(--green); }
+.set-card h3 { font-size: 1.15rem; color: var(--title); }
 .set-card p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
 .set-card .set-user { color: var(--ink); font-size: 1.05rem; overflow-wrap: anywhere; }
 .set-btn {
@@ -332,22 +314,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .set-btn[hidden] { display: none; }
 .set-btn:hover, .set-btn:active { border-color: var(--gold); background: var(--gold-soft); }
-.set-btn.danger { color: #b3261e; border-color: rgba(179, 38, 30, 0.4); }
+.set-btn.danger { color: var(--danger); border-color: var(--danger); }
 .set-btn.danger.solid { background: #b3261e; color: #fff; border-color: #b3261e; }
 .set-confirm { display: flex; flex-direction: column; gap: 10px; }
 .set-confirm[hidden] { display: none; }
-.set-confirm p { color: #b3261e; font-weight: 600; }
+.set-confirm p { color: var(--danger); font-weight: 600; }
 .set-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-@media (prefers-color-scheme: dark) {
-  .set-card { background: #1f2525; border-color: #333b3b; }
-  .set-card h3 { color: #e0b84a; }
-  .set-card p { color: #a39f96; }
-  .set-card .set-user, .set-btn { color: #ece8df; }
-  .set-btn { border-color: #333b3b; }
-  .set-btn.danger { color: #f28b82; }
-}
 /* Short, wide screens: a smaller prayer clock so the welcome screen still fits */
 @media (max-height: 820px) and (min-aspect-ratio: 1/1) {
   .prayer-clock { width: min(100%, 36vh); }
   .prayer-strip { gap: 4px; }
 }
+/* Appearance: three-way choice */
+.seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
+.seg button { flex: 1; min-height: 46px; border: none; border-radius: 10px; background: none; color: var(--muted); font-weight: 600; }
+.seg button[aria-checked="true"] { background: var(--green); color: #fff; }
+:root[data-theme="dark"] .seg button[aria-checked="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }

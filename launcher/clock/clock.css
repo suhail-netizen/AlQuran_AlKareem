@@ -1,5 +1,4 @@
 /* Screensaver page: black, dim, and moved a little every minute so nothing burns into the screen. */
-:root { --gold: #c9a536; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: #000; color: #d8d8d8; overflow: hidden; cursor: none;
   font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; -webkit-user-select: none; user-select: none; }

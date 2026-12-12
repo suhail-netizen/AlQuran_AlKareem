@@ -70,6 +70,7 @@
       if (p === n.next) li.className = 'is-next';
       li.innerHTML = '<span class="name"></span><span class="time"></span>';
       li.querySelector('.name').textContent = P.prayerName(p, lang, n.listDay);
+      li.querySelector('.name').prepend(Object.assign(document.createElement('i'), { className: `p-dot ${p}` }));   // colour as on the prayer clock
       li.querySelector('.time').textContent = P.formatTime(n.listTimes[p], lang, s);
       // Fajr, Maghrib and Isha: when their time ends, on a second line.
       const end = P.END_OF[p];

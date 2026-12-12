@@ -1,12 +1,4 @@
-/* Weather app (same look as the prayer times app) */
-:root {
-  --green: #1a3636; --gold: #d4af37; --gold-soft: rgba(212, 175, 55, 0.16);
-  --cream: #f4f1ea; --ink: #2b2b2b; --muted: #6b6b6b; --line: #e4ddd0; --surface: #fff;
-  --sky: #3b6a86;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --cream: #161a1a; --ink: #ece8df; --muted: #a39f96; --line: #333b3b; --surface: #1f2525; --sky: #9cc4dc; }
-}
+/* Weather app (same look as the prayer times app). Colours come from ../theme.css */
 * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
 html, body { height: 100%; }
 body {
@@ -48,18 +40,17 @@ button { font: inherit; color: inherit; }
 .wx-sun:is(circle) { fill: #f6c445; }
 .wx-moon { stroke: #8a93c7; fill: #c9cdf0; }
 .wx-cloud { stroke: #7f8c93; fill: #e3e9ec; }
-.wx-rain { stroke: #3d8fd1; }
+.wx-rain { stroke: var(--rain); }
 .wx-fog { stroke: #9aa5ab; }
 .wx-snow { fill: #7fb8e6; stroke: none; }
 .wx-bolt { stroke: #e0a316; stroke-width: 2.8; }
-@media (prefers-color-scheme: dark) { .wx-cloud { fill: #46535a; stroke: #9aa5ab; } }
+:root[data-theme="dark"] .wx-cloud { fill: #46535a; stroke: #9aa5ab; }
 
 /* Now */
 .now-main { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 36px); }
 .now-icon .wx-icon { width: clamp(90px, 22vmin, 150px); height: auto; aspect-ratio: 1; }
 .now-temp { font-size: clamp(3.4rem, 13vmin, 6rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
-.now-text { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--green); margin-top: 4px; }
-@media (prefers-color-scheme: dark) { .now-text { color: var(--gold); } }
+.now-text { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--title); margin-top: 4px; }
 .now-hilo { color: var(--muted); margin-top: 2px; }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: clamp(14px, 3vh, 24px); }
 .facts div { background: var(--cream); border-radius: 12px; padding: 10px 12px; text-align: center; }
@@ -74,10 +65,13 @@ button { font: inherit; color: inherit; }
   padding: 8px 6px; border-radius: 12px; border: 1px solid var(--line); scroll-snap-align: start;
 }
 .hours li:first-child { background: var(--green); color: #fff; border-color: var(--green); }
+/* Dark pages: a gold outline instead of teal, which would hardly show on a dark card */
+:root[data-theme="dark"] .hours li:first-child { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
 .h-time { font-size: 0.8rem; white-space: nowrap; }
 .h-temp { font-weight: 600; font-variant-numeric: tabular-nums; }
-.h-rain { font-size: 0.75rem; color: #3d8fd1; min-height: 1em; }
+.h-rain { font-size: 0.75rem; color: var(--rain); min-height: 1em; }
 .hours li:first-child .h-rain { color: #bfe0ff; }
+:root[data-theme="dark"] .hours li:first-child .h-rain { color: var(--rain); }
 
 /* 7 days */
 .days { list-style: none; display: grid; }
@@ -87,10 +81,19 @@ button { font: inherit; color: inherit; }
 }
 .days li:last-child { border-bottom: none; }
 .d-name { font-weight: 600; }
-.d-rain { font-size: 0.8rem; color: #3d8fd1; text-align: center; }
+.d-rain { font-size: 0.8rem; color: var(--rain); text-align: center; }
 .d-lo { color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
 .d-hi { font-weight: 600; font-variant-numeric: tabular-nums; }
 .d-bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); }
 .d-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #6fb7e8, #f0b44a); }
 [dir="rtl"] .d-bar i { background: linear-gradient(270deg, #6fb7e8, #f0b44a); }
 @media (max-width: 420px) { .days li { grid-template-columns: minmax(4.5em, 1fr) 34px 2.6em 2.6em minmax(40px, 1.5fr) 2.6em; gap: 5px; font-size: 0.9rem; } }
+
+/* Data source */
+.src { display: grid; gap: 8px; }
+.src div { display: grid; grid-template-columns: minmax(9em, 1fr) 2.2fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.src div:last-child { border-bottom: none; }
+.src dt { color: var(--muted); font-size: 0.9rem; }
+.src dd { font-size: 0.95rem; line-height: 1.5; }
+[dir="rtl"] #s-coords { text-align: right; }
+@media (max-width: 480px) { .src div { grid-template-columns: 1fr; gap: 2px; } }
