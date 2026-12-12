@@ -13,7 +13,6 @@ html, body { height: 100%; background: #000; color: #d8d8d8; overflow: hidden; c
 .next-line { font-size: clamp(1rem, 2.8vmin, 1.5rem); text-align: center; }
 .next-line b { color: var(--gold); font-weight: 600; }
 .pk-face { fill: rgba(255, 255, 255, 0.03); }
-.pk-night { fill: rgba(255, 255, 255, 0.0); }
 .pk-legend { display: none; }
 /* Wide screens: dial on one side, time and next prayer on the other */
 @media (min-aspect-ratio: 4/3) {

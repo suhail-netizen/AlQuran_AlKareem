@@ -1,7 +1,13 @@
 /* Prayer clock: a 24-hour dial (prayer/prayer-clock.js). Made for a dark background. */
 .prayer-clock svg { display: block; width: 100%; height: auto; overflow: visible; }
 .pk-face { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; }
-.pk-night { fill: rgba(0, 0, 0, 0.28); }
+.pk-slice { stroke: none; opacity: 0.32; }
+.pk-slice.now { opacity: 0.6; }
+.pk-fajr { fill: #7fb3ff; }
+.pk-dhuhr { fill: #ffd95a; }
+.pk-asr { fill: #ffa94d; }
+.pk-maghrib { fill: #ff7b7b; }
+.pk-isha { fill: #b48cff; }
 .pk-hour { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2.5; }
 .pk-min { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
 .pk-num { fill: rgba(255, 255, 255, 0.75); font-size: 17px; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }

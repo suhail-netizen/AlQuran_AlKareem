@@ -115,11 +115,10 @@
     'Asia/Muscat': ['عمان', 'Oman'], 'Asia/Amman': ['الأردن', 'Jordan'], 'Africa/Cairo': ['مصر', 'Egypt'],
   };
 
-  // Where the day starts: at midnight (00:00), or at sunset (the Islamic day: the Hijri date moves on at
-  // Maghrib, and the 24-hour clock has sunset at the top).
+  // When today's Hijri date moves on: at midnight (00:00), or at Maghrib (the Islamic day starts at sunset).
   const DAY_START = [
     ['midnight', 'منتصف الليل (00:00)', 'Midnight (00:00)'],
-    ['sunset', 'غروب الشمس (اليوم الهجري)', 'Sunset (the Islamic day)'],
+    ['sunset', 'المغرب (اليوم الهجري يبدأ بالغروب)', 'Maghrib (the Islamic day starts at sunset)'],
   ];
 
   const DEFAULTS = {

@@ -1,14 +1,14 @@
 // ------------------------------------------------------------------
-// Prayer clock: today's prayer times on a 24-hour dial (one turn a day). The day starts at the top:
-// midnight (00:00) by default, or sunset when the day is set to start at sunset.
+// Prayer clock: today's prayer times on a 24-hour dial (one turn a day), 00:00 at the top.
 // Green ticks with labels: the five prayers. Blue ticks: when Fajr, Maghrib and Isha end (sunrise,
-// red twilight, midnight). The night (sunset to sunrise) is shaded; the gold hand is the time now in the prayer city.
+// red twilight, midnight). Each prayer's time is a soft pie slice from the centre; the gold hand is the time now in the prayer city.
 // Used by the welcome screen and the screensaver page (clock/). Styles: prayer/prayer-clock.css. Needs prayer-core.js.
 // ------------------------------------------------------------------
 (function () {
   const P = window.Prayer;
   // n = Prayer.now(s, now); s = settings; L = 'ar' | 'en'. Returns the SVG markup.
   function svg(n, s, L, now) {
+  const at = now || new Date();
 
   const tz = n.loc.tz;
   const hourOf = (d) => {
@@ -17,20 +17,27 @@
     return g('hour') + g('minute') / 60;
   };
   const C = 240, R = 150;
-  // The day starts at the top: midnight (00:00), or sunset when the day starts at sunset.
-  const top = s.dayStart === 'sunset' && n.times.maghrib ? hourOf(n.times.maghrib) : 0;
-  const pt = (h, r) => { const a = (h - top) * Math.PI / 12; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
+  // 00:00 at the top, 12:00 at the bottom.
+  const pt = (h, r) => { const a = h * Math.PI / 12; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
   const f = (v) => v.toFixed(1);
   const line = (h, r1, r2, cls) => { const [x1, y1] = pt(h, r1), [x2, y2] = pt(h, r2); return `<line class="${cls}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`; };
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const t = n.times;
   let svg = `<svg viewBox="0 0 480 480" role="img" aria-label="${L === 'ar' ? 'ساعة مواقيت الصلاة' : 'Prayer times clock'}">`;
   svg += `<circle class="pk-face" cx="${C}" cy="${C}" r="${R}"/>`;
-  // Night: from sunset (Maghrib) round to sunrise.
-  const set = hourOf(t.maghrib), rise = hourOf(t.sunrise);
-  const [sx, sy] = pt(set, R), [rx, ry] = pt(rise, R);
-  const span = (rise - set + 24) % 24;
-  svg += `<path class="pk-night" d="M${C},${C} L${f(sx)},${f(sy)} A${R},${R} 0 ${span > 12 ? 1 : 0} 1 ${f(rx)},${f(ry)} Z"/>`;
+  // Each prayer's time as a pie slice from the centre: from when it starts to when it ends
+  // (Fajr to sunrise, Dhuhr to Asr, Asr to Maghrib, Maghrib to red twilight, Isha to midnight).
+  // The running prayer's slice is a little stronger.
+  const until = { fajr: 'sunrise', dhuhr: 'asr', asr: 'maghrib', maghrib: 'shafaq', isha: 'midnight' };
+  for (const p of P.LIST) {
+    const a = t[p], b = t[until[p]];
+    if (!a || !b) continue;
+    const h1 = hourOf(a), h2 = hourOf(b);
+    const span = (h2 - h1 + 24) % 24;
+    const [x1, y1] = pt(h1, R), [x2, y2] = pt(h2, R);
+    const now = n.current === p && b > at;
+    svg += `<path class="pk-slice pk-${p}${now ? ' now' : ''}" d="M${C},${C} L${f(x1)},${f(y1)} A${R},${R} 0 ${span > 12 ? 1 : 0} 1 ${f(x2)},${f(y2)} Z"/>`;
+  }
   // Hour marks; numbers every 3 hours (0-23, Western digits).
   for (let h = 0; h < 24; h++) svg += line(h, h % 3 ? R - 8 : R - 14, R, h % 3 ? 'pk-min' : 'pk-hour');
   for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R - 30); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
