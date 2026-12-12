@@ -42,11 +42,11 @@
   for (let h = 0; h < 24; h++) svg += line(h, h % 3 ? R - 8 : R - 14, R, h % 3 ? 'pk-min' : 'pk-hour');
   for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R - 30); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
   // End times (blue), then prayers (green, labelled outside the dial).
-  for (const p of Object.keys(P.END_OF)) { const e = t[P.END_OF[p]]; if (e) svg += line(hourOf(e), R - 22, R + 10, 'pk-end'); }
+  for (const p of Object.keys(P.END_OF)) { const e = t[P.END_OF[p]]; if (e) svg += line(hourOf(e), R - 8, R + 8, 'pk-end'); }
   for (const p of P.LIST) {
     const h = hourOf(t[p]);
-    svg += line(h, R - 22, R + 10, 'pk-prayer' + (p === n.next ? ' next' : ''));
-    const [x, y] = pt(h, R + 44);
+    svg += line(h, R - 8, R + 8, 'pk-prayer' + (p === n.next ? ' next' : ''));
+    const [x, y] = pt(h, R + 38);
     const time = P.formatTime(t[p], L, s);
     svg += `<text class="pk-label${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y - 8)}">${esc(P.NAMES[L][p])}</text>`;
     svg += `<text class="pk-time${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y + 12)}">${esc(time)}</text>`;
