@@ -427,19 +427,19 @@ function tick() {
       li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.listDay);
       li.querySelector('.pc-en').lang = other;
       li.querySelector('.pc-time').textContent = Prayer.formatTime(n.listTimes[p], L, s);
-      // Fajr, Maghrib and Isha: when their time ends (sunrise, red twilight, midnight), on a second line.
+      // Fajr, Maghrib and Isha: when their time ends, on the same line (empty in the other rows, so all rows match).
       const end = Prayer.END_OF[p];
+      const sub = document.createElement('span');
+      sub.className = 'pc-end';
       if (end) {
-        const sub = document.createElement('span');
-        sub.className = 'pc-end';
-        sub.textContent = `${Prayer.ENDS[L][p]} ${Prayer.formatTime(n.listTimes[end], L, s)}`;
+        sub.textContent = `${Prayer.UNTIL[L][p]} ${Prayer.formatTime(n.listTimes[end], L, s)}`;
         if (ce && !n.tomorrow && ce.prayer === p) {
           const left = document.createElement('b');
           left.textContent = ` · ${Prayer.formatIn(ce.ms, L)}`;
           sub.appendChild(left);
         }
-        li.appendChild(sub);
       }
+      li.appendChild(sub);
       cells.appendChild(li);
     }
     // Clock or list (the user's choice is kept; the list is the default).

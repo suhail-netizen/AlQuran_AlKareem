@@ -98,27 +98,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {
   list-style: none;
-  width: min(100%, 420px);
+  width: min(100%, 640px);
   margin: 0 auto;
-  display: flex; flex-direction: column;
+  /* One line per prayer, all the same height, in shared columns: name, other-language name, time, when it ends */
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: stretch;
 }
-.prayer-cells li {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px;
-  padding: clamp(3px, 0.8vmin, 7px) 4px;
+.prayer-cells li { display: contents; }
+.prayer-cells li > span {
+  display: flex; align-items: center;
+  white-space: nowrap;
+  padding: clamp(4px, 0.9vmin, 8px) 7px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.prayer-cells li:last-child { border-bottom: none; }
-.prayer-cells .pc-end { flex-basis: 100%; font-size: clamp(0.72rem, 1.7vmin, 0.88rem); color: #a9cde3; font-weight: 400; }   /* when the prayer's time ends */
-.prayer-cells li.next { color: var(--gold); font-weight: 700; }
-.prayer-cells li > span { white-space: nowrap; }
-.pc-name { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); }
-.pc-en { font-size: clamp(0.7rem, 1.6vmin, 0.85rem); opacity: 0.6; margin-inline-end: auto; }
-.pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; direction: ltr; }
-/* Short, wide screens: the list in two columns so the welcome screen still fits */
-@media (max-height: 820px) and (min-aspect-ratio: 1/1) {
-  .prayer-cells { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: 32px; width: min(100%, 720px); }
-  .prayer-cells li:nth-child(3) { border-bottom: none; }
+.prayer-cells li:last-child > span { border-bottom: none; }
+.prayer-cells .pc-end { font-size: clamp(0.75rem, 1.8vmin, 0.92rem); color: #a9cde3; font-weight: 400; justify-content: flex-end; }   /* when the prayer's time ends */
+.prayer-cells .pc-end b { font-weight: 700; }
+.prayer-cells li.next > span:not(.pc-end) { color: var(--gold); font-weight: 700; }
+/* Narrow phones: drop the other-language name to keep one line per prayer */
+@media (max-width: 520px) {
+  .prayer-cells { grid-template-columns: auto auto 1fr; }
+  .prayer-cells .pc-en { display: none; }
+  .prayer-cells li > span { padding-inline: 4px; }
+  .prayer-cells .pc-end { font-size: 0.72rem; }
 }
+.pc-name { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); }
+.pc-en { font-size: clamp(0.7rem, 1.6vmin, 0.85rem); opacity: 0.6; text-align: start; }
+.pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; direction: ltr; justify-content: flex-end; }
 
 /* Prayer clock (prototype): 24 hours on one dial */
 .prayer-cells[hidden], .prayer-clock[hidden] { display: none; }

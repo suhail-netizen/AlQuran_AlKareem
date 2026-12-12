@@ -88,6 +88,11 @@
   // Fajr at sunrise, Maghrib when the red twilight disappears, Isha at midnight.
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   const END_OF = { fajr: 'sunrise', maghrib: 'shafaq', isha: 'midnight' };
+  // Short form for one-line lists (the welcome screen).
+  const UNTIL = {
+    ar: { fajr: 'حتى الشروق', maghrib: 'حتى غياب الشفق', isha: 'حتى منتصف الليل' },
+    en: { fajr: 'until sunrise', maghrib: 'until dusk', isha: 'until midnight' },
+  };
   const ENDS = {
     ar: { fajr: 'ينتهي بالشروق', maghrib: 'ينتهي بغياب الشفق الأحمر', isha: 'ينتهي بمنتصف الليل' },
     en: { fajr: 'Ends at sunrise', maghrib: 'Ends when the red twilight fades', isha: 'Ends at midnight' },
@@ -385,7 +390,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, DAY_START, hijriNow, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, DAY_START, hijriNow, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, UNTIL, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
