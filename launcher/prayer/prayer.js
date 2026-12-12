@@ -18,7 +18,7 @@
       city: 'المدينة', useLocation: 'استخدام موقع الجهاز', method: 'طريقة الحساب', asr: 'وقت العصر',
       shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري',
       hijriAdjust: 'تعديل التاريخ الهجري (أيام)', clock: 'صيغة الوقت', c12: '12 ساعة', c24: '24 ساعة', done: 'تم',
-      day: 'اليوم', hijriCol: 'هجري', gps: 'موقع الجهاز', locating: 'جارٍ تحديد الموقع…', located: 'تم حفظ موقع الجهاز.',
+      tomorrow: 'مواقيت الغد', day: 'اليوم', hijriCol: 'هجري', gps: 'موقع الجهاز', locating: 'جارٍ تحديد الموقع…', located: 'تم حفظ موقع الجهاز.',
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
       ramadanNote: 'في طريقة أم القرى يُؤخَّر العشاء في رمضان إلى 120 دقيقة بعد المغرب تلقائيًا. المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.',
       note: (m, a) => `طريقة الحساب: ${m} · العصر: ${a}`,
@@ -28,7 +28,7 @@
       city: 'City', useLocation: "Use this device's location", method: 'Calculation method', asr: 'Asr time',
       shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar',
       hijriAdjust: 'Hijri date adjustment (days)', clock: 'Time format', c12: '12-hour', c24: '24-hour', done: 'Done',
-      day: 'Day', hijriCol: 'Hijri', gps: 'Device location', locating: 'Finding your location…', located: "Saved this device's location.",
+      tomorrow: "Tomorrow's times", day: 'Day', hijriCol: 'Hijri', gps: 'Device location', locating: 'Finding your location…', located: "Saved this device's location.",
       noGps: 'Could not find the location. Choose a city from the list.',
       ramadanNote: 'With Umm al-Qura, Isha moves to 120 minutes after Maghrib during Ramadan automatically. Times are calculated astronomically and may differ by a minute or two from the official calendar.',
       note: (m, a) => `Method: ${m} · Asr: ${a}`,
@@ -54,12 +54,14 @@
     $('next-left').textContent = P.formatLeft(n.msLeft, lang);
     const list = $('today-list');
     list.replaceChildren();
+    // After Isha the list shows tomorrow's times, with a heading that says so.
+    $('list-head').hidden = !n.tomorrow;
     for (const p of P.PRAYERS) {
       const li = document.createElement('li');
       li.className = (p === n.next ? 'is-next ' : '') + (p === 'sunrise' ? 'sunrise' : '');
       li.innerHTML = '<span class="name"></span><span class="time"></span>';
-      li.querySelector('.name').textContent = P.prayerName(p, lang, n.today);
-      li.querySelector('.time').textContent = P.formatTime(n.times[p], lang, s);
+      li.querySelector('.name').textContent = P.prayerName(p, lang, n.listDay);
+      li.querySelector('.time').textContent = P.formatTime(n.listTimes[p], lang, s);
       list.appendChild(li);
     }
   }

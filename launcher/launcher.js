@@ -403,7 +403,8 @@ function tick() {
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
-    $('pn-label').textContent = L === 'ar' ? 'الصلاة القادمة' : 'Next prayer';
+    // After Isha the list shows tomorrow's times; the label says so.
+    $('pn-label').textContent = n.tomorrow ? (L === 'ar' ? 'مواقيت الغد · الصلاة القادمة' : "Tomorrow's times · Next prayer") : (L === 'ar' ? 'الصلاة القادمة' : 'Next prayer');
     $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
     $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
     $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
@@ -414,10 +415,10 @@ function tick() {
       if (p === n.next) li.className = 'next';
       if (p === 'sunrise') li.classList.add('sunrise');
       li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
-      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.today);
-      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.today);
+      li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.listDay);
+      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.listDay);
       li.querySelector('.pc-en').lang = other;
-      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.times[p], L, s);
+      li.querySelector('.pc-time').textContent = Prayer.formatTime(n.listTimes[p], L, s);
       cells.appendChild(li);
     }
     $('prayer-strip').hidden = false;
