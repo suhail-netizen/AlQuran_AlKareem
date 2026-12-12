@@ -369,8 +369,8 @@ button { font: inherit; color: inherit; }
 .ayah-theme {
   font-size: 0.9rem;
   color: var(--muted);
-  border-right: 3px solid var(--accent);
-  padding-right: 10px;
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 10px;
   margin-bottom: 12px;
 }
 .ayah-theme:empty { display: none; }
@@ -399,7 +399,7 @@ button { font: inherit; color: inherit; }
 }
 .help-card h2 { font-size: 1.2rem; margin-bottom: 12px; }
 .help-card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-.help-card li { line-height: 1.7; font-size: 0.95rem; padding-right: 12px; border-right: 3px solid var(--accent); }
+.help-card li { line-height: 1.7; font-size: 0.95rem; padding-inline-start: 12px; border-inline-start: 3px solid var(--accent); }
 .help-card button {
   width: 100%;
   padding: 11px;
@@ -557,3 +557,20 @@ button { font: inherit; color: inherit; }
 @media (max-width: 480px) {
   .page-info { font-size: 0.85rem; gap: 5px; }
 }
+
+/* Menu and Home buttons share the start side of the header */
+.bar-start { display: flex; align-items: center; gap: 2px; flex: none; }
+.icon-btn[hidden] { display: none; }
+
+/* Language (app.lang, chosen on the start screen): blocks written in one language only */
+html[lang="en"] [data-only="ar"], html[lang="ar"] [data-only="en"] { display: none !important; }
+/* English lays the menus out left to right; the Mushaf pages and the page strip stay right to left. */
+html[dir="ltr"] .drawer { right: auto; left: 0; transform: translateX(-105%); }
+html[dir="ltr"] .drawer.open { transform: none; }
+html[dir="ltr"] .switch::after { right: auto; left: 3px; transition: left 0.2s; }
+html[dir="ltr"] .switch-row input:checked + .switch::after { right: auto; left: 21px; }
+
+/* Kiosk tablets (app.kiosk): no buttons that delete the saved Mushaf or offer to install */
+body.kiosk #offline-remove,
+body.kiosk #install-btn { display: none !important; }
+body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

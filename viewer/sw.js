@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // Service worker: lets the reader open and work offline.
-//  - App shell (HTML/CSS/JS/data/font/icons + Swiper from the CDN): stored at install, then served
+//  - App shell (HTML/CSS/JS/data/font/icons + Swiper in vendor/): stored at install, then served
 //    from the cache and refreshed in the background, so an update shows on the next launch.
 //    Bump SHELL_VERSION when you change which files make up the shell.
 //  - Pages/NNN.html: stored the first time each is read (or all at once by the app's
@@ -8,19 +8,16 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v9';
+const SHELL_VERSION = 'v10';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
-const PAGES_CACHE = 'quran-pages';
-
-const SWIPER_CSS = 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css';
-const SWIPER_JS = 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js';
+const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
 const SHELL_FILES = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './data/app_index.js', './data/quran_text.js',
   './fonts/KFGQPC-Hafs-V30.ttf',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png',
-  SWIPER_CSS, SWIPER_JS,
+  './vendor/swiper-bundle.min.css', './vendor/swiper-bundle.min.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -35,7 +32,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((k) => k.startsWith('quran-shell-') && k !== SHELL_CACHE)
+        .filter((k) => (k.startsWith('quran-shell-') && k !== SHELL_CACHE) || k === 'quran-pages')
         .map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
@@ -57,7 +54,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(staleWhileRevalidate(event, new Request(new URL('./index.html', self.registration.scope))));
     return;
   }
-  if (url.origin === self.location.origin || url.href === SWIPER_CSS || url.href === SWIPER_JS) {
+  if (url.origin === self.location.origin && url.pathname.startsWith(new URL(self.registration.scope).pathname)) {
     event.respondWith(staleWhileRevalidate(event, req));
   }
 });

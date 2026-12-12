@@ -1,4 +1,6 @@
-# Publishes the Mushaf reader (viewer/) to GitHub Pages on every push to main.
+# Publishes the site to GitHub Pages on every push to main:
+#   /        the start screen for the kiosk tablets (launcher/: welcome, language, apps menu)
+#   /quran/  the Mushaf reader (viewer/)
 # The 604 page files are not in git: they are generated here with viewer/build_pages.py.
 # One-time setup: repo Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 
@@ -31,8 +33,10 @@ jobs:
       - name: Generate the 604 pages and the reader's data
         run: python viewer/build_pages.py
 
-      - name: Collect the site (the reader without its build scripts)
-        run: rsync -a --exclude '*.py' --exclude '__pycache__/' viewer/ _site/
+      - name: Collect the site (start screen at the root, the reader in quran/, without build scripts)
+        run: |
+          rsync -a --exclude '*.py' --exclude '__pycache__/' launcher/ _site/
+          rsync -a --exclude '*.py' --exclude '__pycache__/' viewer/ _site/quran/
 
       - uses: actions/upload-pages-artifact@v5
         with:

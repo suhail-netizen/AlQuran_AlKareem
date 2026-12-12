@@ -12,17 +12,24 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="المصحف">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="vendor/swiper-bundle.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- App Header Toolbar -->
   <header class="app-bar">
-    <button id="menu-btn" class="icon-btn labeled" title="الفهرس والسور والمحفوظات (M)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      <span>الفهرس</span>
-    </button>
+    <div class="bar-start">
+      <button id="menu-btn" class="icon-btn labeled" title="الفهرس والسور والمحفوظات (M)" data-en-title="Index, surahs and bookmarks (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span data-en="Index">الفهرس</span>
+      </button>
+      <!-- Shown when the reader was opened from the start screen (../): goes back to its apps menu -->
+      <button id="home-btn" class="icon-btn labeled" title="الرئيسية" data-en-title="Home" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+        <span data-en="Home">الرئيسية</span>
+      </button>
+    </div>
     <div class="page-info" id="page-info">
       <span id="surah-title">سورة الفاتحة</span>
       <span class="sep">|</span>
@@ -30,28 +37,28 @@
       <span class="sep">|</span>
       <span id="page-num">صفحة ١</span>
     </div>
-    <button id="bookmark-btn" class="icon-btn labeled" title="حفظ هذه الصفحة في المحفوظات (B)">
+    <button id="bookmark-btn" class="icon-btn labeled" title="حفظ هذه الصفحة في المحفوظات (B)" data-en-title="Bookmark this page (B)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
       <span id="bookmark-label">حفظ الصفحة</span>
     </button>
   </header>
 
   <!-- Main Quran Swiper Slider Container -->
-  <main class="swiper-container swiper" id="reader">
+  <main class="swiper-container swiper" id="reader" dir="rtl">
     <div class="swiper-wrapper" id="swiper-wrapper">
       <!-- Slides are injected dynamically via JS -->
     </div>
   </main>
 
   <!-- Page navigation strip -->
-  <footer class="nav-strip">
-    <button id="prev-btn" class="nav-btn" title="الصفحة السابقة (→)">
+  <footer class="nav-strip" dir="rtl">
+    <button id="prev-btn" class="nav-btn" title="الصفحة السابقة (→)" data-en-title="Previous page (→)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      <span>السابقة</span>
+      <span data-en="Previous">السابقة</span>
     </button>
-    <input id="page-slider" type="range" min="1" max="604" value="1" dir="rtl" aria-label="اسحب للانتقال إلى صفحة" title="اسحب للانتقال إلى صفحة">
-    <button id="next-btn" class="nav-btn" title="الصفحة التالية (←)">
-      <span>التالية</span>
+    <input id="page-slider" type="range" min="1" max="604" value="1" dir="rtl" aria-label="اسحب للانتقال إلى صفحة" title="اسحب للانتقال إلى صفحة" data-en-title="Drag to go to a page">
+    <button id="next-btn" class="nav-btn" title="الصفحة التالية (←)" data-en-title="Next page (←)">
+      <span data-en="Next">التالية</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
   </footer>
@@ -61,43 +68,43 @@
   <aside id="drawer" class="drawer" aria-hidden="true">
     <div class="drawer-head">
       <form id="goto-form" class="goto">
-        <input id="goto-input" type="number" min="1" max="604" inputmode="numeric" placeholder="رقم الصفحة">
-        <button type="submit">انتقال</button>
+        <input id="goto-input" type="number" min="1" max="604" inputmode="numeric" placeholder="رقم الصفحة" data-en-placeholder="Page number">
+        <button type="submit" data-en="Go">انتقال</button>
       </form>
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="surahs" role="tab">السور</button>
-        <button class="tab" data-tab="juz" role="tab">الأجزاء</button>
-        <button class="tab" data-tab="bookmarks" role="tab">المحفوظات</button>
+        <button class="tab active" data-tab="surahs" role="tab" data-en="Surahs">السور</button>
+        <button class="tab" data-tab="juz" role="tab" data-en="Juz">الأجزاء</button>
+        <button class="tab" data-tab="bookmarks" role="tab" data-en="Bookmarks">المحفوظات</button>
       </div>
       <fieldset class="radio-group">
-        <legend>علامات الركوع وختم القرآن</legend>
+        <legend data-en="Ruku and khatm markers">علامات الركوع وختم القرآن</legend>
         <label class="radio-row">
           <input type="radio" name="khatm-mode" value="none" checked>
-          <span>لا شيء</span>
+          <span data-en="None">لا شيء</span>
         </label>
         <label class="radio-row">
           <input type="radio" name="khatm-mode" value="standard">
-          <span>علامات الركوع <small>(التقسيم القياسي)</small></span>
+          <span data-en-html="Ruku markers <small>(standard division)</small>">علامات الركوع <small>(التقسيم القياسي)</small></span>
         </label>
         <label class="radio-row">
           <input type="radio" name="khatm-mode" value="pagetheme">
-          <span>علامات نهاية الصفحة <small>(تجريبي، حسب التقسيم الموضوعي)</small></span>
+          <span data-en-html="Page-end markers <small>(experimental, by theme)</small>">علامات نهاية الصفحة <small>(تجريبي، حسب التقسيم الموضوعي)</small></span>
         </label>
         <label class="radio-row">
           <input type="radio" name="khatm-mode" value="ramadan">
-          <span>ختمة رمضان <small>(الليلة، تراويح، تهجد)</small></span>
+          <span data-en-html="Ramadan khatm <small>(night, Taraweeh, Tahajjud)</small>">ختمة رمضان <small>(الليلة، تراويح، تهجد)</small></span>
         </label>
       </fieldset>
       <label class="switch-row">
-        <span>التلوين الموضوعي <small>(ألوان موضوعات الآيات)</small></span>
+        <span data-en-html="Thematic colours <small>(colours for the ayah themes)</small>">التلوين الموضوعي <small>(ألوان موضوعات الآيات)</small></span>
         <input id="theme-toggle" type="checkbox" role="switch" checked>
         <span class="switch" aria-hidden="true"></span>
       </label>
-      <button id="help-open" class="help-link" type="button">طريقة الاستخدام</button>
+      <button id="help-open" class="help-link" type="button" data-en="How to use">طريقة الاستخدام</button>
     </div>
     <div class="drawer-body">
       <section id="tab-surahs" class="tab-panel active">
-        <input id="surah-search" class="search" type="search" placeholder="ابحث عن سورة…">
+        <input id="surah-search" class="search" type="search" placeholder="ابحث عن سورة…" data-en-placeholder="Search for a surah…">
         <ul id="surah-list" class="list"></ul>
       </section>
       <section id="tab-juz" class="tab-panel">
@@ -105,21 +112,21 @@
       </section>
       <section id="tab-bookmarks" class="tab-panel">
         <ul id="bookmark-list" class="list"></ul>
-        <p id="bookmark-empty" class="empty">لا توجد محفوظات بعد. اضغط على زر الحفظ أعلى الصفحة، أو على آية ثم «حفظ الآية».</p>
+        <p id="bookmark-empty" class="empty" data-en="No bookmarks yet. Tap the bookmark button at the top, or tap an ayah and then «Bookmark ayah».">لا توجد محفوظات بعد. اضغط على زر الحفظ أعلى الصفحة، أو على آية ثم «حفظ الآية».</p>
       </section>
     </div>
     <div id="offline-box" class="offline-box" hidden>
       <div class="offline-row">
         <div>
-          <strong>القراءة دون اتصال</strong>
+          <strong data-en="Offline reading">القراءة دون اتصال</strong>
           <div id="offline-status" class="sub"></div>
         </div>
-        <button id="install-btn" class="ghost" hidden>تثبيت التطبيق</button>
+        <button id="install-btn" class="ghost" hidden data-en="Install app">تثبيت التطبيق</button>
       </div>
       <progress id="offline-progress" max="604" value="0"></progress>
       <div class="offline-actions">
         <button id="offline-download">تنزيل المصحف كاملًا</button>
-        <button id="offline-remove" class="ghost">حذف النسخة المحفوظة</button>
+        <button id="offline-remove" class="ghost" data-en="Delete saved copy">حذف النسخة المحفوظة</button>
       </div>
     </div>
   </aside>
@@ -128,14 +135,14 @@
   <div id="ayah-sheet" class="sheet" aria-hidden="true">
     <div class="sheet-head">
       <strong id="ayah-ref"></strong>
-      <button id="sheet-close" class="icon-btn small" aria-label="إغلاق">
+      <button id="sheet-close" class="icon-btn small" aria-label="إغلاق" data-en-aria="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <p id="ayah-text" class="ayah-text"></p>
-    <p id="ayah-theme" class="ayah-theme"></p>
+    <p id="ayah-text" class="ayah-text" lang="ar" dir="rtl"></p>
+    <p id="ayah-theme" class="ayah-theme" lang="ar" dir="rtl"></p>
     <div class="sheet-actions">
-      <button id="ayah-copy">نسخ الآية</button>
+      <button id="ayah-copy" data-en="Copy ayah">نسخ الآية</button>
       <button id="ayah-bookmark">حفظ الآية</button>
     </div>
   </div>
@@ -145,8 +152,8 @@
   <!-- First-launch guide -->
   <div id="help" class="help" hidden>
     <div class="help-card">
-      <h2>طريقة الاستخدام</h2>
-      <ul>
+      <h2 data-en="How to use">طريقة الاستخدام</h2>
+      <ul data-only="ar">
         <li><b>تقليب الصفحات:</b> اسحب الصفحة يمينًا أو يسارًا، أو استخدم زرَّي «التالية» و«السابقة» في الأسفل.</li>
         <li><b>الفهرس:</b> زر «الفهرس» أعلى الشاشة يفتح قائمة السور والأجزاء والمحفوظات، ومنه تنتقل إلى أي صفحة.</li>
         <li><b>حفظ الصفحة:</b> زر «حفظ الصفحة» يضعها في المحفوظات لتعود إليها لاحقًا.</li>
@@ -155,18 +162,30 @@
         <li><b>التلوين الموضوعي:</b> ألوان الخلفية تميّز موضوعات الآيات، ويمكن إطفاؤها من مفتاح في «الفهرس» لقراءة صفحة بيضاء.</li>
         <li><b>متابعة القراءة:</b> يفتح التطبيق دائمًا على آخر صفحة قرأتها.</li>
       </ul>
+      <ul data-only="en" lang="en" dir="ltr">
+        <li><b>Turning pages:</b> swipe the page left or right, or use the «Next» and «Previous» buttons at the bottom. The Mushaf reads right to left, so the next page is to the left.</li>
+        <li><b>Index:</b> the «Index» button at the top opens the list of surahs, juz and bookmarks. Tap any of them to go to its page.</li>
+        <li><b>Bookmarks:</b> the «Bookmark» button saves the page so you can come back to it later.</li>
+        <li><b>Ayah:</b> tap any ayah to see its text and theme, with buttons to copy or bookmark it.</li>
+        <li><b>Ruku and khatm markers:</b> choose in the «Index» between none, the standard ruku markers, the page-end markers (experimental), or the Ramadan khatm markers (night, Taraweeh and Tahajjud).</li>
+        <li><b>Thematic colours:</b> the background colours mark the themes of the ayahs. Turn them off with the switch in the «Index» for a plain white page.</li>
+        <li><b>Continue reading:</b> the app always opens on the last page you read.</li>
+      </ul>
       <div class="credits">
-        <b>المصادر</b>
-        <p>صفحات المصحف: النسخة الرقمية المجانية من مصحف المدينة النبوية، <a href="https://dm.qurancomplex.gov.sa/rights/" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a>، عبر مشروع <a href="https://github.com/quranpedia/quran-svg" target="_blank" rel="noopener">quran-svg</a>.</p>
-        <p>خط المصحف: خط حفص الحاسوبي (الإصدار ٣٫٠)، <a href="https://fonts.qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد</a>.</p>
-        <p>التقسيم الموضوعي: روجِع مع جداول «التقسيم الموضوعي» المطبوعة. نص القرآن الكريم لا يُغيَّر، والألوان والعلامات تُرسم حوله وتحته.</p>
+        <b data-en="Sources">المصادر</b>
+        <p data-only="ar">صفحات المصحف: النسخة الرقمية المجانية من مصحف المدينة النبوية، <a href="https://dm.qurancomplex.gov.sa/rights/" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a>، عبر مشروع <a href="https://github.com/quranpedia/quran-svg" target="_blank" rel="noopener">quran-svg</a>.</p>
+        <p data-only="ar">خط المصحف: خط حفص الحاسوبي (الإصدار ٣٫٠)، <a href="https://fonts.qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد</a>.</p>
+        <p data-only="ar">التقسيم الموضوعي: روجِع مع جداول «التقسيم الموضوعي» المطبوعة. نص القرآن الكريم لا يُغيَّر، والألوان والعلامات تُرسم حوله وتحته.</p>
+        <p data-only="en">Mushaf pages: the free digital Madinah Mushaf by the <a href="https://dm.qurancomplex.gov.sa/rights/" target="_blank" rel="noopener">King Fahd Glorious Qur'an Printing Complex</a>, through the <a href="https://github.com/quranpedia/quran-svg" target="_blank" rel="noopener">quran-svg</a> project.</p>
+        <p data-only="en">Mushaf font: KFGQPC Uthmanic Script HAFS (version 3.0), <a href="https://fonts.qurancomplex.gov.sa" target="_blank" rel="noopener">King Fahd Complex</a>.</p>
+        <p data-only="en">Thematic division: checked against the printed thematic division tables. The Qur'anic text is never altered; colours and markers are drawn around and beneath it.</p>
       </div>
-      <button id="help-close">ابدأ القراءة</button>
+      <button id="help-close" data-en="Start reading">ابدأ القراءة</button>
     </div>
   </div>
 
-  <!-- Swiper.js + generated data (build_app_data.py) -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <!-- Swiper.js (vendor/, bundled so the app needs no outside site) + generated data (build_app_data.py) -->
+  <script src="vendor/swiper-bundle.min.js"></script>
   <script src="data/app_index.js"></script>
   <script src="data/quran_text.js" defer></script>
   <script src="app.js" defer></script>
