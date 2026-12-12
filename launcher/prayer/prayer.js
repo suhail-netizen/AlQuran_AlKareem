@@ -16,7 +16,7 @@
     ar: {
       title: 'مواقيت الصلاة', home: 'الرئيسية', settings: 'الإعدادات', nextPrayer: 'الصلاة القادمة', remaining: 'بعد',
       city: 'المدينة', useLocation: 'استخدام موقع الجهاز', method: 'طريقة الحساب', asr: 'وقت العصر',
-      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', midnightCalc: 'منتصف الليل', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
+      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', midnightCalc: 'حساب الليل (لمنتصف الليل والثلث الأخير)', viewDay: 'اليوم', viewMonth: 'الشهر', views: 'عرض المواقيت', shafaqCalc: 'غياب الشفق الأحمر', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
       hijriAdjust: 'تعديل التاريخ الهجري (أيام)', clock: 'صيغة الوقت', c12: '12 ساعة', c24: '24 ساعة', done: 'تم',
       tomorrow: 'مواقيت الغد', day: 'اليوم', hijriCol: 'هجري', gps: 'موقع الجهاز', locating: 'جارٍ تحديد الموقع…', located: 'تم حفظ موقع الجهاز.',
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
@@ -26,7 +26,7 @@
     en: {
       title: 'Prayer times', home: 'Home', settings: 'Settings', nextPrayer: 'Next prayer', remaining: 'in',
       city: 'City', useLocation: "Use this device's location", method: 'Calculation method', asr: 'Asr time',
-      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', midnightCalc: 'Midnight', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
+      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', midnightCalc: 'The night (for midnight and its last third)', viewDay: 'Today', viewMonth: 'Month', views: 'Show times', shafaqCalc: 'Red twilight ends', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
       hijriAdjust: 'Hijri date adjustment (days)', clock: 'Time format', c12: '12-hour', c24: '24-hour', done: 'Done',
       tomorrow: "Tomorrow's times", day: 'Day', hijriCol: 'Hijri', gps: 'Device location', locating: 'Finding your location…', located: "Saved this device's location.",
       noGps: 'Could not find the location. Choose a city from the list.',
@@ -46,7 +46,10 @@
     const s = P.getSettings();
     const n = P.now(s);
     const at = new Date();
-    $('place').textContent = n.loc.name[lang];
+    // City and country, e.g. "الرياض، السعودية".
+    $('place').textContent = n.loc.name[lang] + (n.loc.country ? (lang === 'ar' ? '، ' : ', ') + n.loc.country[lang] : '');
+    // A city saved before country names were kept: look its country up once (cities.json is saved offline).
+    if (!n.loc.country && n.loc.cc && !fillCountry.done) fillCountry(n.loc.cc);
     $('hijri').textContent = P.hijriText(at, lang, null, s);
     $('greg').textContent = P.gregText(at, lang, null, s);
     $('next-name').textContent = P.prayerName(n.next, lang, n.today);
@@ -56,20 +59,57 @@
     list.replaceChildren();
     // After Isha the list shows tomorrow's times, with a heading that says so.
     $('list-head').hidden = !n.tomorrow;
-    for (const p of P.PRAYERS) {
+    // The running prayer's end: counted down in its row, or under the next prayer once the list shows tomorrow.
+    const ce = P.currentEnd(n, at);
+    const ceText = ce ? `${P.ENDS[lang][ce.prayer]} ${P.formatIn(ce.ms, lang)}` : '';
+    $('cur-end').textContent = ce && n.tomorrow ? `${P.NAMES[lang][ce.prayer]}: ${ceText}` : '';
+    for (const p of P.LIST) {
       const li = document.createElement('li');
-      li.className = (p === n.next ? 'is-next ' : '') + (P.NOT_PRAYERS.includes(p) ? 'sunrise' : '');
+      if (p === n.next) li.className = 'is-next';
       li.innerHTML = '<span class="name"></span><span class="time"></span>';
       li.querySelector('.name').textContent = P.prayerName(p, lang, n.listDay);
-      if (P.ENDS[lang][p]) {
-        const small = document.createElement('small');
-        small.className = 'ends';
-        small.textContent = P.ENDS[lang][p];
-        li.querySelector('.name').append(' ', small);
-      }
       li.querySelector('.time').textContent = P.formatTime(n.listTimes[p], lang, s);
+      // Fajr, Maghrib and Isha: when their time ends, on a second line.
+      const end = P.END_OF[p];
+      if (end) {
+        const sub = document.createElement('span');
+        sub.className = 'ends';
+        sub.textContent = `${P.ENDS[lang][p]} ${P.formatTime(n.listTimes[end], lang, s)}`;
+        if (ce && !n.tomorrow && ce.prayer === p) {
+          const left = document.createElement('b');
+          left.className = 'left';
+          left.textContent = ` · ${P.formatIn(ce.ms, lang)}`;
+          sub.appendChild(left);
+          li.classList.add('is-current');
+        }
+        li.appendChild(sub);
+      }
       list.appendChild(li);
     }
+    // The last third of the night, after Isha (tonight's, while it is still ahead).
+    const li = document.createElement('li');
+    li.className = 'extra';
+    li.innerHTML = '<span class="name"></span><span class="time"></span>';
+    li.querySelector('.name').textContent = P.LAST_THIRD[lang].name;
+    li.querySelector('.time').textContent = `${P.LAST_THIRD[lang].starts} ${P.formatTime(n.times.lastThird > at ? n.times.lastThird : n.listTimes.lastThird, lang, s)}`;
+    list.appendChild(li);
+  }
+
+  // ---- Today or month, one at a time on the whole page (the choice is kept) ----
+  function showView(v) {
+    v = v === 'month' ? 'month' : 'day';
+    document.body.dataset.view = v;
+    $('view-day').setAttribute('aria-selected', String(v === 'day'));
+    $('view-month').setAttribute('aria-selected', String(v === 'month'));
+    try { localStorage.setItem('prayer.view', v); } catch (e) { /* ignore */ }
+    if (v === 'month') renderMonth();
+  }
+
+  async function fillCountry(cc) {
+    fillCountry.done = true;
+    const w = await loadWorld();
+    const k = w && w.countries[cc];
+    if (k) { P.saveSettings({ country: k.n[1], countryAr: k.n[0] }); renderToday(); }
   }
 
   // ---- Month table (Gregorian month, with the Hijri date of each day) ----
@@ -86,10 +126,9 @@
       (h2.startsWith(h1) ? h2 : `${h1} – ${h2}`);
     const head = $('month-headrow');
     head.replaceChildren();
-    for (const [label, tip] of [[T.day], [T.hijriCol], ...P.PRAYERS.map((p) => [P.NAMES[lang][p], P.ENDS[lang][p]])]) {
+    for (const label of [T.day, T.hijriCol, ...P.LIST.map((p) => P.NAMES[lang][p])]) {
       const th = document.createElement('th');
       th.textContent = label;
-      if (tip) { th.title = tip; th.className = 'ends-col'; }
       head.appendChild(th);
     }
     const body = $('month-body');
@@ -102,16 +141,17 @@
       const tr = document.createElement('tr');
       if (day.y === today.y && day.m === today.m && d === today.d) tr.className = 'today';
       if (P.isFriday(day)) tr.classList.add('friday');
+      const short = (d) => P.formatTime(d, lang, s).replace(/\s?(ص|م|am|pm|AM|PM)$/, '');
       const cells = [
         P.gregText(noon, lang, { weekday: 'short', day: 'numeric' }, s),
         P.hijriText(noon, lang, { day: 'numeric', month: 'short' }, s),
-        ...P.PRAYERS.map((p) => P.formatTime(times[p], lang, s).replace(/\s?(ص|م|am|pm|AM|PM)$/, '')),
+        ...P.LIST.map((p) => p),
       ];
-      const endCols = P.PRAYERS.map((p, i) => (P.ENDS.en[p] ? i + 2 : -1));
-      for (const [i, c] of cells.entries()) {
+      for (const c of cells) {
         const td = document.createElement('td');
-        td.textContent = c;
-        if (endCols.includes(i)) td.className = 'ends-col';
+        if (P.LIST.includes(c)) {
+          td.textContent = short(times[c]);      // prayer times only; end times are in today's list
+        } else td.textContent = c;
         tr.appendChild(td);
       }
       body.appendChild(tr);
@@ -193,7 +233,7 @@
     }
   }
   function chooseCity(c) {
-    P.saveSettings({ city: `g:${c[0]}`, lat: c[3], lng: c[4], tz: WORLD.tz[c[5]], place: c[1], placeAr: c[2] || '', cc: pick.cc });
+    P.saveSettings({ city: `g:${c[0]}`, lat: c[3], lng: c[4], tz: WORLD.tz[c[5]], place: c[1], placeAr: c[2] || '', cc: pick.cc, country: WORLD.countries[pick.cc].n[1], countryAr: WORLD.countries[pick.cc].n[0] });
     month = null;
     render();
     fillPlaces();
@@ -229,6 +269,7 @@
     fillSelect($('set-hijri'), P.HIJRI.map((h) => [h[0], lang === 'ar' ? h[1] : h[2]]), s.hijri);
     $('set-adjust').value = String(s.hijriAdjust);
     fillSelect($('set-clock'), [['12', T.c12], ['24', T.c24]], s.clock);
+    fillSelect($('set-shafaq'), P.SHAFAQ.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), String(s.shafaq));
     fillSelect($('set-midnight'), P.MIDNIGHT.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.midnight);
     $('gps-status').textContent = '';
     $('city-hint').textContent = '';
@@ -250,7 +291,7 @@
   function onSetting() {
     P.saveSettings({
       method: $('set-method').value, asr: $('set-asr').value, hijri: $('set-hijri').value,
-      hijriAdjust: parseInt($('set-adjust').value, 10) || 0, clock: $('set-clock').value, midnight: $('set-midnight').value,
+      hijriAdjust: parseInt($('set-adjust').value, 10) || 0, clock: $('set-clock').value, midnight: $('set-midnight').value, shafaq: $('set-shafaq').value,
     });
     month = null;
     render();
@@ -261,7 +302,7 @@
     navigator.geolocation.getCurrentPosition((pos) => {
       P.saveSettings({
         city: 'gps', lat: Math.round(pos.coords.latitude * 10000) / 10000, lng: Math.round(pos.coords.longitude * 10000) / 10000,
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', placeAr: '', cc: '',
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', placeAr: '', cc: '', country: '', countryAr: '',
       });
       openSettings();
       $('gps-status').textContent = T.located;
@@ -286,7 +327,9 @@
   $('set-region').addEventListener('change', onRegion);
   $('set-country').addEventListener('change', onCountry);
   $('city-search').addEventListener('input', renderCities);
-  ['set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock', 'set-midnight'].forEach((id) => $(id).addEventListener('change', onSetting));
+  ['set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock', 'set-midnight', 'set-shafaq'].forEach((id) => $(id).addEventListener('change', onSetting));
+  $('view-day').addEventListener('click', () => showView('day'));
+  $('view-month').addEventListener('click', () => showView('month'));
   $('month-prev').addEventListener('click', () => shiftMonth(-1));
   $('month-next').addEventListener('click', () => shiftMonth(1));
   // Right to left: "previous" sits on the right, so its arrow points right.
@@ -308,6 +351,7 @@
   }
 
   render();
+  showView(setting('prayer.view', 'day'));
   if (location.hash === '#settings') { openSettings(); history.replaceState(null, '', location.pathname); }
   setInterval(renderToday, 20000);
   // Redraw the month at midnight so "today" moves on.

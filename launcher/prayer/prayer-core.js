@@ -68,29 +68,56 @@
     ['islamic', 'الهجري الفلكي', 'Astronomical Islamic'],
   ];
 
-  const PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha', 'midnight'];
+  const PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'shafaq', 'isha', 'midnight'];
   // Shown with the prayers but not prayers themselves (never the "next prayer").
-  const NOT_PRAYERS = ['sunrise', 'midnight'];
-  const isPrayer = (p) => !NOT_PRAYERS.includes(p);
-  // What those two times mark: sunrise ends Fajr's time, midnight ends Isha's.
-  const ENDS = {
-    ar: { sunrise: 'نهاية وقت الفجر', midnight: 'نهاية وقت العشاء' },
-    en: { sunrise: 'End of Fajr', midnight: 'End of Isha' },
-  };
-  // Midnight (منتصف الليل): halfway between sunset and the next sunrise; or, if chosen, halfway
-  // between Maghrib and the next Fajr (another common definition).
-  const MIDNIGHT = [
-    ['sunrise', 'منتصف ما بين الغروب والشروق', 'Halfway from sunset to sunrise'],
-    ['fajr', 'منتصف ما بين المغرب والفجر', 'Halfway from Maghrib to Fajr'],
+  const NOT_PRAYERS = ['sunrise', 'shafaq', 'midnight'];
+  // When the red twilight (الشفق الأحمر) disappears, which ends Maghrib's time. Umm al-Qura's Isha is a fixed
+  // 90 minutes after Maghrib, so this is calculated from the sun: by default with the Moonsighting
+  // Committee's red-twilight model (Shafaq Ahmar, from observations; built into Adhan), or at a chosen
+  // depression angle of the sun below the horizon.
+  const SHAFAQ = [
+    ['ahmer', 'الشفق الأحمر (نموذج لجنة رؤية الهلال، مبني على الرصد)', 'Red twilight (Moonsighting Committee model, from observations)'],
+    ['12', 'انخفاض الشمس 12°', 'Sun 12° below the horizon'],
+    ['14', 'انخفاض الشمس 14°', 'Sun 14° below the horizon'],
+    ['15', 'انخفاض الشمس 15°', 'Sun 15° below the horizon'],
+    ['17', 'انخفاض الشمس 17°', 'Sun 17° below the horizon'],
+    ['18', 'انخفاض الشمس 18°', 'Sun 18° below the horizon'],
   ];
+  const isPrayer = (p) => !NOT_PRAYERS.includes(p);
+  // The five prayers as listed; three show when their time ends on a second line:
+  // Fajr at sunrise, Maghrib when the red twilight disappears, Isha at midnight.
+  const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const END_OF = { fajr: 'sunrise', maghrib: 'shafaq', isha: 'midnight' };
+  const ENDS = {
+    ar: { fajr: 'ينتهي بالشروق', maghrib: 'ينتهي بغياب الشفق الأحمر', isha: 'ينتهي بمنتصف الليل' },
+    en: { fajr: 'Ends at sunrise', maghrib: 'Ends when the red twilight fades', isha: 'Ends at midnight' },
+  };
+  // The night, for midnight (منتصف الليل) and its last third (الثلث الأخير): from sunset to the next
+  // sunrise; or, if chosen, from Maghrib to the next Fajr (another common definition).
+  const MIDNIGHT = [
+    ['sunrise', 'من الغروب إلى الشروق', 'From sunset to sunrise'],
+    ['fajr', 'من المغرب إلى الفجر', 'From Maghrib to Fajr'],
+  ];
+  // Shown in today's list after Isha (not a prayer time).
+  const LAST_THIRD = {
+    ar: { name: 'الثلث الأخير من الليل (القيام)', starts: 'يبدأ' },
+    en: { name: 'Last third of the night (Qiyam)', starts: 'Starts' },
+  };
   const NAMES = {
-    ar: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', midnight: 'منتصف الليل', jumuah: 'الجمعة' },
-    en: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', midnight: 'Midnight', jumuah: "Jumu'ah" },
+    ar: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', shafaq: 'غياب الشفق الأحمر', isha: 'العشاء', midnight: 'منتصف الليل', jumuah: 'الجمعة' },
+    en: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', shafaq: 'Red twilight ends', isha: 'Isha', midnight: 'Midnight', jumuah: "Jumu'ah" },
+  };
+
+  // The country of each listed city, by its time zone (names as in cities.json).
+  const TZ_COUNTRY = {
+    'Asia/Riyadh': ['السعودية', 'Saudi Arabia'], 'Asia/Dubai': ['الإمارات العربية المتحدة', 'United Arab Emirates'],
+    'Asia/Qatar': ['قطر', 'Qatar'], 'Asia/Kuwait': ['الكويت', 'Kuwait'], 'Asia/Bahrain': ['البحرين', 'Bahrain'],
+    'Asia/Muscat': ['عمان', 'Oman'], 'Asia/Amman': ['الأردن', 'Jordan'], 'Africa/Cairo': ['مصر', 'Egypt'],
   };
 
   const DEFAULTS = {
-    city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '',
-    method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12', midnight: 'sunrise',
+    city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '', country: '', countryAr: '',
+    method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12', midnight: 'sunrise', shafaq: 'ahmer',
   };
 
   const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -103,6 +130,7 @@
     if (!METHODS.some((m) => m[0] === s.method)) s.method = DEFAULTS.method;
     if (!HIJRI.some((h) => h[0] === s.hijri)) s.hijri = DEFAULTS.hijri;
     if (!MIDNIGHT.some((m) => m[0] === s.midnight)) s.midnight = DEFAULTS.midnight;
+    if (!SHAFAQ.some((m) => m[0] === String(s.shafaq))) s.shafaq = DEFAULTS.shafaq;
     s.hijriAdjust = Math.max(-2, Math.min(2, parseInt(s.hijriAdjust, 10) || 0));
     return s;
   }
@@ -112,7 +140,7 @@
   function applyUrlParams(params) {
     const s = {};
     const city = (params.get('city') || '').toLowerCase();
-    if (CITIES.some((c) => c[0] === city)) Object.assign(s, { city, lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '' });
+    if (CITIES.some((c) => c[0] === city)) Object.assign(s, { city, lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '', country: '', countryAr: '' });
     const method = params.get('method');
     const m = METHODS.find((x) => x[0].toLowerCase() === String(method || '').toLowerCase());
     if (m) s.method = m[0];
@@ -122,6 +150,7 @@
     if (HIJRI.some((h) => h[0] === hijri)) s.hijri = hijri;
     if (params.has('hijriAdjust')) s.hijriAdjust = parseInt(params.get('hijriAdjust'), 10) || 0;
     if (MIDNIGHT.some((m) => m[0] === params.get('midnight'))) s.midnight = params.get('midnight');
+    if (SHAFAQ.some((m) => m[0] === params.get('shafaq'))) s.shafaq = params.get('shafaq');
     if (Object.keys(s).length) saveSettings(s);
   }
 
@@ -132,10 +161,12 @@
     }
     // A city picked from the world list (cities.json): 'g:<GeoNames id>', with its place saved here.
     if (String(s.city).startsWith('g:') && typeof s.lat === 'number' && typeof s.lng === 'number' && s.tz) {
-      return { lat: s.lat, lng: s.lng, tz: s.tz, name: { ar: s.placeAr || s.place, en: s.place } };
+      return { lat: s.lat, lng: s.lng, tz: s.tz, name: { ar: s.placeAr || s.place, en: s.place }, cc: s.cc,
+        country: s.country ? { ar: s.countryAr || s.country, en: s.country } : null };
     }
     const c = CITIES.find((x) => x[0] === s.city) || CITIES[0];
-    return { lat: c[3], lng: c[4], tz: c[5], name: { ar: c[1], en: c[2] } };
+    const k = TZ_COUNTRY[c[5]];
+    return { lat: c[3], lng: c[4], tz: c[5], name: { ar: c[1], en: c[2] }, country: k ? { ar: k[0], en: k[1] } : null };
   }
 
   // The calendar day (Y, M, D) it is now in the city's time zone.
@@ -243,13 +274,22 @@
     const coords = new A.Coordinates(loc.lat, loc.lng);
     const t = new A.PrayerTimes(coords, date, params);
     const out = {};
-    for (const p of PRAYERS) if (p !== 'midnight') out[p] = t[p];
+    for (const p of PRAYERS) if (!['midnight', 'shafaq'].includes(p)) out[p] = t[p];
+    // Red twilight disappears: the Isha of a calculation made just for it.
+    let sp;
+    if (s.shafaq === 'ahmer') { sp = A.CalculationMethod.MoonsightingCommittee(); sp.shafaq = A.Shafaq.Ahmer; }
+    else sp = new A.CalculationParameters('Other', 18, parseFloat(s.shafaq));
+    if (params.highLatitudeRule) sp.highLatitudeRule = params.highLatitudeRule;
+    const red = new A.PrayerTimes(coords, date, sp).isha;
+    out.shafaq = red && !isNaN(red) ? red : null;
     const next = new A.PrayerTimes(coords, new Date(day.y, day.m - 1, day.d + 1), params);
     // Sunset is Maghrib without the method's extra minutes (e.g. Dubai adds 3).
     const extra = ((params.methodAdjustments || {}).maghrib || 0) + ((params.adjustments || {}).maghrib || 0);
     const start = s.midnight === 'fajr' ? t.maghrib : new Date(t.maghrib.getTime() - extra * 60000);
     const end = s.midnight === 'fajr' ? next.fajr : next.sunrise;
     out.midnight = new Date(start.getTime() + Math.round((end - start) / 2 / 60000) * 60000);
+    // The last third of the night (الثلث الأخير، وقت القيام): the same night split in three, from the start of its last third.
+    out.lastThird = new Date(start.getTime() + Math.round((end - start) * 2 / 3 / 60000) * 60000);
     return out;
   }
 
@@ -279,6 +319,7 @@
   function prayerName(p, lang, day) { return p === 'dhuhr' && day && isFriday(day) ? NAMES[lang].jumuah : NAMES[lang][p]; }
 
   function formatTime(date, lang, s = getSettings()) {
+    if (!date || isNaN(date)) return '–';
     const loc = location(s);
     return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', {
       timeZone: loc.tz, hour: 'numeric', minute: '2-digit', hour12: s.clock !== '24',
@@ -291,6 +332,20 @@
     const two = (n) => String(n).padStart(2, '0');
     const txt = `${h}:${two(m)}`;
     return txt;                       // Western digits in both languages
+  }
+
+  // While Fajr, Maghrib or Isha is running: when its time ends, from today's times (null otherwise).
+  function currentEnd(n, at = new Date()) {
+    const end = END_OF[n.current];
+    if (!end || !n.times[end] || n.times[end] <= at) return null;
+    return { prayer: n.current, end: n.times[end], ms: n.times[end] - at };
+  }
+  // "in 24 minutes" / "in 2 h 10 min" (Western digits in both languages).
+  function formatIn(ms, lang) {
+    const mins = Math.max(1, Math.ceil(ms / 60000));
+    const h = Math.floor(mins / 60), m = mins % 60;
+    if (lang === 'ar') return h ? `بعد ${h} س${m ? ` ${m} د` : ''}` : `بعد ${m} دقيقة`;
+    return h ? `in ${h} h${m ? ` ${m} min` : ''}` : `in ${m} min`;
   }
 
   // Hijri date text in the chosen calendar, with our own month names (Western digits in both languages).
@@ -310,7 +365,7 @@
   }
 
   window.Prayer = {
-    CITIES, METHODS, HIJRI, MIDNIGHT, PRAYERS, NOT_PRAYERS, ENDS, NAMES, getSettings, saveSettings, applyUrlParams, location,
+    CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
     cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();

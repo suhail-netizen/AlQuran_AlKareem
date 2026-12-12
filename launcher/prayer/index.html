@@ -31,6 +31,11 @@
   </header>
 
   <main class="content">
+    <!-- Today or the month, one at a time -->
+    <div class="views" role="tablist">
+      <button id="view-day" class="view-btn" type="button" role="tab" data-t="viewDay"></button>
+      <button id="view-month" class="view-btn" type="button" role="tab" data-t="viewMonth"></button>
+    </div>
     <!-- Today -->
     <section class="today card">
       <div class="dates">
@@ -42,6 +47,7 @@
         <div id="next-name" class="next-name"></div>
         <div id="next-time" class="next-time"></div>
         <div class="next-left"><span data-t="remaining"></span> <span id="next-left" dir="ltr"></span></div>
+        <div id="cur-end" class="cur-end"></div>
       </div>
       <h3 id="list-head" class="list-head" data-t="tomorrow" hidden></h3>
       <ol id="today-list" class="times"></ol>
@@ -91,6 +97,7 @@
     <label class="row"><span data-t="clock"></span>
       <select id="set-clock"><option value="12"></option><option value="24"></option></select>
     </label>
+    <label class="row"><span data-t="shafaqCalc"></span><select id="set-shafaq"></select></label>
     <label class="row"><span data-t="midnightCalc"></span><select id="set-midnight"></select></label>
     <p class="hint" data-t="ramadanNote"></p>
     <button id="settings-close" class="primary" type="button" data-t="done"></button>

@@ -106,7 +106,7 @@ const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
 // Prayer presets in the Start URL are applied once (and again only if the preset changes),
 // so the user's own prayer settings are never overwritten when Fully reloads the Start URL.
-const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
+const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust', 'midnight', 'shafaq'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
 if (window.Prayer && /=[^&]/.test(prayerPreset) && store.get('prayer.preset') !== prayerPreset) {
   Prayer.applyUrlParams(params);
   store.set('prayer.preset', prayerPreset);
@@ -408,19 +408,32 @@ function tick() {
     $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
     $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
     $('pn-left').textContent = `${L === 'ar' ? 'بعد' : 'in'} ${Prayer.formatLeft(n.msLeft, L)}`;
+    // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
+    const ce = Prayer.currentEnd(n, now);
+    if (ce && n.tomorrow) $('pn-left').textContent += ` · ${Prayer.NAMES[L][ce.prayer]}: ${Prayer.ENDS[L][ce.prayer]} ${Prayer.formatIn(ce.ms, L)}`;
     const cells = $('prayer-cells');
     cells.replaceChildren();
-    for (const p of Prayer.PRAYERS) {
+    for (const p of Prayer.LIST) {
       const li = document.createElement('li');
       if (p === n.next) li.className = 'next';
-      if (Prayer.NOT_PRAYERS.includes(p)) li.classList.add('sunrise');
       li.innerHTML = '<span class="pc-name"></span><span class="pc-en"></span><span class="pc-time"></span>';
       li.querySelector('.pc-name').textContent = Prayer.prayerName(p, L, n.listDay);
-      // Sunrise and Midnight say what they mark (end of Fajr / Isha) instead of the other language's name.
-      const ends = Prayer.ENDS[L][p];
-      li.querySelector('.pc-en').textContent = ends || Prayer.prayerName(p, other, n.listDay);
-      li.querySelector('.pc-en').lang = ends ? L : other;
+      li.querySelector('.pc-en').textContent = Prayer.prayerName(p, other, n.listDay);
+      li.querySelector('.pc-en').lang = other;
       li.querySelector('.pc-time').textContent = Prayer.formatTime(n.listTimes[p], L, s);
+      // Fajr, Maghrib and Isha: when their time ends (sunrise, red twilight, midnight), on a second line.
+      const end = Prayer.END_OF[p];
+      if (end) {
+        const sub = document.createElement('span');
+        sub.className = 'pc-end';
+        sub.textContent = `${Prayer.ENDS[L][p]} ${Prayer.formatTime(n.listTimes[end], L, s)}`;
+        if (ce && !n.tomorrow && ce.prayer === p) {
+          const left = document.createElement('b');
+          left.textContent = ` · ${Prayer.formatIn(ce.ms, L)}`;
+          sub.appendChild(left);
+        }
+        li.appendChild(sub);
+      }
       cells.appendChild(li);
     }
     $('prayer-strip').hidden = false;
