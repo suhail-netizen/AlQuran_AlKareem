@@ -75,7 +75,7 @@
   };
 
   const DEFAULTS = {
-    city: 'riyadh', lat: null, lng: null, tz: null, place: '',
+    city: 'riyadh', lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '',
     method: 'UmmAlQura', asr: 'shafi', hijri: 'islamic-umalqura', hijriAdjust: 0, clock: '12',
   };
 
@@ -97,7 +97,7 @@
   function applyUrlParams(params) {
     const s = {};
     const city = (params.get('city') || '').toLowerCase();
-    if (CITIES.some((c) => c[0] === city)) Object.assign(s, { city, lat: null, lng: null, tz: null, place: '' });
+    if (CITIES.some((c) => c[0] === city)) Object.assign(s, { city, lat: null, lng: null, tz: null, place: '', placeAr: '', cc: '' });
     const method = params.get('method');
     const m = METHODS.find((x) => x[0].toLowerCase() === String(method || '').toLowerCase());
     if (m) s.method = m[0];
@@ -113,6 +113,10 @@
   function location(s = getSettings()) {
     if (s.city === 'gps' && typeof s.lat === 'number' && typeof s.lng === 'number') {
       return { lat: s.lat, lng: s.lng, tz: s.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, name: { ar: s.place || 'موقع الجهاز', en: s.place || 'Device location' } };
+    }
+    // A city picked from the world list (cities.json): 'g:<GeoNames id>', with its place saved here.
+    if (String(s.city).startsWith('g:') && typeof s.lat === 'number' && typeof s.lng === 'number' && s.tz) {
+      return { lat: s.lat, lng: s.lng, tz: s.tz, name: { ar: s.placeAr || s.place, en: s.place } };
     }
     const c = CITIES.find((x) => x[0] === s.city) || CITIES[0];
     return { lat: c[3], lng: c[4], tz: c[5], name: { ar: c[1], en: c[2] } };
