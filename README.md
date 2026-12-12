@@ -4,7 +4,7 @@ Three parts built around the 604-page Madinah Mushaf (Ḥafṣ):
 
 1. **Mushaf generator** (repository root): builds the 604 pages as HTML, and optionally as one merged PDF. Theme colours, the Ramadan khatm markers, standard ruku markers and the juz / hizb / half-hizb / quarter labels can each be switched on or off.
 2. **Mushaf reader** (`viewer/`): an installable web app for reading those pages. It has a surah and juz index, bookmarks, and ayah details on tap. It works offline, and readers can switch the theme colours and the khatm markers on or off. Its buttons and menus come in Arabic and English.
-3. **Start screen** (`launcher/`): the front page of the site, made for the kiosk tablets. It shows a welcome screen, then a choice of Arabic or English, then a menu of apps. The reader is the first app.
+3. **Start screen** (`launcher/`): the front page of the site, made for the kiosk tablets. It shows a welcome screen, then a choice of Arabic or English, then an optional name and email sign-up, then a menu of apps. The reader is the first app.
 
 ## Mushaf generator
 
@@ -41,6 +41,8 @@ The site is published as:
 python viewer/build_pages.py   # once, to generate the reader's pages
 python serve_site.py           # serves both, as GitHub Pages does, at http://127.0.0.1:8000/
 ```
+
+**Name and email.** After the language choice, people can enter their name and email (for competitions and new content) or skip. Sign-ups wait on the tablet (`localStorage` key `app.outbox`) until they reach a Google Sheet, so none are lost offline. To connect the sheet, follow the steps at the top of `tools/signup-sheet.gs` and paste its web app URL into `SIGNUP.endpoint` in `launcher/launcher.js`. Give each tablet a name with `&device=Tablet-01` in its Start URL so you can see where each sign-up came from. Set `SIGNUP.ask` to `false` to turn the screen off. The current person is kept in `app.user` until the welcome screen shows again, so apps can use it.
 
 To add an app to the menu, add an entry to `APPS` at the top of `launcher/launcher.js`. The chosen language is stored on the device (`localStorage` key `app.lang`: `ar` or `en`), so apps on the same site can follow it.
 

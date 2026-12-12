@@ -119,7 +119,55 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lang-btn:hover, .lang-btn:focus-visible { border-color: var(--gold); background: var(--gold-soft); outline: none; }
 .lang-name { font-size: clamp(1.8rem, 5vmin, 2.6rem); font-weight: 600; }
 
-/* 3. Apps menu */
+/* 3. Name and email */
+.email {
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.12), transparent 55%),
+    var(--green);
+}
+.email-card {
+  width: min(100%, 520px);
+  margin: auto;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: clamp(20px, 4vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.email-title { font-size: clamp(1.3rem, 3.4vmin, 1.7rem); color: var(--green); }
+.email-why { color: var(--muted); line-height: 1.6; font-size: 0.98rem; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; font-weight: 600; }
+.field input {
+  font: inherit;
+  font-weight: 400;
+  font-size: 1.1rem;
+  padding: 13px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.field input[aria-invalid="true"] { border-color: #c0392b; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; line-height: 1.55; color: var(--muted); cursor: pointer; }
+.consent input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--green); }
+.email-error { color: #c0392b; font-size: 0.9rem; min-height: 1.2em; }
+.email-error:empty { display: none; }
+.email-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.email-actions button { flex: 1; min-width: 140px; padding: 14px; border-radius: 12px; font-size: 1.05rem; }
+.email-actions .primary { border: none; background: var(--green); color: #fff; font-weight: 600; }
+.email-actions .ghost { border: 1.5px solid var(--line); background: none; color: var(--ink); }
+
+/* 4. Apps menu */
 .menu { background: var(--cream); color: var(--ink); }
 .menu-bar {
   flex: none;
@@ -132,7 +180,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--green);
   color: #fff;
 }
-.menu-title { font-size: clamp(1.2rem, 3vmin, 1.6rem); font-weight: 600; text-align: center; flex: 1; }
+.menu-head { flex: 1; min-width: 0; text-align: center; }
+.menu-title { font-size: clamp(1.2rem, 3vmin, 1.6rem); font-weight: 600; }
+.menu-user { font-size: 0.85rem; opacity: 0.8; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-user:empty { display: none; }
 .bar-btn {
   flex: none;
   min-width: 84px;
