@@ -57,7 +57,7 @@ const APPS = [
 
 const T = {
   ar: {
-    home: 'الرئيسية', language: 'اللغة', settings: 'الإعدادات', menuTitle: 'التطبيقات',
+    home: 'الرئيسية', language: 'اللغة', settings: 'الإعدادات', account: 'حسابي', menuTitle: 'التطبيقات',
     offlineReady: 'محفوظ للقراءة دون اتصال', offlinePart: (n, t) => `محفوظ ${ar(n)} من ${ar(t)} صفحة دون اتصال`,
     emailTitle: 'سجّل اسمك وبريدك الإلكتروني',
     emailWhy: 'لنرسل لك المسابقات والمحتوى الجديد. يمكنك التخطي والمتابعة دون تسجيل.',
@@ -66,9 +66,14 @@ const T = {
     continue: 'متابعة', skip: 'تخطٍّ',
     errName: 'اكتب اسمك.', errEmail: 'اكتب بريدًا إلكترونيًا صحيحًا، مثل name@example.com', errConsent: 'يلزم وضع علامة الموافقة للتسجيل، أو اضغط «تخطٍّ».',
     hello: (n) => `مرحبًا ${n}`,
+    yourDetails: 'بياناتك', notSigned: 'لم تسجّل اسمك وبريدك بعد.', signUp: 'التسجيل', change: 'تعديل',
+    prayerSettings: 'مواقيت الصلاة', prayerSettingsWhy: 'المدينة وطريقة الحساب ومذهب العصر والتقويم الهجري.', open: 'فتح',
+    deleteTitle: 'حذف بياناتي',
+    deleteWhy: 'يحذف من هذا الجهاز اسمك وبريدك ولغتك وموضع قراءتك وإعداداتك، ويحذف تسجيلك من قائمتنا. يبقى المصحف المحفوظ على الجهاز.',
+    deleteBtn: 'حذف بياناتي', deleteSure: 'هل أنت متأكد؟ لا يمكن التراجع عن الحذف.', deleteYes: 'نعم، احذف', cancel: 'إلغاء',
   },
   en: {
-    home: 'Home', language: 'Language', settings: 'Settings', menuTitle: 'Apps',
+    home: 'Home', language: 'Language', settings: 'Settings', account: 'My account', menuTitle: 'Apps',
     offlineReady: 'Saved for offline reading', offlinePart: (n, t) => `${n} of ${t} pages saved for offline reading`,
     emailTitle: 'Enter your name and email',
     emailWhy: 'So we can send you competitions and new content. You can skip this and continue without signing up.',
@@ -77,6 +82,11 @@ const T = {
     continue: 'Continue', skip: 'Skip',
     errName: 'Please enter your name.', errEmail: 'Please enter a valid email, like name@example.com', errConsent: 'Please tick the box to sign up, or tap «Skip».',
     hello: (n) => `Welcome, ${n}`,
+    yourDetails: 'Your details', notSigned: 'You have not entered your name and email yet.', signUp: 'Sign up', change: 'Change',
+    prayerSettings: 'Prayer times', prayerSettingsWhy: 'City, calculation method, Asr and Hijri calendar.', open: 'Open',
+    deleteTitle: 'Delete my data',
+    deleteWhy: 'Removes your name, email, language, reading place and settings from this tablet, and removes your sign-up from our list. The saved Mushaf stays on the tablet.',
+    deleteBtn: 'Delete my data', deleteSure: 'Are you sure? This cannot be undone.', deleteYes: 'Yes, delete', cancel: 'Cancel',
   },
 };
 
@@ -94,7 +104,13 @@ if (params.has('idle')) store.set('app.idleMin', String(Math.max(0, parseInt(par
 const KIOSK = store.get('app.kiosk') === '1';
 const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
-if (window.Prayer) Prayer.applyUrlParams(params);
+// Prayer presets in the Start URL are applied once (and again only if the preset changes),
+// so the user's own prayer settings are never overwritten when Fully reloads the Start URL.
+const prayerPreset = ['city', 'method', 'asr', 'hijri', 'hijriAdjust'].map((k) => `${k}=${params.get(k) || ''}`).join('&');
+if (window.Prayer && /=[^&]/.test(prayerPreset) && store.get('prayer.preset') !== prayerPreset) {
+  Prayer.applyUrlParams(params);
+  store.set('prayer.preset', prayerPreset);
+}
 if (params.get('device')) store.set('app.device', params.get('device').slice(0, 40));
 if (!store.get('app.device')) store.set('app.device', `T-${Math.random().toString(36).slice(2, 8)}`);
 
@@ -109,7 +125,8 @@ function show(name) {
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('last', b.dataset.lang === lang));
   }
   if (name === 'menu') { refreshOffline(); showUser(); }
-  if (name === 'welcome') endSession();
+  if (name === 'welcome' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (name === 'settings') showSettings();
   if (name === 'email') startEmail();
   resetIdle();
 }
@@ -199,8 +216,9 @@ async function refreshOffline() {
 }
 
 // ---- Name and email ----
-// The person using the tablet now: { name, email } once they sign up, 'skipped', or null. Kept in
-// localStorage key app.user so apps can use it too; cleared when the welcome screen shows again.
+// The tablet's user: { name, email } once they sign up, 'skipped', or null. Kept in localStorage
+// key app.user so apps can use it too. Each tablet stays with one user, so it is kept until they
+// choose "Delete my data" in Settings; they are asked only once (they can sign up later in Settings).
 let session = null;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -208,18 +226,43 @@ function afterLanguage() { show(SIGNUP.ask && !session ? 'email' : 'menu'); }
 
 function startEmail() {
   $('email-form').reset();
+  if (session && session.email) { $('name-input').value = session.name; $('email-input').value = session.email; }
   $('email-error').textContent = '';
   document.querySelectorAll('#email-form input').forEach((i) => i.removeAttribute('aria-invalid'));
 }
 
-function endSession() {
-  session = null;
-  try { localStorage.removeItem('app.user'); } catch (e) { /* ignore */ }
-  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-}
-
 function showUser() {
   $('menu-user').textContent = session && session.name ? T[lang].hello(session.name) : '';
+}
+
+function showSettings() {
+  const signed = session && session.email;
+  $('set-user').textContent = signed ? `${session.name} · ${session.email}` : T[lang].notSigned;
+  $('set-user').dir = 'auto';
+  $('set-signup').textContent = signed ? T[lang].change : T[lang].signUp;
+  $('set-confirm').hidden = true;
+  $('set-delete').hidden = false;
+}
+
+// "Delete my data": the only thing that removes what the user saved. Tablet setup from the Start URL
+// (kiosk, idle, tablet name), the queue of rows still to send and the saved Mushaf pages stay.
+const KEEP_KEYS = ['app.kiosk', 'app.idleMin', 'app.launcher', 'app.device', 'app.outbox', 'app.lastStatus', 'quran.pagesVersion'];
+function deleteMyData() {
+  if (session && session.email) {
+    // A sign-up still waiting to be sent is just dropped; one already sent is removed from the sheet.
+    const box = readOutbox();
+    const kept = box.filter((x) => !(x.kind === 'signup' && x.email === session.email));
+    store.set('app.outbox', JSON.stringify(kept));
+    if (kept.length === box.length) queueSignup({ kind: 'delete', email: session.email, time: new Date().toISOString(), device: store.get('app.device') });
+  }
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    keys.filter((k) => !KEEP_KEYS.includes(k)).forEach((k) => localStorage.removeItem(k));
+  } catch (e) { /* ignore */ }
+  session = null;
+  flushOutbox();
+  location.replace('./');     // start again: welcome, language, sign-up
 }
 
 function submitEmail(e) {
@@ -234,6 +277,8 @@ function submitEmail(e) {
   if (!name) return fail($('name-input'), 'errName');
   if (!EMAIL_RE.test(email)) return fail($('email-input'), 'errEmail');
   if (!$('consent-input').checked) return fail(null, 'errConsent');
+  // Changed email: ask the sheet to drop the old sign-up.
+  if (session && session.email && session.email !== email) queueSignup({ kind: 'delete', email: session.email, time: new Date().toISOString(), device: store.get('app.device') });
   session = { name, email };
   store.set('app.user', JSON.stringify(session));
   queueSignup({
@@ -400,15 +445,30 @@ function setupOffline() {
 }
 
 // ---- Start ----
-$('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#welcome-lang')) show('lang'); });
+// First visit: language, then name and email. After that the tablet's user goes straight to the apps.
+$('screen-welcome').addEventListener('click', (e) => {
+  if (e.target.closest('#welcome-lang')) return;
+  if (store.get('app.langChosen') === '1') afterLanguage(); else show('lang');
+});
 $('welcome-lang').addEventListener('click', toggleLang);
-document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); afterLanguage(); }));
+document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
-$('email-skip').addEventListener('click', () => { session = 'skipped'; store.set('app.user', '"skipped"'); show('menu'); });
+$('email-skip').addEventListener('click', () => {
+  // Opened from Settings to change their details: leave them as they were.
+  if (session && session.email) return show('settings');
+  session = 'skipped'; store.set('app.user', '"skipped"'); show('menu');
+});
 window.addEventListener('online', flushOutbox);
 setInterval(flushOutbox, 10 * 60000);
 $('menu-home').addEventListener('click', () => show('welcome'));
 $('menu-lang').addEventListener('click', toggleLang);
+$('menu-settings').addEventListener('click', () => show('settings'));
+$('settings-back').addEventListener('click', () => show('menu'));
+$('settings-lang').addEventListener('click', () => { toggleLang(); showSettings(); });
+$('set-signup').addEventListener('click', () => show('email'));
+$('set-delete').addEventListener('click', () => { $('set-confirm').hidden = false; $('set-delete').hidden = true; });
+$('set-delete-no').addEventListener('click', showSettings);
+$('set-delete-yes').addEventListener('click', deleteMyData);
 $('email-lang').addEventListener('click', toggleLang);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('pageshow', (e) => {
@@ -424,7 +484,7 @@ readDevice().then((d) => { deviceInfo = d; }).catch(() => {});
 setTimeout(sendStatus, 20000);                 // after the page settles (and the Mushaf count is known)
 setInterval(sendStatus, 5 * 60000);
 flushOutbox();
-// Coming back from an app keeps the person who signed in (until the welcome screen shows again).
+// The tablet's user, kept until they delete their data.
 try { const u = JSON.parse(store.get('app.user', 'null')); if (u === 'skipped' || (u && u.email)) session = u; } catch (e) { /* ignore */ }
 // The apps' Home button opens "./#menu": skip straight to the menu.
 show(location.hash === '#menu' ? 'menu' : 'welcome');
