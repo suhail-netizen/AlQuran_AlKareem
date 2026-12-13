@@ -60,7 +60,7 @@ body:not([data-view="month"]) .content > .month, body[data-view="month"] .conten
 body[data-view="month"] .content { overflow: hidden; }
 .views { display: flex; width: min(100%, 420px); padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .view-btn { flex: 1; min-height: 48px; border: none; border-radius: 10px; background: none; font-size: 1.05rem; font-weight: 600; cursor: pointer; color: var(--muted); }
-.view-btn[aria-selected="true"] { background: var(--green); color: #fff; }
+.view-btn[aria-selected="true"] { background: var(--green); color: var(--gold); }
 :root[data-theme="dark"] .view-btn[aria-selected="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
 /* Today: next prayer beside the list when the screen is wide */
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
