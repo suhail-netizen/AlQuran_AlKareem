@@ -139,17 +139,10 @@
       items: [
         {
           what: { ar: 'بث مباشر', en: 'Live broadcast' },
-          name: { ar: 'إذاعة القرآن الكريم وإذاعة نداء الإسلام', en: 'Saudi Quran Radio and Nida Al-Islam Radio' },
+          name: { ar: 'إذاعة القرآن الكريم وإذاعة نداء الإسلام', en: 'Holy Quran Radio and Nida Al-Islam Radio' },
           by: { ar: 'هيئة الإذاعة والتلفزيون السعودية، البث العام عبر منصة Saudi Radio+ ‏(radioplus.sba.sa)', en: 'Saudi Broadcasting Authority, public broadcast through the Saudi Radio+ platform (radioplus.sba.sa)' },
-          note: { ar: 'إن تعذّر بث إذاعة القرآن الكريم يُستخدم الرابط الاحتياطي الذي تنشره MP3Quran.net.', en: 'If the Quran Radio stream fails, the backup link published by MP3Quran.net is used.' },
-          link: 'https://radioplus.sba.sa',
-        },
-        {
-          what: { ar: 'المحطات الأخرى', en: 'Other stations' },
-          name: { ar: 'إذاعات القرّاء والروايات والتفسير والأذكار والترجمات', en: 'Reciter, riwayah, tafsir, adhkar and translation stations' },
-          by: { ar: 'MP3Quran.net (واجهة API الإصدار 4)', en: 'MP3Quran.net (API version 4)' },
           note: { ar: 'تحتاج الإذاعة إلى الإنترنت، ولا يُحفظ أي صوت على الجهاز.', en: 'The radio needs the internet. No audio is saved on the tablet.' },
-          link: 'https://mp3quran.net',
+          link: 'https://radioplus.sba.sa',
         },
       ],
     },

@@ -32,42 +32,12 @@
       <span data-t="offline"></span>
     </p>
 
-    <div class="side">
-    <!-- Now playing -->
-    <section class="card player" aria-live="polite">
-      <button id="play" class="play" type="button">
-        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>
-        <span class="spinner" aria-hidden="true"></span>
-      </button>
-      <div class="np">
-        <div id="np-state" class="np-state"></div>
-        <div id="np-name" class="np-name"></div>
-        <div id="np-sub" class="np-sub"></div>
-      </div>
-      <button id="np-fav" class="fav big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
-      <div class="vol">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg>
-        <input id="volume" type="range" min="0" max="100" step="5" dir="ltr">
-      </div>
-    </section>
+    <!-- One card per channel: tap to play, tap again to stop -->
+    <div id="stations" class="stations" aria-live="polite"></div>
 
-    <!-- Favourites -->
-    <section id="fav-card" class="card" hidden>
-      <h2 data-t="favs"></h2>
-      <ul id="fav-list" class="stations"></ul>
-    </section>
-    </div>
-
-    <!-- All stations -->
-    <section id="all-card" class="card">
-      <h2 data-t="all"></h2>
-      <div class="tools">
-        <input id="search" class="search" type="search" autocomplete="off">
-        <div id="chips" class="chips" role="tablist"></div>
-      </div>
-      <p id="list-msg" class="message" hidden></p>
-      <ul id="list" class="stations"></ul>
+    <section class="card vol">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg>
+      <input id="volume" type="range" min="0" max="100" step="5" dir="ltr">
     </section>
   </main>
 
