@@ -247,14 +247,34 @@
   // The Hijri date {y, m, d} of a date's calendar day in the city's time zone, with the ± day adjustment.
   function hijriDate(date, s = getSettings()) {
     const day = cityToday(location(s).tz, date);
-    const days = Date.UTC(day.y, day.m - 1, day.d) / 86400000 + (s.hijriAdjust || 0);
+    return hijriFromDays(Date.UTC(day.y, day.m - 1, day.d) / 86400000, s);
+  }
+  // The Hijri date {y, m, d, weekday} of a Gregorian day given as days since 1970-01-01 (UTC),
+  // in the chosen calendar with the ± day adjustment.
+  function hijriFromDays(civilDays, s = getSettings()) {
+    const days = civilDays + (s.hijriAdjust || 0);
     let r = null;
     if (s.hijri === 'islamic-civil') r = fromTabular(days, false);
     else if (s.hijri === 'islamic-tbla') r = fromTabular(days, true);
     else if (s.hijri === 'islamic') r = fromIntl(days);
     if (!r) r = fromUmmAlQura(days) || fromTabular(days, false);
-    r.weekday = new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay();
+    r.weekday = new Date(civilDays * 86400000).getUTCDay();
     return r;
+  }
+  // The other way: the Gregorian day (days since 1970-01-01) of Hijri y/m/d in the chosen calendar,
+  // or null when that month has no such day (e.g. the 30th of a 29-day month).
+  function daysFromHijri(y, m, d, s = getSettings()) {
+    const epoch = 1948440 - 2440588;
+    const guess = epoch + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + Math.ceil(29.5 * (m - 1)) + d - 1 - (s.hijriAdjust || 0);
+    for (const k of [0, -1, 1, -2, 2, -3, 3, -4, 4]) {
+      const h = hijriFromDays(guess + k, s);
+      if (h.y === y && h.m === m && h.d === d) return guess + k;
+    }
+    return null;
+  }
+  // Number of days (29 or 30) in Hijri month y/m of the chosen calendar.
+  function hijriMonthLength(y, m, s = getSettings()) {
+    return daysFromHijri(y, m, 30, s) === null ? 29 : 30;
   }
   const HIJRI_MONTHS = {
     ar: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
@@ -389,6 +409,6 @@
 
   window.Prayer = {
     CITIES, METHODS, HIJRI, MIDNIGHT, LAST_THIRD, SHAFAQ, DAY_START, hijriNow, PRAYERS, NOT_PRAYERS, LIST, END_OF, ENDS, SPAN_END, currentEnd, formatIn, NAMES, getSettings, saveSettings, applyUrlParams, location,
-    cityToday, timesFor, now, hijriDate, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
+    cityToday, timesFor, now, hijriDate, hijriFromDays, daysFromHijri, hijriMonthLength, HIJRI_MONTHS, WEEKDAYS, prayerName, formatTime, formatLeft, hijriText, gregText, isFriday,
   };
 })();
