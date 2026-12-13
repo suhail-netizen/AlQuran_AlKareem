@@ -25,7 +25,7 @@ It is a static site with no backend: plain HTML, CSS and JavaScript, no framewor
 
 **Hosting.** Every push to `main` runs `.github/workflows/publish-reader.yml`. It runs `python viewer/build_pages.py` to generate the 604 reader pages (not stored in git), copies `launcher/` to the site root and `viewer/` to `/quran/` (without `*.py`), and deploys to GitHub Pages. The custom domain `app.mutasami.sa` is a DNS CNAME to `suhail-netizen.github.io`, set in the repo's Settings → Pages (Source: GitHub Actions). The main domain `mutasami.sa` is deliberately kept free for other use.
 
-**Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v50` and `v21`).
+**Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v51` and `v21`).
 
 **Shared state.** Apps talk to each other only through `localStorage` on the one origin: `app.lang` (ar/en), `app.kiosk`, `app.user`, `app.outbox`, `app.theme`, prayer settings, `quran.*` reader state. Shared colours are in `launcher/theme.css` and `launcher/theme.js`; every screen, the reader included, loads them.
 
@@ -169,6 +169,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 13 Dec 2026 | Welcome screen, clock view (`.clock-mode` on `#screen-welcome`): the 24-hour dial is the centrepiece. Portrait: Bismillah, time and dates compact at the top, a much larger dial, next prayer and “Tap to start” below. Wide screens (aspect ≥ 19:20): two columns, the dial filling the height on one side. Narrow phones keep content under the language button; the start button can wrap instead of being cut off. List view unchanged. Launcher service worker v51. | #51 |
 | 13 Dec 2026 | Welcome screen fits short and desktop windows: space under the brand band so the Bismillah no longer touches it, the prayer clock and Bismillah scale with the window height (smaller below 820 px), and the screen scrolls as a last resort so “Tap to start” is never cut off. Checked from 375×740 to 1920×969, clock and list views. Launcher service worker v50. | #50 |
 | 13 Dec 2026 | Welcome screen: the gold logo now drifts slowly around the whole screen (about 25 px/s, bouncing off the edges) behind the content, so it shows in portrait too; taps pass through. Runs only while the welcome screen is visible; rests in the bottom corner with reduced motion (`drift()` in `launcher.js`). Launcher service worker v49. | #49 |
 | 13 Dec 2026 | Welcome screen: the logo no longer sits behind the clock. It floats in brand gold under “Tap to start” (`.welcome-logo`, `brand/logo-gold.svg`, gentle up-and-down drift, off with reduced motion); on short wide screens it sits in the lower corner. Launcher service worker v48. | #47 |

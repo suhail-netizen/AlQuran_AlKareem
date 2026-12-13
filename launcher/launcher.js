@@ -514,10 +514,12 @@ function tick() {
     const asClock = store.get('app.prayerView') === 'clock';
     $('prayer-cells').hidden = asClock;
     $('prayer-clock').hidden = !asClock;
+    // The clock view has its own roomier layout (launcher.css: .clock-mode)
+    $('screen-welcome').classList.toggle('clock-mode', asClock);
     $('prayer-view').textContent = asClock ? (L === 'ar' ? 'عرض القائمة' : 'Show list') : (L === 'ar' ? 'عرض الساعة' : 'Show clock');
     if (asClock) $('prayer-clock').innerHTML = PrayerClock.svg(n, s, L, now) + PrayerClock.legend(L);
     $('prayer-strip').hidden = false;
-  } catch (e) { $('prayer-strip').hidden = true; }
+  } catch (e) { $('prayer-strip').hidden = true; $('screen-welcome').classList.remove('clock-mode'); }
 }
 
 // ---- Idle: back to the welcome screen (kiosk mode) ----
