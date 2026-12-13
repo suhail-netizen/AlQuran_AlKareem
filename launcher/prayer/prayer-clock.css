@@ -9,10 +9,11 @@
 .pk-maghrib { fill: var(--p-maghrib, #ff7b7b); }
 .pk-isha { fill: var(--p-isha, #b48cff); }
 .pk-hour { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2.5; }
-.pk-min { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
+.pk-min { stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.8; }
+.pk-quarter { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.2; }
 .pk-num { fill: rgba(255, 255, 255, 0.75); font-size: 17px; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
-.pk-prayer { stroke: var(--tick-start, #4cd17a); stroke-width: 5; stroke-linecap: round; }
-.pk-end { stroke: var(--end-on-dark, #a9cde3); stroke-width: 4; stroke-linecap: round; }
+.pk-prayer { stroke: var(--tick-start, #4cd17a); stroke-width: 4; stroke-linecap: round; }
+.pk-end { stroke: var(--end-on-dark, #a9cde3); stroke-width: 3.5; stroke-linecap: round; }
 .pk-label, .pk-time { fill: #fff; text-anchor: middle; dominant-baseline: central; }
 .pk-label { font-size: 18px; font-weight: 600; }
 .pk-time { font-size: 15px; opacity: 0.8; direction: ltr; unicode-bidi: plaintext; }
