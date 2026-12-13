@@ -57,18 +57,6 @@ const APPS = [
     settings: 'prayer/#settings',
   },
   {
-    id: 'weather',
-    url: 'weather/',
-    icon: 'weather/icon.svg',
-    name: { ar: 'الطقس', en: 'Weather' },
-    desc: {
-      ar: 'الطقس الآن والساعات القادمة والأيام السبعة لمدينة مواقيت الصلاة',
-      en: 'Weather now, the next hours and 7 days for the prayer times city',
-    },
-    // Shows the temperature and sky under the tile (last saved forecast).
-    status: () => (window.Weather ? Weather.short(lang) : ''),
-  },
-  {
     id: 'radio',
     url: 'radio/',
     icon: 'radio/icon.svg',
@@ -79,6 +67,18 @@ const APPS = [
     },
     // Shows the last station played under the tile.
     status: () => (window.Radio ? Radio.short(lang) : ''),
+  },
+  {
+    id: 'weather',
+    url: 'weather/',
+    icon: 'weather/icon.svg',
+    name: { ar: 'الطقس', en: 'Weather' },
+    desc: {
+      ar: 'الطقس الآن والساعات القادمة والأيام السبعة لمدينة مواقيت الصلاة',
+      en: 'Weather now, the next hours and 7 days for the prayer times city',
+    },
+    // Shows the temperature and sky under the tile (last saved forecast).
+    status: () => (window.Weather ? Weather.short(lang) : ''),
   },
 ];
 
