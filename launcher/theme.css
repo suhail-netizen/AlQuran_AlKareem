@@ -4,17 +4,17 @@
    ('app.theme': auto = follow the tablet, light or dark). Change a colour here, not in each app.
    ------------------------------------------------------------------ */
 :root {
-  --green: #1a3636;          /* brand teal: bars, main buttons */
-  --green-2: #234848;
-  --gold: #d4af37;           /* fills, borders and text on dark or teal backgrounds */
-  --gold-soft: rgba(212, 175, 55, 0.16);
-  --gold-ink: #8a6d12;       /* gold text on light backgrounds (readable contrast) */
-  --cream: #f4f1ea;          /* page background */
-  --surface: #fff;           /* cards */
+  --green: #1f5c3f;          /* Waqf Mutasami green: bars, main buttons */
+  --green-2: #26694a;
+  --gold: #d4ae62;           /* fills, borders and text on dark or teal backgrounds */
+  --gold-soft: rgba(212, 174, 98, 0.16);
+  --gold-ink: #7d5f22;       /* gold text on light backgrounds (readable contrast) */
+  --cream: #f5efe3;          /* page background */
+  --surface: #fcfaf5;        /* cards (brand paper) */
   --ink: #2b2b2b;
   --muted: #6b6b6b;
   --line: #e4ddd0;
-  --title: #1a3636;          /* headings and names on cards */
+  --title: #1f5c3f;          /* headings and names on cards */
   --end: #3b6a86;            /* when a prayer's time ends, on the page background */
   --end-on-dark: #a9cde3;    /* the same, on teal or black backgrounds */
   --danger: #b3261e;
@@ -35,9 +35,9 @@
   --ink: #ece8df;
   --muted: #a39f96;
   --line: #333b3b;
-  --gold-ink: #e0b84a;
-  --gold-soft: rgba(224, 184, 74, 0.16);
-  --title: #e0b84a;
+  --gold-ink: #d4ae62;
+  --gold-soft: rgba(212, 174, 98, 0.16);
+  --title: #d4ae62;
   --end: #a9cde3;
   --danger: #f28b82;
   --rain: #6fb7e8;

@@ -362,8 +362,8 @@ const PAGE_EXTRA_CSS = `
   .marker-fill-ramadan, .marker-label, .night-label { display: var(--ramadan-display, none); }
   /* Thematic colouring: the tinted layer under the text; --theme-display from its menu switch. */
   .text svg.theme-layer { display: var(--theme-display, block); }
-  .ayahPolygon.selected { fill: #d4af37; fill-opacity: .35; }
-  .ayahPolygon.pressing { fill: #d4af37; fill-opacity: .2; }
+  .ayahPolygon.selected { fill: #d4ae62; fill-opacity: .35; }
+  .ayahPolygon.pressing { fill: #d4ae62; fill-opacity: .2; }
   :host, svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 `;
 
