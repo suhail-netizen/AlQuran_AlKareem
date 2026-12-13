@@ -13,14 +13,26 @@
   const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* full: keep going */ } };
 
-  // Always available, also before the list has been loaded once.
+  // The Saudi Broadcasting Authority's live channels (radioplus.sba.sa), always available and always
+  // first, also before the list has been loaded once. `url` is SBA's own HLS stream (AAC); `alt` is
+  // used when it fails or the browser cannot play HLS. `key` names the station in favourites and
+  // 'radio.last', so it stays the same when a stream address changes.
   const SAUDI = {
     key: 'https://stream.radiojar.com/0tpy1h0kxtzuv',
-    url: 'https://stream.radiojar.com/0tpy1h0kxtzuv',
-    cat: 'saudi_quran_radio', live: true,
+    url: 'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8',
+    alt: 'https://stream.radiojar.com/0tpy1h0kxtzuv',
+    cat: 'saudi_quran_radio', live: true, sba: 4,
     ar: 'إذاعة القرآن الكريم - السعودية', en: 'Saudi Quran Radio',
     rw: null,
   };
+  const NIDA = {
+    key: 'sba:1',
+    url: 'https://live.kwikmotion.com/sbrksanedaradiolive/ksanedaradio/playlist.m3u8',
+    cat: 'saudi_quran_radio', live: true, sba: 1,
+    ar: 'إذاعة نداء الإسلام', en: 'Nida Al-Islam Radio',
+    rw: null,
+  };
+  const SBA = [SAUDI, NIDA];
 
   // Our own category names (the API's English ones are rough). Order = order of the filter chips.
   const CATS = [
@@ -86,9 +98,8 @@
   // Every station, Saudi Quran Radio first (the built-in one if the list does not have it).
   function stations(list) {
     const all = (list && list.stations) || [];
-    const found = all.find((s) => s.live);
-    const saudi = found ? { ...found, en: SAUDI.en } : SAUDI;
-    return [saudi, ...all.filter((s) => s !== found)];
+    // MP3Quran lists Saudi Quran Radio too (the radiojar link): show it once, as our SBA entry.
+    return [...SBA, ...all.filter((s) => !s.live && !SBA.some((b) => b.key === s.key || b.alt === s.key))];
   }
 
   const name = (s, lang) => (lang === 'en' && s.en ? s.en : s.ar);
@@ -102,5 +113,5 @@
     return s ? (lang === 'ar' ? `آخر محطة: ${name(s, lang)}` : `Last station: ${name(s, lang)}`) : '';
   }
 
-  window.Radio = { load, cached, stations, name, favs, short, CATS, catName, SAUDI };
+  window.Radio = { load, cached, stations, name, favs, short, CATS, catName, SAUDI, NIDA };
 })();
