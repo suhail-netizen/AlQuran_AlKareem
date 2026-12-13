@@ -9,7 +9,7 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v20';
+const SHELL_VERSION = 'v21';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
@@ -22,9 +22,9 @@ const SHELL_FILES = [
   // Shared light/dark colours from the start screen (site root)
   '../theme.css', '../theme.js',
   // Brand title fonts that theme.css loads
-  '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2',
+  '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2',
 ];
-const SHARED = ['../theme.css', '../theme.js', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
+const SHARED = ['../theme.css', '../theme.js', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1f5c3f">
-  <title>أهلًا وسهلًا</title>
+  <title>تسامى</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="quran/icons/favicon.png" type="image/png">
   <link rel="stylesheet" href="theme.css">
@@ -14,10 +14,11 @@
 </head>
 <body>
 
-  <!-- 0. Waqf Mutasami logo for a few seconds when the start screen first opens (once per app session; tap to skip).
-       ?splash=N sets the seconds, ?splash=0 turns it off. -->
-  <div id="splash" class="splash" aria-label="وقف متسامي · Mutasami Endowment">
+  <!-- 0. The app's name, Tasama (تسامى), under the Waqf Mutasami logo for a few seconds when the start screen first opens
+       (once per app session; tap to skip). ?splash=N sets the seconds, ?splash=0 turns it off. -->
+  <div id="splash" class="splash" aria-label="تسامى · Tasāmā · وقف متسامي · Mutasami Endowment">
     <img src="brand/logo-gold.svg" alt="وقف متسامي" draggable="false">
+    <p class="splash-name"><span class="splash-name-ar" lang="ar" dir="rtl">تسامى</span><span class="splash-name-en" lang="en" dir="ltr">Tasāmā</span></p>
     <p class="splash-en" lang="en" dir="ltr">MUTASAMI ENDOWMENT</p>
     <p class="splash-copy"><span lang="ar" dir="rtl">© 2026 وقف مُتسامي. جميع الحقوق محفوظة.</span><span lang="en" dir="ltr">© 2026 Mutasami Endowment. All rights reserved.</span></p>
   </div>
@@ -113,7 +114,7 @@
         <span data-t="home"></span>
       </button>
       <div class="menu-head">
-        <h2 class="menu-title" data-t="menuTitle"></h2>
+        <h2 class="menu-title app-title" data-t="appName"></h2>
         <div id="menu-user" class="menu-user"></div>
       </div>
       <div class="bar-group">
@@ -166,6 +167,13 @@
         <h3 data-t="prayerSettings"></h3>
         <p data-t="prayerSettingsWhy"></p>
         <a class="set-btn" href="prayer/#settings" data-t="open"></a>
+      </div>
+      <!-- The app's name and what it means: always both languages (Arabic explanation, then its English translation) -->
+      <div class="set-card name-card">
+        <h3 data-t="aboutName"></h3>
+        <p class="name-word"><span lang="ar" dir="rtl">تسامى</span> <span class="dot">·</span> <span lang="en" dir="ltr">Tasāmā — Transcend</span></p>
+        <p class="name-meaning" lang="ar" dir="rtl">«تسامى» أي ارتقى وعلا. والاسم مستلهم من قول النبي ﷺ: «يُقال لصاحب القرآن: اقرأ وارتقِ، ورتّل كما كنت ترتّل في الدنيا، فإن منزلك عند آخر آية تقرؤها» (رواه أبو داود والترمذي، وقال الترمذي: حسن صحيح). فكلما قرأ صاحب القرآن آيةً ارتقى درجة. والكلمة من الجذر (س م و) الدالّ على العلوّ، ومنه اسم الوقف «مُتسامي».</p>
+        <p class="name-meaning" lang="en" dir="ltr">Tasāmā means to transcend: to rise higher. The name is inspired by the saying of the Prophet ﷺ: “It will be said to the companion of the Quran: read and rise, and recite as you used to recite in the world, for your place will be at the last verse you recite” (Abu Dawud and al-Tirmidhi, who graded it hasan sahih). With every verse the reader rises a level. The word comes from the Arabic root s-m-w, height, which also gives the endowment’s name, Mutasāmī.</p>
       </div>
       <div class="set-card">
         <h3 data-t="credits"></h3>
