@@ -169,7 +169,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
-| 13 Dec 2026 | Document title names تسامى; the five Radio and Live TV change-log rows (#40–#44) moved out of the repo layout table into this log. Branded Word copies of this document and of the application description refreshed in OneDrive. | #48 |
+| 13 Dec 2026 | Document title names تسامى. Branded Word copies of this document and of the application description refreshed in OneDrive. | #48 |
 | 13 Dec 2026 | Welcome screen: the logo no longer sits behind the clock. It floats in brand gold under “Tap to start” (`.welcome-logo`, `brand/logo-gold.svg`, gentle up-and-down drift, off with reduced motion); on short wide screens it sits in the lower corner. Launcher service worker v48. | #47 |
 | 13 Dec 2026 | Qibla page in Prayer times: angle from north, distance to Makkah, sun and moon guide, yearly sun-over-the-Kaaba moments, live compass only when the device has one, plus a Compass check line; `prayer/#qibla`; Credits entry. Service worker v47. | #46 |
 | 13 Dec 2026 | New Live TV app (`/tv/`, menu tile after Radio): SBA Holy Quran TV (Makkah) and Prophetic Sunnah TV (Madinah) in our own player, from the Globecast distribution feeds (HLS, 480×384, about 0.4 GB/hour) through the bundled hls.js. Fully whitelist adds `cdn-globecast.akamaized.net`. Credits updated. Service worker v46. | #44 |
