@@ -1,0 +1,39 @@
+/* Live TV app. The bar, cards and channel buttons come from ../radio/radio.css; colours from ../theme.css */
+.player { padding: 0; }
+.screen { position: relative; background: #000; aspect-ratio: 16 / 9; width: 100%; max-height: 62dvh; border-radius: 19px 19px 0 0; overflow: hidden; }
+.screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.screen-msg {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  color: #fff; text-align: center; padding: 20px; line-height: 1.6; font-weight: 600; background: rgba(0, 0, 0, 0.35);
+}
+.screen-msg .spinner {
+  width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.25); border-top-color: var(--gold);
+  animation: spin 1s linear infinite;
+}
+.player[data-state="playing"] .screen-msg { display: none; }
+.player[data-state="failed"] .screen-msg .spinner { display: none; }
+.player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px clamp(12px, 3vw, 20px); }
+.now { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.now .st-name { font-size: clamp(1.1rem, 3.2vmin, 1.5rem); }
+.tool {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 70px; height: 58px; padding: 4px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--title); cursor: pointer; font-size: 0.8rem;
+}
+.tool:active { transform: scale(0.97); }
+.tool svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.data-note { color: var(--muted); font-size: 0.9rem; text-align: center; line-height: 1.6; }
+/* Channel cards: same as the radio's, with a TV icon in the round button */
+.station .play svg.i-tv { width: 48%; height: 48%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.station.current { border-color: var(--gold); }
+/* Full screen (browser full-screen or our own when the browser has none) */
+.screen:fullscreen, .screen.full { aspect-ratio: auto; max-height: none; border-radius: 0; }
+.screen.full { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100dvh; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .content > .player { width: min(100%, 1100px); }
+}
+@media (max-width: 620px) {
+  .now { flex-basis: 100%; }
+  .tool { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .screen-msg .spinner { animation: none; } }

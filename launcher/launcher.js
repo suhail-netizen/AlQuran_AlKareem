@@ -81,6 +81,18 @@ const APPS = [
     status: () => (window.Radio ? Radio.short(lang) : ''),
   },
   {
+    id: 'tv',
+    url: 'tv/',
+    icon: 'tv/icon.svg',
+    name: { ar: 'البث المباشر', en: 'Live TV' },
+    desc: {
+      ar: 'قناة القرآن الكريم من مكة المكرمة وقناة السنة النبوية من المدينة المنورة (تحتاج إلى الإنترنت)',
+      en: 'Holy Quran TV from Makkah and Prophetic Sunnah TV from Madinah (needs the internet)',
+    },
+    // Shows the last channel watched under the tile.
+    status: () => (window.TV ? TV.short(lang) : ''),
+  },
+  {
     id: 'weather',
     url: 'weather/',
     icon: 'weather/icon.svg',
