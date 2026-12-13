@@ -87,7 +87,7 @@ const APPS = [
     name: { ar: 'البث المباشر', en: 'Live TV' },
     desc: {
       ar: 'قناة القرآن الكريم من مكة المكرمة وقناة السنة النبوية من المدينة المنورة (تحتاج إلى الإنترنت)',
-      en: 'Holy Quran TV from Makkah and Prophetic Sunnah TV from Madinah (needs the internet)',
+      en: 'Holy Quran TV from Makkah and Sunnah TV from Madinah (needs the internet)',
     },
     // Shows the last channel watched under the tile.
     status: () => (window.TV ? TV.short(lang) : ''),

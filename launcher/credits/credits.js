@@ -175,7 +175,7 @@
       items: [
         {
           what: { ar: 'بث مباشر', en: 'Live broadcast' },
-          name: { ar: 'قناة القرآن الكريم وقناة السنة النبوية', en: 'Holy Quran TV and Prophetic Sunnah TV' },
+          name: { ar: 'قناة القرآن الكريم وقناة السنة النبوية', en: 'Holy Quran TV and Sunnah TV' },
           by: { ar: 'هيئة الإذاعة والتلفزيون السعودية، عبر شبكة التوزيع Globecast', en: 'Saudi Broadcasting Authority, through the Globecast distribution network' },
           note: { ar: 'يحتاج البث إلى الإنترنت، ولا يُحفظ أي شيء منه على الجهاز.', en: 'Live TV needs the internet. Nothing of it is saved on the tablet.' },
           link: 'https://aloula.sba.sa',

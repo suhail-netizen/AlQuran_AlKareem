@@ -1,4 +1,4 @@
-// Live TV app: SBA's Holy Quran TV (Makkah) and Prophetic Sunnah TV (Madinah), in our own player.
+// Live TV app: SBA's Holy Quran TV (Makkah) and Sunnah TV (Madinah), in our own player.
 // Channels are listed in tv-core.js. Streams play through hls.js (../radio/vendor/), or the browser's
 // own HLS player where hls.js can't run (Safari). Language and kiosk mode come from the start screen.
 // Saved on the tablet (removed only by "Delete my data"): 'tv.last' (last channel) and 'tv.muted'.
@@ -20,7 +20,7 @@
       mute: 'كتم الصوت', unmute: 'تشغيل الصوت', full: 'ملء الشاشة', exitFull: 'تصغير', close: 'إغلاق',
     },
     en: {
-      title: 'Live TV', subtitle: 'Holy Quran TV and Prophetic Sunnah TV', home: 'Home',
+      title: 'Live TV', subtitle: 'Holy Quran TV and Sunnah TV', home: 'Home',
       live: 'Live', watch: 'Tap to watch', watching: 'Showing now',
       connecting: 'Connecting…', failed: 'The broadcast could not start right now. Please try again shortly.',
       offline: 'No internet connection. Live TV needs the internet and will work again once online.',

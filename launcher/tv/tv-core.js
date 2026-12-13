@@ -20,7 +20,7 @@
     {
       key: 'sba:sunnah',
       url: 'https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8',
-      ar: 'قناة السنة النبوية', en: 'Prophetic Sunnah TV',
+      ar: 'قناة السنة النبوية', en: 'Sunnah TV',
       placeAr: 'المسجد النبوي، المدينة المنورة', placeEn: 'The Prophet’s Mosque, Madinah',
     },
   ];
