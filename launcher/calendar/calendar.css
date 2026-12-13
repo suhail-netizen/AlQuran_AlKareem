@@ -3,7 +3,7 @@
 html, body { height: 100%; }
 body {
   font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
-  background: var(--cream); color: var(--ink);
+  background: var(--page-bg); color: var(--ink);
   display: flex; flex-direction: column; height: 100dvh; -webkit-tap-highlight-color: transparent;
 }
 body.kiosk { -webkit-user-select: none; user-select: none; }
