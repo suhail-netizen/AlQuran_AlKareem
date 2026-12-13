@@ -169,7 +169,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
-| 13 Dec 2026 | Welcome, language and sign-up screens: logo watermark is now cream on a deeper green panel (`brand/logo-watermark-green*.svg`) so it shows behind the prayer clock; old gold `logo-watermark.svg` removed. Launcher service worker v48. | #47 |
+| 13 Dec 2026 | Welcome, language and sign-up screens: logo watermark is now a subtle burgundy (brand red #7B2326) on a faint burgundy panel (`brand/logo-watermark-green*.svg`) so it shows behind the prayer clock; old gold `logo-watermark.svg` removed. Launcher service worker v48. | #47 |
 | 13 Dec 2026 | Qibla page in Prayer times: angle from north, distance to Makkah, sun and moon guide, yearly sun-over-the-Kaaba moments, live compass only when the device has one, plus a Compass check line; `prayer/#qibla`; Credits entry. Service worker v47. | #46 |
 | 13 Dec 2026 | New Live TV app (`/tv/`, menu tile after Radio): SBA Holy Quran TV (Makkah) and Prophetic Sunnah TV (Madinah) in our own player, from the Globecast distribution feeds (HLS, 480×384, about 0.4 GB/hour) through the bundled hls.js. Fully whitelist adds `cdn-globecast.akamaized.net`. Credits updated. Service worker v46. | #44 |
 | 13 Dec 2026 | Radio: both Qatar stations removed. Chrome stops their stream with a decode error (PIPELINE_ERROR_DECODE) about 2 s in, with or without hls.js, and they did not play on the tablet. Service worker v45. | #43 |
