@@ -1,7 +1,7 @@
-// Radio app: Saudi Quran Radio first, then the MP3Quran.net stations, with favourites.
+// Radio app: the Saudi Broadcasting Authority's Holy Quran Radio and Nida Al-Islam Radio, live.
 // Sources are named on the Credits and sources page (../credits/).
 // Language and kiosk mode come from the start screen. Saved on the tablet (removed only by
-// "Delete my data"): 'radio.last' (last station), 'radio.favs' (favourites), 'radio.volume', 'radio.cat'.
+// "Delete my data"): 'radio.last' (last station played) and 'radio.volume'.
 (function () {
   const R = window.Radio;
   const $ = (id) => document.getElementById(id);
@@ -9,27 +9,25 @@
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
   const lang = get('app.lang') === 'en' ? 'en' : 'ar';
   const KIOSK = get('app.kiosk') === '1';
+  // The old MP3Quran station list cache is no longer used.
+  try { localStorage.removeItem('radio.list'); } catch (e) { /* ignore */ }
 
   const T = {
     ar: {
-      title: 'الإذاعة', subtitle: 'القرآن الكريم والمحتوى الإسلامي', home: 'الرئيسية',
-      favs: 'المفضلة', all: 'كل المحطات', search: 'ابحث عن قارئ أو محطة', allCats: 'الكل',
-      play: 'تشغيل', stop: 'إيقاف', addFav: 'أضف إلى المفضلة', removeFav: 'أزل من المفضلة',
-      ready: 'اضغط للتشغيل', connecting: 'جارٍ الاتصال…', playing: 'يُبث الآن', live: 'بث مباشر',
-      failed: 'هذه المحطة لا تعمل الآن. جرّب محطة أخرى أو أعد المحاولة لاحقًا.',
+      title: 'الإذاعة', subtitle: 'بث مباشر من هيئة الإذاعة والتلفزيون', home: 'الرئيسية',
+      play: 'تشغيل', stop: 'إيقاف', live: 'بث مباشر',
+      ready: 'اضغط للتشغيل', connecting: 'جارٍ الاتصال…', playing: 'يُبث الآن',
+      failed: 'تعذّر تشغيل البث الآن. أعد المحاولة بعد قليل.',
       offline: 'لا يوجد اتصال بالإنترنت. الإذاعة تحتاج إلى الإنترنت، وستعمل عند عودة الاتصال.',
-      loading: 'جارٍ تحميل قائمة المحطات…', listFailed: 'تعذّر تحميل قائمة المحطات. تظهر الآن إذاعة القرآن الكريم فقط.', listOffline: 'ستظهر قائمة المحطات كاملة عند الاتصال بالإنترنت.',
-      none: 'لا توجد محطات بهذا الاسم.',
+      volume: 'مستوى الصوت',
     },
     en: {
-      title: 'Radio', subtitle: 'Quran and Islamic content', home: 'Home',
-      favs: 'Favourites', all: 'All stations', search: 'Search for a reciter or station', allCats: 'All',
-      play: 'Play', stop: 'Stop', addFav: 'Add to favourites', removeFav: 'Remove from favourites',
-      ready: 'Tap to play', connecting: 'Connecting…', playing: 'Playing now', live: 'Live',
-      failed: 'This station is not working right now. Try another station or try again later.',
+      title: 'Radio', subtitle: 'Live from the Saudi Broadcasting Authority', home: 'Home',
+      play: 'Play', stop: 'Stop', live: 'Live',
+      ready: 'Tap to play', connecting: 'Connecting…', playing: 'Playing now',
+      failed: 'The broadcast could not start right now. Please try again shortly.',
       offline: 'No internet connection. The radio needs the internet and will work again once online.',
-      loading: 'Loading the station list…', listFailed: 'Could not load the station list. Only Saudi Quran Radio is shown for now.', listOffline: 'The full station list will show once the tablet is online.',
-      none: 'No stations with that name.',
+      volume: 'Volume',
     },
   }[lang];
 
@@ -37,93 +35,85 @@
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = T.title;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
-  $('search').placeholder = T.search;
   if (KIOSK) document.body.classList.add('kiosk');
 
   const audio = $('audio');
-  let list = R.cached();
-  let all = R.stations(list);
-  let current = all.find((s) => s.key === get('radio.last')) || all[0];
+  let current = R.find(R.lastKey()) || R.STATIONS[0];
   let state = 'ready';            // ready | connecting | playing | failed
-  let wantPlay = false;           // the user pressed play (retry when the connection comes back)
-  let cat = get('radio.cat', 'all');
-  let favs = R.favs();
+  let wantPlay = false;           // the user pressed play (carry on when the connection comes back)
+  let tries = 0;                  // each play() is a try; late errors from an older try are ignored
 
-  const name = (s) => R.name(s, lang);
-  const host = (s) => { try { return new URL(s.url).host; } catch (e) { return ''; } };
-  function subText(s) {
-    const parts = [];
-    if (s.live) parts.push(T.live);
-    else parts.push(R.catName(s.cat, lang));
-    if (s.rw && (s.rw[lang] || s.rw.ar)) parts.push(s.rw[lang] || s.rw.ar);
-    return parts.filter(Boolean).join(' · ');
+  // ---- Cards ----
+  const ICON_PLAY = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const ICON_STOP = '<svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>';
+  const cards = R.STATIONS.map((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card station';
+    b.dataset.key = s.key;
+    b.innerHTML = `<span class="play">${ICON_PLAY}${ICON_STOP}<span class="spinner" aria-hidden="true"></span></span>
+      <span class="st-text"><span class="st-name"></span><span class="st-sub"></span><span class="st-state"></span></span>
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    b.querySelector('.st-name').textContent = R.name(s, lang);
+    b.querySelector('.st-sub').textContent = T.live;
+    b.addEventListener('click', () => choose(s));
+    $('stations').appendChild(b);
+    return b;
+  });
+
+  function render() {
+    const off = !navigator.onLine;
+    cards.forEach((b) => {
+      const on = b.dataset.key === current.key;
+      const st = on ? state : 'ready';
+      b.dataset.state = st;
+      b.classList.toggle('current', on);
+      const text = off && st !== 'playing' ? '' : on || st !== 'ready' ? { ready: T.ready, connecting: T.connecting, playing: T.playing, failed: T.failed }[st] : T.ready;
+      b.querySelector('.st-state').textContent = text;
+      b.setAttribute('aria-pressed', st === 'playing' || st === 'connecting' ? 'true' : 'false');
+      b.setAttribute('aria-label', `${st === 'playing' || st === 'connecting' ? T.stop : T.play}: ${R.name(R.find(b.dataset.key), lang)}`);
+      b.disabled = off && st !== 'playing' && st !== 'connecting';
+    });
+    document.body.classList.toggle('is-offline', off);
+    $('offline').hidden = !off;
   }
-  const isFav = (s) => favs.includes(s.key);
+  function setState(s) { state = s; render(); }
 
   // ---- Player ----
-  function setState(s) {
-    state = s;
-    document.body.dataset.state = s;
-    const off = !navigator.onLine;
-    $('np-state').textContent = off && s !== 'playing' ? '' : { ready: T.ready, connecting: T.connecting, playing: T.playing, failed: T.failed }[s];
-    $('np-state').classList.toggle('bad', s === 'failed');
-    $('play').setAttribute('aria-label', s === 'playing' || s === 'connecting' ? T.stop : T.play);
-    $('play').disabled = off && s !== 'playing' && s !== 'connecting';
-    markCurrent();
-  }
-  function showCurrent() {
-    $('np-name').textContent = name(current);
-    $('np-sub').textContent = subText(current);
-    const f = isFav(current);
-    $('np-fav').classList.toggle('on', f);
-    $('np-fav').setAttribute('aria-label', f ? T.removeFav : T.addFav);
-    $('np-fav').setAttribute('aria-pressed', f ? 'true' : 'false');
-    if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({ title: name(current), artist: subText(current), album: T.title, artwork: [{ src: new URL('icon.svg', location.href).href, sizes: '192x192', type: 'image/svg+xml' }] }); } catch (e) { /* ignore */ }
-    }
-  }
-  // SBA's HLS streams play natively on Android (Fully Kiosk), Safari and recent Chrome. Where HLS is
-  // not supported, or the stream fails, a station with a backup (`alt`) switches to it once.
-  const canHls = !!audio.canPlayType('application/vnd.apple.mpegurl');
-  let usingAlt = false;
-  let tries = 0;                  // each play() is a try; late errors from an older try are ignored
-  const streamOf = (s) => ((usingAlt || (!canHls && /\.m3u8/.test(s.url))) && s.alt ? s.alt : s.url);
   function play() {
-    if (!navigator.onLine) { showOffline(); return; }
+    if (!navigator.onLine) { render(); return; }
     wantPlay = true;
     setState('connecting');
-    const src = streamOf(current);
     const myTry = ++tries;
-    audio.src = src;
+    audio.src = current.url;
     const p = audio.play();
     if (p && p.catch) p.catch((e) => { if (myTry === tries && e && e.name !== 'AbortError') fail(); });
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: R.name(current, lang), artist: T.live, album: T.title, artwork: [{ src: new URL('icon.svg', location.href).href, sizes: '192x192', type: 'image/svg+xml' }] }); } catch (e) { /* ignore */ }
+    }
   }
   function stop() {
     wantPlay = false;
+    tries++;
     audio.pause();
     audio.removeAttribute('src');
     audio.load();                 // a live stream keeps downloading until the source is cleared
     setState('ready');
   }
   function fail() {
-    if (current.alt && !usingAlt && navigator.onLine) { usingAlt = true; tries++; setTimeout(play, 0); return; }
+    tries++;
     audio.removeAttribute('src');
     setState(navigator.onLine ? 'failed' : 'ready');
-    showOffline();
   }
   function choose(s) {
     const same = s.key === current.key;
-    if (!same) usingAlt = false;
-    current = s;
-    showCurrent();
     if (same && (state === 'playing' || state === 'connecting')) { stop(); return; }
+    current = s;
     play();
   }
   audio.addEventListener('playing', () => { set('radio.last', current.key); setState('playing'); });
   audio.addEventListener('waiting', () => { if (wantPlay) setState('connecting'); });
-  audio.addEventListener('error', () => { if (wantPlay && audio.getAttribute('src') && audio.getAttribute('src') === streamOf(current)) fail(); });
-  $('play').addEventListener('click', () => { if (state === 'playing' || state === 'connecting') stop(); else play(); });
-  $('np-fav').addEventListener('click', () => toggleFav(current));
+  audio.addEventListener('error', () => { if (wantPlay && audio.getAttribute('src') === current.url) fail(); });
   if ('mediaSession' in navigator) {
     try { navigator.mediaSession.setActionHandler('play', play); navigator.mediaSession.setActionHandler('pause', stop); navigator.mediaSession.setActionHandler('stop', stop); } catch (e) { /* ignore */ }
   }
@@ -131,112 +121,15 @@
   // Volume (kept on the tablet).
   const vol = parseInt(get('radio.volume', '80'), 10);
   $('volume').value = Number.isFinite(vol) ? vol : 80;
+  $('volume').setAttribute('aria-label', T.volume);
   audio.volume = $('volume').value / 100;
   $('volume').addEventListener('input', () => { audio.volume = $('volume').value / 100; set('radio.volume', $('volume').value); });
 
   // ---- Offline ----
-  function showOffline() {
-    const off = !navigator.onLine;
-    $('offline').hidden = !off;
-    document.body.classList.toggle('is-offline', off);
-    setState(state);
-  }
-  window.addEventListener('offline', showOffline);
-  window.addEventListener('online', () => {
-    showOffline();
-    if (wantPlay && state !== 'playing') play();     // carry on where it stopped
-    refreshList(false);
-  });
+  window.addEventListener('offline', render);
+  window.addEventListener('online', () => { render(); if (wantPlay && state !== 'playing') play(); });
 
-  // ---- Favourites ----
-  function toggleFav(s) {
-    favs = isFav(s) ? favs.filter((k) => k !== s.key) : [...favs, s.key];
-    set('radio.favs', JSON.stringify(favs));
-    showCurrent();
-    renderLists();
-  }
-
-  // ---- Lists ----
-  function row(s) {
-    const li = document.createElement('li');
-    li.dataset.key = s.key;
-    li.innerHTML = `<button class="st" type="button"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="st-text"><span class="st-name"></span><span class="st-sub"></span></span></button>
-      <button class="fav" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>`;
-    li.querySelector('.st-name').textContent = name(s);
-    li.querySelector('.st-sub').textContent = subText(s);
-    if (s.live) li.classList.add('live');
-    const f = li.querySelector('.fav');
-    f.classList.toggle('on', isFav(s));
-    f.setAttribute('aria-label', `${isFav(s) ? T.removeFav : T.addFav}: ${name(s)}`);
-    f.setAttribute('aria-pressed', isFav(s) ? 'true' : 'false');
-    li.querySelector('.st').addEventListener('click', () => choose(s));
-    f.addEventListener('click', () => toggleFav(s));
-    return li;
-  }
-  function markCurrent() {
-    document.querySelectorAll('.stations li').forEach((li) => {
-      const on = li.dataset.key === current.key;
-      li.classList.toggle('current', on);
-      li.classList.toggle('playing', on && state === 'playing');
-      li.classList.toggle('connecting', on && state === 'connecting');
-    });
-  }
-  function renderChips() {
-    const present = new Set(all.map((s) => s.cat));
-    const cats = [['all', T.allCats], ...R.CATS.filter((c) => present.has(c[0])).map((c) => [c[0], R.catName(c[0], lang)])];
-    if (!cats.some((c) => c[0] === cat)) cat = 'all';
-    const box = $('chips');
-    box.replaceChildren();
-    cats.forEach(([code, label]) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip'; b.textContent = label;
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', code === cat ? 'true' : 'false');
-      b.addEventListener('click', () => { cat = code; set('radio.cat', code); renderChips(); renderLists(); });
-      box.appendChild(b);
-    });
-  }
-  const fold = (s) => String(s || '').toLowerCase().replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-  function renderLists() {
-    const fl = $('fav-list');
-    fl.replaceChildren();
-    const favStations = favs.map((k) => all.find((s) => s.key === k)).filter(Boolean);
-    favStations.forEach((s) => fl.appendChild(row(s)));
-    $('fav-card').hidden = !favStations.length;
-
-    const q = fold($('search').value.trim());
-    const shown = all.filter((s) => (cat === 'all' || s.cat === cat)
-      && (!q || fold(s.ar).includes(q) || fold(s.en).includes(q) || fold(s.rw && s.rw.en).includes(q) || fold(s.rw && s.rw.ar).includes(q)));
-    const ul = $('list');
-    ul.replaceChildren();
-    shown.forEach((s) => ul.appendChild(row(s)));
-    const msg = $('list-msg');
-    if (!list) { msg.textContent = navigator.onLine ? T.loading : T.listOffline; msg.hidden = false; }
-    else if (!shown.length) { msg.textContent = T.none; msg.hidden = false; }
-    else msg.hidden = true;
-    markCurrent();
-  }
-  $('search').addEventListener('input', renderLists);
-
-  async function refreshList(force) {
-    const before = list && list.fetched;
-    const got = await R.load(force);
-    if (!got && !list && navigator.onLine) { $('list-msg').textContent = T.listFailed; $('list-msg').hidden = false; return; }
-    if (got && got.fetched !== before) {
-      list = got;
-      all = R.stations(list);
-      current = (state === 'ready' && all.find((s) => s.key === get('radio.last'))) || all.find((s) => s.key === current.key) || current;
-      showCurrent(); renderChips(); renderLists();
-    }
-  }
-
-  showCurrent();
-  renderChips();
-  renderLists();
-  showOffline();
-  setState('ready');
-  refreshList(false);
+  render();
 
   $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';

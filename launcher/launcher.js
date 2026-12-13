@@ -74,8 +74,8 @@ const APPS = [
     icon: 'radio/icon.svg',
     name: { ar: 'الإذاعة', en: 'Radio' },
     desc: {
-      ar: 'إذاعة القرآن الكريم من السعودية وإذاعات القرّاء والتفسير والأذكار (تحتاج إلى الإنترنت)',
-      en: 'Saudi Quran Radio plus reciter, tafsir and adhkar stations (needs the internet)',
+      ar: 'إذاعة القرآن الكريم وإذاعة نداء الإسلام، بث مباشر (تحتاج إلى الإنترنت)',
+      en: 'Holy Quran Radio and Nida Al-Islam Radio, live (needs the internet)',
     },
     // Shows the last station played under the tile.
     status: () => (window.Radio ? Radio.short(lang) : ''),
