@@ -1,5 +1,7 @@
 # AlQuran AlKareem — Madinah Mushaf with thematic colours
 
+> New maintainer? Start with [docs/HANDOVER.md](docs/HANDOVER.md). Keep it current: update it (and its change log) in the same pull request as any change to how the system is built, hosted, configured or run.
+
 Three parts built around the 604-page Madinah Mushaf (Ḥafṣ):
 
 1. **Mushaf generator** (repository root): builds the 604 pages as HTML, and optionally as one merged PDF. Theme colours, the Ramadan khatm markers, standard ruku markers and the juz / hizb / half-hizb / quarter labels can each be switched on or off.
