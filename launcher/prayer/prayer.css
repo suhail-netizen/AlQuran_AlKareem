@@ -52,7 +52,9 @@ button, select { font: inherit; color: inherit; }
 }
 /* Today or the month fills the page; the buttons on top switch between them */
 .content { grid-template-rows: auto 1fr; justify-items: center; }
-.content > .card { width: min(100%, 760px); }
+.content > .card { width: min(100%, 760px); min-width: 0; }
+/* Never let a wide table stretch the page: it scrolls inside its own box instead */
+.content { grid-template-columns: minmax(0, 1fr); }
 .content > .today { align-self: start; }
 body:not([data-view="month"]) .content > .month, body[data-view="month"] .content > .today.card { display: none; }
 .month { display: flex; flex-direction: column; min-height: 0; }
@@ -114,6 +116,22 @@ body[data-view="month"] .content { overflow: hidden; }
 .month-table th { position: sticky; top: 0; background: var(--green); color: #fff; font-weight: 600; z-index: 1; }
 .month-table tr.friday td { background: rgba(127, 127, 127, 0.06); }
 .month-table tr.today td { background: var(--gold-soft); font-weight: 700; }
+.month-table .day-cell .hj-in { display: none; }
+/* Phones: all five prayers fit without sideways scrolling. The Hijri date goes under the day,
+   AM/PM is dropped (the prayer order says which half of the day), smaller type and padding. */
+@media (max-width: 600px) {
+  .content { padding: 8px; }
+  .month.card { padding: 10px 6px; border-radius: 14px; }
+  .month-table { font-size: clamp(0.72rem, 3.4vw, 0.85rem); }
+  .month-table th, .month-table td { padding: 6px 2px; }
+  .month-table .hj-col { display: none; }
+  .month-table .ap { display: none; }
+  .month-table .day-cell { line-height: 1.25; }
+  .month-table .day-cell span { display: block; }
+  .month-table .day-cell .hj-in { display: block; font-size: 0.85em; color: var(--muted); font-weight: 400; }
+  .month-head h2 { font-size: 0.95rem; }
+  .note { font-size: 0.78rem; }
+}
 .note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; text-align: center; }
 
 /* Settings */

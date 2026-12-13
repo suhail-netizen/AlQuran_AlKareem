@@ -129,11 +129,12 @@
       (h2.startsWith(h1) ? h2 : `${h1} – ${h2}`);
     const head = $('month-headrow');
     head.replaceChildren();
-    for (const label of [T.day, T.hijriCol, ...P.LIST.map((p) => P.NAMES[lang][p])]) {
+    [T.day, T.hijriCol, ...P.LIST.map((p) => P.NAMES[lang][p])].forEach((label, i) => {
       const th = document.createElement('th');
       th.textContent = label;
+      if (i === 1) th.className = 'hj-col';         // hidden on phones: the Hijri date moves under the day
       head.appendChild(th);
-    }
+    });
     const body = $('month-body');
     body.replaceChildren();
     const days = new Date(Date.UTC(month.y, month.m, 0)).getUTCDate();
@@ -145,16 +146,30 @@
       if (day.y === today.y && day.m === today.m && d === today.d) tr.className = 'today';
       if (P.isFriday(day)) tr.classList.add('friday');
       const short = (d) => P.formatTime(d, lang, s);   // with AM/PM in 12-hour, none in 24-hour
-      const cells = [
-        P.gregText(noon, lang, { weekday: 'short', day: 'numeric' }, s),
-        P.hijriText(noon, lang, { day: 'numeric', month: 'short' }, s),
-        ...P.LIST.map((p) => p),
-      ];
-      for (const c of cells) {
+      const greg = P.gregText(noon, lang, { weekday: 'short', day: 'numeric' }, s);
+      const hijri = P.hijriText(noon, lang, { day: 'numeric', month: 'short' }, s);
+      // Day cell: the Gregorian day, and on phones the Hijri date under it (its own column is hidden there).
+      const dayCell = document.createElement('td');
+      dayCell.className = 'day-cell';
+      dayCell.innerHTML = '<span class="g"></span><span class="hj-in"></span>';
+      dayCell.querySelector('.g').textContent = greg;
+      dayCell.querySelector('.hj-in').textContent = hijri;
+      tr.appendChild(dayCell);
+      const hj = document.createElement('td');
+      hj.className = 'hj-col';
+      hj.textContent = hijri;
+      tr.appendChild(hj);
+      for (const p of P.LIST) {
+        // Prayer times only (end times are in today's list). In 12-hour mode the AM/PM marker is its own
+        // span so phones can hide it: the order of the prayers already says which half of the day it is.
         const td = document.createElement('td');
-        if (P.LIST.includes(c)) {
-          td.textContent = short(times[c]);      // prayer times only; end times are in today's list
-        } else td.textContent = c;
+        const txt = short(times[p]);
+        const m = txt.match(/^(.*?\d)(\s*\D+)$/);
+        if (m) {
+          td.innerHTML = '<span></span><span class="ap"></span>';
+          td.firstChild.textContent = m[1];
+          td.lastChild.textContent = m[2];
+        } else td.textContent = txt;
         tr.appendChild(td);
       }
       body.appendChild(tr);
