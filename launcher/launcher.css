@@ -58,10 +58,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: clamp(18px, 3.5vh, 40px);
 }
 .bismillah {
-  font-family: "KFGQPC HAFS Uthmanic Script", "Amiri Quran", serif;
-  font-size: clamp(2rem, 6vmin, 3.6rem);
-  line-height: 1.9;
-  color: var(--gold);
+  display: block;
+  width: clamp(240px, 64vmin, 580px);
+  height: auto;
+  pointer-events: none;
 }
 .clock { display: flex; flex-direction: column; gap: 4px; }
 .clock-time { font-size: clamp(2.4rem, 8vmin, 4.6rem); font-weight: 300; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
@@ -351,6 +351,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-height: 820px) and (min-aspect-ratio: 1/1) {
   .prayer-clock { width: min(100%, 36vh); }
   .prayer-strip { gap: 4px; }
+  .bismillah { width: clamp(200px, 48vmin, 420px); }
 }
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }

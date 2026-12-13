@@ -102,6 +102,7 @@ const T = {
     deleteBtn: 'حذف بياناتي', deleteSure: 'هل أنت متأكد؟ لا يمكن التراجع عن الحذف.', deleteYes: 'نعم، احذف', cancel: 'إلغاء',
     copyright: '© 2026 وقف مُتسامي. جميع الحقوق محفوظة.',
     copyrightThird: 'نص القرآن والخطوط والبيانات مستخدمة وفق تراخيصها، وهي مذكورة في كل تطبيق.',
+    bismillahCredit: 'البسملة في شاشة الترحيب: خط Warraich Sahib، من ويكيميديا كومنز، ملكية عامة (CC0).',
   },
   en: {
     home: 'Home', language: 'Language', settings: 'Settings', account: 'My account', menuTitle: 'Apps',
@@ -122,6 +123,7 @@ const T = {
     deleteBtn: 'Delete my data', deleteSure: 'Are you sure? This cannot be undone.', deleteYes: 'Yes, delete', cancel: 'Cancel',
     copyright: '© 2026 Mutasami Endowment. All rights reserved.',
     copyrightThird: 'Quran text, fonts and data are used under their own licences, shown in each app.',
+    bismillahCredit: 'Welcome screen Bismillah: calligraphy by Warraich Sahib, Wikimedia Commons, public domain (CC0).',
   },
 };
 
