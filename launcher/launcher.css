@@ -32,10 +32,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .screen.active { opacity: 1; pointer-events: auto; }
 
+/* Logo watermark on the green screens: a cream logo on a deeper green panel, so it shows clearly over the
+   gold star pattern and behind the clock (the panel is darker still in dark mode) */
+:root { --green-watermark: url("brand/logo-watermark-green.svg"); }
+:root[data-theme="dark"] { --green-watermark: url("brand/logo-watermark-green-dark.svg"); }
+
 /* Soft geometric backdrop shared by the welcome and language screens */
 .welcome, .lang {
   background:
-    url("brand/logo-watermark.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
+    var(--green-watermark) 50% 50% / min(88vw, 900px) auto no-repeat,
     radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.14), transparent 55%),
     url("brand/star-tile.svg") 50% 50% / clamp(56px, 9vmin, 90px) auto repeat,
     var(--green);
@@ -181,7 +186,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow-y: auto;
   padding: 16px;
   background:
-    url("brand/logo-watermark.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
+    var(--green-watermark) 50% 50% / min(88vw, 900px) auto no-repeat,
     radial-gradient(circle at 50% 30%, rgba(212, 174, 98, 0.12), transparent 55%),
     var(--green);
 }
