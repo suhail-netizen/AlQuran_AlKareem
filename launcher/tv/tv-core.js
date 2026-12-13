@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------
-// Live TV channels of the Saudi Broadcasting Authority (SBA): Holy Quran TV (Makkah) and Prophetic
+// Live TV channels of the Saudi Broadcasting Authority (SBA): Holy Quran TV (Makkah) and
 // Sunnah TV (Madinah). The streams are the Globecast distribution feeds of SBA's channels (HLS,
 // H.264 + AAC, 320x256 and 480x384, at most about 0.9 Mbit/s, so about 0.4 GB an hour). SBA's own
 // Aloula links expire within seconds and can't be used from our site. Ask SBA for written permission
