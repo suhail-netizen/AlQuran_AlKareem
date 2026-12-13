@@ -51,8 +51,6 @@ function applyLanguage() {
 function applyKiosk() {
   if (!KIOSK) return;
   document.body.classList.add('kiosk');
-  // Links in the credits would open outside the app: keep their text, drop the link.
-  document.querySelectorAll('.credits a').forEach((a) => a.replaceWith(document.createTextNode(a.textContent)));
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
@@ -903,10 +901,10 @@ function renderTafsirList() {
   for (const w of tafsirCatalog) {
     const li = document.createElement('li');
     const saved = tafsirSaved.has(w.id), busy = tafsirBusy.has(w.id);
-    li.innerHTML = '<div class="t-name"></div><div class="t-sub t-by"></div><div class="t-sub t-lic"></div><div class="t-actions"><button type="button"></button><span class="t-status"></span></div>';
+    li.innerHTML = '<div class="t-name"></div><div class="t-sub t-by"></div><div class="t-actions"><button type="button"></button><span class="t-status"></span></div>';
     li.querySelector('.t-name').textContent = w.name[EN ? 'en' : 'ar'];
-    li.querySelector('.t-by').textContent = `${w.by[EN ? 'en' : 'ar']} · ${w.shown[EN ? 'en' : 'ar']}`;
-    li.querySelector('.t-lic').textContent = w.licence[EN ? 'en' : 'ar'];
+    // Its source and licence are on the Credits and sources page (../credits/).
+    li.querySelector('.t-by').textContent = w.by[EN ? 'en' : 'ar'];
     const b = li.querySelector('button');
     b.textContent = busy ? tx('جارٍ التنزيل…', 'Downloading…') : saved ? tx('حذف من الجهاز', 'Remove from device') : `${tx('تنزيل', 'Download')} (${sizeMB(w.bytes)})`;
     b.disabled = busy;
@@ -917,12 +915,12 @@ function renderTafsirList() {
   }
 }
 
-// The ayah sheet: chips for the downloaded works, the chosen one's text, and its credit.
+// The ayah sheet: chips for the downloaded works and the chosen one's text (credits: ../credits/).
 async function showTafsir() {
   const box = $('ayah-tafsir');
   if (!box || !selected) return;
-  const chips = $('tafsir-chips'), body = $('tafsir-body'), credit = $('tafsir-credit');
-  chips.replaceChildren(); body.replaceChildren(); credit.textContent = '';
+  const chips = $('tafsir-chips'), body = $('tafsir-body');
+  chips.replaceChildren(); body.replaceChildren();
   const saved = tafsirCatalog.filter((w) => tafsirSaved.has(w.id));
   if (!saved.length) {
     if (!tafsirCatalog.length) return;
@@ -958,7 +956,6 @@ async function showTafsir() {
   body.lang = w.lang;
   body.dir = w.lang === 'ar' ? 'rtl' : 'ltr';
   body.textContent = data ? data[surah - 1][ayah - 1] : tx('تعذّرت قراءة الملف المحفوظ. احذفه ونزّله من جديد.', 'The saved file could not be read. Remove it and download it again.');
-  credit.textContent = `${w.name[EN ? 'en' : 'ar']} · ${w.by[EN ? 'en' : 'ar']}`;
 }
 
 // ------------------------------------------------------------------

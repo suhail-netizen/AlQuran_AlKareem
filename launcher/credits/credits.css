@@ -1,0 +1,70 @@
+/* Credits and sources (same look as the other apps). Colours come from ../theme.css */
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background: var(--page-bg); color: var(--ink);
+  display: flex; flex-direction: column; height: 100dvh; -webkit-tap-highlight-color: transparent;
+}
+body.kiosk { -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.bar {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px;
+  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--green); color: #fff;
+}
+.bar-title { flex: 1; min-width: 0; text-align: center; }
+.bar-title h1 { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 700; color: var(--gold); line-height: 1.25; }
+.bar-btn {
+  flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem;
+}
+.bar-btn:active, .bar-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.bar-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] #back-btn svg { transform: scaleX(-1); }
+
+.content {
+  flex: 1; min-height: 0; overflow: auto; padding: clamp(12px, 3vw, 28px) clamp(12px, 3vw, 28px) calc(clamp(12px, 3vw, 28px) + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.5vw, 22px); align-content: start; justify-items: center;
+  scroll-behavior: smooth;
+}
+.content > * { width: min(100%, 820px); min-width: 0; }
+.card { background: var(--glass, var(--surface)); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); padding: clamp(14px, 3vw, 24px); }
+
+/* Waqf header */
+.intro { text-align: center; }
+.intro-logo { width: clamp(64px, 14vmin, 96px); height: auto; display: block; margin: 0 auto 6px; }
+.intro-title { font-family: var(--font-title); color: var(--title); font-size: 1.45rem; font-weight: 700; }
+.intro-en { font-family: var(--font-title-en); letter-spacing: 0.3em; font-size: 0.8rem; color: var(--gold-ink); margin-top: 2px; }
+.intro-copy { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+.intro-text { line-height: 1.8; margin-top: 10px; font-size: 0.95rem; }
+
+/* Quick jump to an app */
+.jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.jump a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--glass, var(--surface)); color: var(--title); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+}
+.jump img { width: 22px; height: 22px; border-radius: 6px; }
+
+/* One card per app */
+.groups { display: grid; gap: clamp(12px, 2.5vw, 22px); }
+.group { scroll-margin-top: 12px; border-top: 3px solid var(--gold); }
+.group-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.group-head img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+.group-head h2 { font-size: 1.3rem; color: var(--title); font-weight: 700; line-height: 1.3; }
+.items { list-style: none; }
+.item { padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.7; }
+.item:last-child { border-bottom: none; padding-bottom: 0; }
+.item-what { font-size: 0.8rem; color: var(--gold-ink); font-weight: 700; letter-spacing: 0.02em; }
+.item-name { font-weight: 700; font-size: 1rem; }
+.item-by { font-size: 0.92rem; }
+.item-lic, .item-note { font-size: 0.85rem; color: var(--muted); }
+.item-lic b { color: var(--ink); font-weight: 600; }
+.item-link { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+.item-link a { color: var(--title); }
+.item bdi { unicode-bidi: isolate; }
+/* The waqf logo is wide and gold: sit it on a green tile like the app icons */
+img.tile { background: var(--green); object-fit: contain; padding: 3px; }
+.group-head img.tile { padding: 6px; }

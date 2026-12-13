@@ -120,7 +120,11 @@
         <input id="theme-toggle" type="checkbox" role="switch" checked>
         <span class="switch" aria-hidden="true"></span>
       </label>
-      <button id="help-open" class="help-link" type="button" data-en="How to use">طريقة الاستخدام</button>
+      <div class="help-links">
+        <button id="help-open" class="help-link" type="button" data-en="How to use">طريقة الاستخدام</button>
+        <!-- Every source and licence (Mushaf, font, search, tafsir) is on the start screen's Credits and sources page -->
+        <a id="credits-open" class="help-link" href="../credits/?from=quran" data-en="Credits and sources">المصادر والشكر</a>
+      </div>
     </div>
     <div class="drawer-body">
       <section id="tab-surahs" class="tab-panel active">
@@ -186,10 +190,6 @@
       <ul id="search-results" class="list results"></ul>
       <button id="search-more" class="more-btn" type="button" hidden data-en="Show more">عرض المزيد</button>
     </div>
-    <div class="credits search-credits">
-      <p data-only="ar">نص البحث: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (النص المبسّط 1.0.2، رخصة CC BY 3.0). الجذور: المدوّنة القرآنية العربية، الإصدار 0.4، جامعة ليدز (<a href="https://corpus.quran.com" target="_blank" rel="noopener">corpus.quran.com</a>، رخصة GNU GPL)، رُوجعت مع قائمة جذور مستقلة لمركز نور (CRCIS) فاتفقتا في 99% من المواضع.</p>
-      <p data-only="en">Search text: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Simple text 1.0.2, CC BY 3.0). Roots: Quranic Arabic Corpus 0.4, University of Leeds (<a href="https://corpus.quran.com" target="_blank" rel="noopener">corpus.quran.com</a>, GNU GPL), checked against an independent root list by CRCIS (Noor); they agree on 99% of places.</p>
-    </div>
   </aside>
 
   <!-- Ayah details sheet -->
@@ -206,7 +206,6 @@
     <section id="ayah-tafsir" class="ayah-tafsir">
       <div id="tafsir-chips" class="tafsir-chips" role="tablist"></div>
       <div id="tafsir-body" class="tafsir-body"></div>
-      <p id="tafsir-credit" class="tafsir-credit"></p>
     </section>
     <div class="sheet-actions">
       <button id="ayah-copy" data-en="Copy ayah">نسخ الآية</button>
@@ -242,15 +241,6 @@
         <li><b>Full screen:</b> the «Full screen» button at the top hides the bars so the page fills the screen. Tap the page once to bring the buttons back; they hide again by themselves after a few seconds. Tap «Exit full screen» to leave. Swiping and pressing and holding an ayah work as usual.</li>
         <li><b>Continue reading:</b> the app always opens on the last page you read.</li>
       </ul>
-      <div class="credits">
-        <b data-en="Sources">المصادر</b>
-        <p data-only="ar">صفحات المصحف: النسخة الرقمية المجانية من مصحف المدينة النبوية، <a href="https://dm.qurancomplex.gov.sa/rights/" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a>، عبر مشروع <a href="https://github.com/quranpedia/quran-svg" target="_blank" rel="noopener">quran-svg</a>.</p>
-        <p data-only="ar">خط المصحف: خط حفص الحاسوبي (الإصدار 3.0)، <a href="https://fonts.qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد</a>.</p>
-        <p data-only="ar">التقسيم الموضوعي: روجِع مع جداول «التقسيم الموضوعي» المطبوعة. نص القرآن الكريم لا يُغيَّر، والألوان والعلامات تُرسم حوله وتحته.</p>
-        <p data-only="en">Mushaf pages: the free digital Madinah Mushaf by the <a href="https://dm.qurancomplex.gov.sa/rights/" target="_blank" rel="noopener">King Fahd Glorious Qur'an Printing Complex</a>, through the <a href="https://github.com/quranpedia/quran-svg" target="_blank" rel="noopener">quran-svg</a> project.</p>
-        <p data-only="en">Mushaf font: KFGQPC Uthmanic Script HAFS (version 3.0), <a href="https://fonts.qurancomplex.gov.sa" target="_blank" rel="noopener">King Fahd Complex</a>.</p>
-        <p data-only="en">Thematic division: checked against the printed thematic division tables. The Qur'anic text is never altered; colours and markers are drawn around and beneath it.</p>
-      </div>
       <button id="help-close" data-en="Start reading">ابدأ القراءة</button>
     </div>
   </div>

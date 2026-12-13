@@ -400,7 +400,6 @@ function closeSearch() {
 
 document.addEventListener('DOMContentLoaded', () => {
   if (location.protocol === 'file:') return;
-  if (KIOSK) document.querySelectorAll('.search-credits a').forEach((a) => a.replaceWith(document.createTextNode(a.textContent)));
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('quran.search') || '{}'); } catch (e) { /* ignore */ }
   $('search-input').value = saved.q || '';

@@ -65,7 +65,6 @@ body[data-state="playing"] .np-state { color: var(--gold-ink); font-weight: 600;
 .np-state.bad { color: var(--danger); font-weight: 600; line-height: 1.5; }
 .np-name { font-size: clamp(1.2rem, 3.6vmin, 1.6rem); font-weight: 700; color: var(--title); line-height: 1.35; overflow-wrap: anywhere; }
 .np-sub { color: var(--ink); margin-top: 2px; }
-.np-src { font-size: 0.8rem; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
 .vol { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .vol svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 [dir="rtl"] .vol svg { transform: scaleX(-1); }
@@ -125,13 +124,6 @@ body[data-state="playing"] .np-state { color: var(--gold-ink); font-weight: 600;
 @keyframes eq { from { height: 20%; } to { height: 100%; } }
 @media (prefers-reduced-motion: reduce) { .stations li.playing .eq i, body[data-state="connecting"] .play .spinner { animation: none; } }
 
-/* Data source */
-.src { display: grid; gap: 8px; }
-.src div { display: grid; grid-template-columns: minmax(9em, 1fr) 2.2fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.src div:last-child { border-bottom: none; }
-.src dt { color: var(--muted); font-size: 0.9rem; }
-.src dd { font-size: 0.95rem; line-height: 1.5; }
-
 /* Wide landscape tablets: player and favourites stay on one side, the station list scrolls on the other */
 .side { display: contents; }
 @media (min-width: 1000px) and (orientation: landscape) {
@@ -143,15 +135,13 @@ body[data-state="playing"] .np-state { color: var(--gold-ink); font-weight: 600;
     position: sticky; top: 0; max-height: calc(100dvh - 64px - 2 * clamp(12px, 3vw, 28px)); overflow: auto;
   }
   .player { position: static; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
-  #all-card, .source { grid-column: 2; }
+  #all-card { grid-column: 2; }
 }
 
 @media (max-width: 480px) {
   .vol { display: none; }               /* phones: the side buttons set the volume */
   .player { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; }
   .play { width: 64px; }
-  .np-src { display: none; }
-  .player .fav.big { grid-row: 1; grid-column: 2; justify-self: end; align-self: start; }
+    .player .fav.big { grid-row: 1; grid-column: 2; justify-self: end; align-self: start; }
   .player .np { grid-column: 2; grid-row: 1; padding-inline-end: 44px; }
-  .src div { grid-template-columns: 1fr; gap: 2px; }
 }

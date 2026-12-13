@@ -13,10 +13,9 @@
       sunrise: 'الشروق', sunset: 'الغروب', hours: 'الساعات القادمة', days: 'الأيام السبعة', today: 'اليوم', now: 'الآن',
       kmh: 'كم/س', high: 'العظمى', low: 'الصغرى', loading: 'جارٍ تحميل الطقس…', failed: 'تعذّر تحميل الطقس الآن. ستُعاد المحاولة تلقائيًا.',
       offline: 'لا يوجد اتصال بالإنترنت ولا توجد بيانات محفوظة بعد. سيظهر الطقس عند الاتصال.',
-      updated: (t) => `آخر تحديث ${t}`, stale: ' (دون اتصال، آخر بيانات محفوظة)', source: 'بيانات الطقس: Open-Meteo.com (CC BY 4.0)',
+      updated: (t) => `آخر تحديث ${t}`, stale: ' (دون اتصال، آخر بيانات محفوظة)',
       uvLevel: (u) => (u < 3 ? 'منخفض' : u < 6 ? 'متوسط' : u < 8 ? 'مرتفع' : u < 11 ? 'مرتفع جدًا' : 'شديد'),
-      sourceTitle: 'مصدر البيانات', srcPlace: 'المكان', srcCoords: 'الإحداثيات والارتفاع', srcTime: 'وقت القراءة الحالية', srcFetched: 'آخر تحديث على الجهاز',
-      srcFrom: 'المصدر', srcFromText: 'Open-Meteo.com، من نماذج الطقس العالمية والوطنية (مثل ECMWF وDWD ICON وNOAA GFS) لهذه الإحداثيات بالضبط. الترخيص CC BY 4.0.',
+      sourceTitle: 'عن هذه القراءة', srcPlace: 'المكان', srcCoords: 'الإحداثيات والارتفاع', srcTime: 'وقت القراءة الحالية', srcFetched: 'آخر تحديث على الجهاز',
       srcPlaceFrom: (src) => `(من إعدادات مواقيت الصلاة: ${src})`, m: 'م',
       dirs: ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'],
     },
@@ -25,10 +24,9 @@
       sunrise: 'Sunrise', sunset: 'Sunset', hours: 'Next hours', days: '7 days', today: 'Today', now: 'Now',
       kmh: 'km/h', high: 'High', low: 'Low', loading: 'Loading the weather…', failed: 'Could not load the weather right now. It will try again automatically.',
       offline: 'No internet connection and no saved forecast yet. The weather will show once online.',
-      updated: (t) => `Updated ${t}`, stale: ' (offline, last saved forecast)', source: 'Weather data: Open-Meteo.com (CC BY 4.0)',
+      updated: (t) => `Updated ${t}`, stale: ' (offline, last saved forecast)',
       uvLevel: (u) => (u < 3 ? 'Low' : u < 6 ? 'Moderate' : u < 8 ? 'High' : u < 11 ? 'Very high' : 'Extreme'),
-      sourceTitle: 'Data source', srcPlace: 'Place', srcCoords: 'Coordinates and elevation', srcTime: 'Current reading for', srcFetched: 'Last updated on this tablet',
-      srcFrom: 'Source', srcFromText: 'Open-Meteo.com, from global and national weather models (such as ECMWF, DWD ICON and NOAA GFS) for these exact coordinates. Licence CC BY 4.0.',
+      sourceTitle: 'About this forecast', srcPlace: 'Place', srcCoords: 'Coordinates and elevation', srcTime: 'Current reading for', srcFetched: 'Last updated on this tablet',
       srcPlaceFrom: (src) => `(from the prayer times settings: ${src})`, m: 'm',
       dirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
     },
@@ -112,7 +110,7 @@
       days.appendChild(li);
     });
 
-    // Where and when the data comes from.
+    // Where and when this forecast is for.
     $('source-card').hidden = false;
     const loc = P.location(), set = P.getSettings();
     const placeName = loc.name[lang] + (loc.country ? (lang === 'ar' ? '، ' : ', ') + loc.country[lang] : '');
@@ -123,10 +121,9 @@
     const when = (ms) => `${P.gregText(new Date(ms), lang, { weekday: 'long', day: 'numeric', month: 'long' })} ${P.formatTime(new Date(ms), lang)}`;
     $('s-time').textContent = c.time ? when(c.time * 1000) : '–';
     $('s-fetched').textContent = when(f.fetched);
-    $('s-from').textContent = T.srcFromText;
 
     const stale = Date.now() - f.fetched > 60 * 60000 && !navigator.onLine;
-    $('updated').textContent = `${T.updated(P.formatTime(new Date(f.fetched), lang))}${stale ? T.stale : ''} · ${T.source}`;
+    $('updated').textContent = `${T.updated(P.formatTime(new Date(f.fetched), lang))}${stale ? T.stale : ''}`;
   }
 
   async function refresh(force) { render(await W.load(force), true); }

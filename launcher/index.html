@@ -38,7 +38,7 @@
     <!-- Switches the welcome screen (and the rest of the start screen) between Arabic and English -->
     <button id="welcome-lang" class="lang-float" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="lang-other"></span></button>
     <div class="welcome-inner">
-      <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited in My account -->
+      <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
       <div class="clock">
         <div id="clock-time" class="clock-time" dir="ltr"></div>
@@ -130,7 +130,8 @@
       </div>
     </header>
     <div id="app-grid" class="app-grid"></div>
-    <p class="copyright" data-t="copyright"></p>
+    <!-- Copyright, and the one place that lists every app's sources and licences -->
+    <p class="copyright"><span data-t="copyright"></span> <a class="credits-link" href="credits/?from=menu" data-t="credits"></a></p>
   </section>
 
   <!-- 5. Settings: the user's details, language, and deleting their data (only they can do that) -->
@@ -166,6 +167,11 @@
         <p data-t="prayerSettingsWhy"></p>
         <a class="set-btn" href="prayer/#settings" data-t="open"></a>
       </div>
+      <div class="set-card">
+        <h3 data-t="credits"></h3>
+        <p data-t="creditsWhy"></p>
+        <a class="set-btn" href="credits/?from=account" data-t="open"></a>
+      </div>
       <div class="set-card danger">
         <h3 data-t="deleteTitle"></h3>
         <p data-t="deleteWhy"></p>
@@ -178,7 +184,7 @@
           </div>
         </div>
       </div>
-      <p class="brand-credit"><span class="brand-title" lang="ar">وقف مُتسامي</span><span class="brand-en" lang="en" dir="ltr">MUTASAMI ENDOWMENT</span><span class="brand-copy" data-t="copyright"></span><span class="brand-copy small" data-t="copyrightThird"></span><span class="brand-copy small" data-t="bismillahCredit"></span></p>
+      <p class="brand-credit"><span class="brand-title" lang="ar">وقف مُتسامي</span><span class="brand-en" lang="en" dir="ltr">MUTASAMI ENDOWMENT</span><span class="brand-copy" data-t="copyright"></span></p>
     </div>
   </section>
 
