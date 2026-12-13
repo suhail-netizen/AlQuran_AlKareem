@@ -1,4 +1,5 @@
 // Radio app: Saudi Quran Radio first, then the MP3Quran.net stations, with favourites.
+// Sources are named on the Credits and sources page (../credits/).
 // Language and kiosk mode come from the start screen. Saved on the tablet (removed only by
 // "Delete my data"): 'radio.last' (last station), 'radio.favs' (favourites), 'radio.volume', 'radio.cat'.
 (function () {
@@ -19,12 +20,6 @@
       offline: 'لا يوجد اتصال بالإنترنت. الإذاعة تحتاج إلى الإنترنت، وستعمل عند عودة الاتصال.',
       loading: 'جارٍ تحميل قائمة المحطات…', listFailed: 'تعذّر تحميل قائمة المحطات. تظهر الآن إذاعة القرآن الكريم فقط.', listOffline: 'ستظهر قائمة المحطات كاملة عند الاتصال بالإنترنت.',
       none: 'لا توجد محطات بهذا الاسم.',
-      srcSaudiName: 'هيئة الإذاعة والتلفزيون السعودية، بث مباشر (stream.radiojar.com)',
-      srcMp3: (host) => `MP3Quran.net، بث متواصل (${host})`,
-      sourceTitle: 'مصدر المحطات', srcSaudi: 'إذاعة القرآن الكريم', srcSaudiText: 'البث المباشر لإذاعة القرآن الكريم من هيئة الإذاعة والتلفزيون في المملكة العربية السعودية، عبر الرابط الذي تنشره MP3Quran.net.',
-      srcOthers: 'المحطات الأخرى', srcOthersText: 'إذاعات موقع MP3Quran.net المجانية: قرّاء وروايات وتفسير وأذكار وترجمات، تُبث على مدار الساعة.',
-      srcList: 'قائمة المحطات', srcListText: (n, t) => `${n} محطة من MP3Quran.net (API v4)، آخر تحديث على الجهاز ${t}.`, srcListNone: 'لم تُحمَّل بعد.',
-      srcNeeds: 'الاتصال', srcNeedsText: 'تحتاج الإذاعة إلى الإنترنت. لا يُحفظ أي صوت على الجهاز.',
     },
     en: {
       title: 'Radio', subtitle: 'Quran and Islamic content', home: 'Home',
@@ -35,12 +30,6 @@
       offline: 'No internet connection. The radio needs the internet and will work again once online.',
       loading: 'Loading the station list…', listFailed: 'Could not load the station list. Only Saudi Quran Radio is shown for now.', listOffline: 'The full station list will show once the tablet is online.',
       none: 'No stations with that name.',
-      srcSaudiName: 'Saudi Broadcasting Authority, live (stream.radiojar.com)',
-      srcMp3: (host) => `MP3Quran.net, non-stop stream (${host})`,
-      sourceTitle: 'Where the stations come from', srcSaudi: 'Saudi Quran Radio', srcSaudiText: 'The live broadcast of the Holy Quran Radio of the Saudi Broadcasting Authority, through the stream link published by MP3Quran.net.',
-      srcOthers: 'Other stations', srcOthersText: 'The free radio stations of MP3Quran.net: reciters, riwayat, tafsir, adhkar and translations, streaming around the clock.',
-      srcList: 'Station list', srcListText: (n, t) => `${n} stations from MP3Quran.net (API v4), last updated on this tablet ${t}.`, srcListNone: 'Not loaded yet.',
-      srcNeeds: 'Connection', srcNeedsText: 'The radio needs the internet. No audio is saved on the tablet.',
     },
   }[lang];
 
@@ -69,9 +58,7 @@
     if (s.rw && (s.rw[lang] || s.rw.ar)) parts.push(s.rw[lang] || s.rw.ar);
     return parts.filter(Boolean).join(' · ');
   }
-  const srcText = (s) => (s.live ? T.srcSaudiName : T.srcMp3(host(s)));
   const isFav = (s) => favs.includes(s.key);
-  const when = (ms) => new Date(ms).toLocaleString(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
 
   // ---- Player ----
   function setState(s) {
@@ -87,7 +74,6 @@
   function showCurrent() {
     $('np-name').textContent = name(current);
     $('np-sub').textContent = subText(current);
-    $('np-src').textContent = srcText(current);
     const f = isFav(current);
     $('np-fav').classList.toggle('on', f);
     $('np-fav').setAttribute('aria-label', f ? T.removeFav : T.addFav);
@@ -223,10 +209,6 @@
   }
   $('search').addEventListener('input', renderLists);
 
-  function showSource() {
-    $('s-list').textContent = list ? T.srcListText(list.stations.length, when(list.fetched)) : T.srcListNone;
-  }
-
   async function refreshList(force) {
     const before = list && list.fetched;
     const got = await R.load(force);
@@ -235,14 +217,13 @@
       list = got;
       all = R.stations(list);
       current = (state === 'ready' && all.find((s) => s.key === get('radio.last'))) || all.find((s) => s.key === current.key) || current;
-      showCurrent(); renderChips(); renderLists(); showSource();
+      showCurrent(); renderChips(); renderLists();
     }
   }
 
   showCurrent();
   renderChips();
   renderLists();
-  showSource();
   showOffline();
   setState('ready');
   refreshList(false);

@@ -113,8 +113,8 @@ const T = {
     deleteWhy: 'يحذف من هذا الجهاز اسمك وبريدك ولغتك وموضع قراءتك وإعداداتك، ويحذف تسجيلك من قائمتنا. يبقى المصحف المحفوظ على الجهاز.',
     deleteBtn: 'حذف بياناتي', deleteSure: 'هل أنت متأكد؟ لا يمكن التراجع عن الحذف.', deleteYes: 'نعم، احذف', cancel: 'إلغاء',
     copyright: '© 2026 وقف مُتسامي. جميع الحقوق محفوظة.',
-    copyrightThird: 'نص القرآن والخطوط والبيانات مستخدمة وفق تراخيصها، وهي مذكورة في كل تطبيق.',
-    bismillahCredit: 'البسملة في شاشة الترحيب: خط Warraich Sahib، من ويكيميديا كومنز، ملكية عامة (CC0).',
+    credits: 'المصادر والشكر',
+    creditsWhy: 'مصادر نص القرآن والتفسير والبيانات والصور والخطوط في كل التطبيقات، وتراخيصها.',
   },
   en: {
     home: 'Home', language: 'Language', settings: 'Settings', account: 'My account', menuTitle: 'Apps',
@@ -134,8 +134,8 @@ const T = {
     deleteWhy: 'Removes your name, email, language, reading place and settings from this tablet, and removes your sign-up from our list. The saved Mushaf stays on the tablet.',
     deleteBtn: 'Delete my data', deleteSure: 'Are you sure? This cannot be undone.', deleteYes: 'Yes, delete', cancel: 'Cancel',
     copyright: '© 2026 Mutasami Endowment. All rights reserved.',
-    copyrightThird: 'Quran text, fonts and data are used under their own licences, shown in each app.',
-    bismillahCredit: 'Welcome screen Bismillah: calligraphy by Warraich Sahib, Wikimedia Commons, public domain (CC0).',
+    credits: 'Credits and sources',
+    creditsWhy: 'Where the Quran text, tafsir, data, pictures and fonts in every app come from, and their licences.',
   },
 };
 
@@ -577,6 +577,6 @@ setInterval(sendStatus, 5 * 60000);
 flushOutbox();
 // The tablet's user, kept until they delete their data.
 try { const u = JSON.parse(store.get('app.user', 'null')); if (u === 'skipped' || (u && u.email)) session = u; } catch (e) { /* ignore */ }
-// The apps' Home button opens "./#menu": skip straight to the menu.
-show(location.hash === '#menu' ? 'menu' : 'welcome');
+// The apps' Home button opens "./#menu": skip straight to the menu ("./#account": My account, from Credits and sources).
+show({ '#menu': 'menu', '#account': 'settings' }[location.hash] || 'welcome');
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);

@@ -478,18 +478,7 @@ button { font: inherit; color: inherit; }
 }
 .radio-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.credits {
-  font-size: 0.8rem;
-  line-height: 1.7;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-  margin-bottom: 16px;
-}
-.credits b { color: var(--ink); display: block; margin-bottom: 2px; }
-.credits p { margin-bottom: 4px; }
-.credits a { color: var(--accent); }
-
+.help-links { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
 .help-link {
   display: block;
   margin: 6px 0 8px;
@@ -581,8 +570,7 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
 }
 .tafsir-chips button[aria-selected="true"] { background: var(--bar); color: #fff; border-color: var(--bar); }
 .tafsir-body { font-size: 1.05rem; line-height: 1.9; white-space: pre-line; }
-.tafsir-body .muted, .tafsir-credit { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
-.tafsir-credit:empty { display: none; }
+.tafsir-body .muted { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
 .tafsir-body button, .tafsir-list button {
   padding: 8px 14px; border: none; border-radius: 8px; background: var(--bar); color: #fff;
   font: inherit; font-size: 0.9rem; cursor: pointer;
@@ -619,7 +607,7 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
 .check-row[hidden] { display: none; }
 .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
 .search-hint { color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
-.search-body { padding: 4px 14px 16px; }
+.search-body { padding: 4px 14px calc(16px + env(safe-area-inset-bottom)); }
 .search-summary { color: var(--muted); font-size: 0.85rem; padding: 8px 2px; }
 .search-summary:empty { display: none; }
 .root-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
@@ -644,8 +632,6 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
   border-radius: 8px; background: none; color: var(--ink); cursor: pointer;
 }
 .more-btn[hidden] { display: none; }
-.search-credits { flex: none; margin: 0; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); font-size: 0.72rem; line-height: 1.6; }
-.search-credits p { margin: 0; }
 html[dir="ltr"] .search-panel { right: auto; left: 0; transform: translateX(-105%); }
 html[dir="ltr"] .search-panel.open { transform: none; }
 
