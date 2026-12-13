@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .bismillah {
   display: block;
-  width: clamp(240px, 64vmin, 580px);
+  width: clamp(190px, 46vmin, 420px);
   height: auto;
   pointer-events: none;
 }
@@ -351,7 +351,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-height: 820px) and (min-aspect-ratio: 1/1) {
   .prayer-clock { width: min(100%, 36vh); }
   .prayer-strip { gap: 4px; }
-  .bismillah { width: clamp(200px, 48vmin, 420px); }
+  .bismillah { width: clamp(170px, 36vmin, 320px); }
 }
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
