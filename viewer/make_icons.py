@@ -14,8 +14,8 @@ from PIL import Image, ImageDraw
 
 HTML_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HTML_DIR, 'icons')
-BG = (26, 54, 54)
-GOLD = (212, 175, 55)
+BG = (31, 92, 63)    # Waqf Mutasami green #1F5C3F
+GOLD = (212, 174, 98)   # brand gold #D4AE62
 DEEP = (45, 80, 22)
 CREAM = (255, 251, 245)
 BIG = 1024

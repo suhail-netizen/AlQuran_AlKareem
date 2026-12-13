@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .welcome, .lang {
   background:
     url("brand/logo-watermark.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
-    radial-gradient(circle at 50% 38%, rgba(212, 175, 55, 0.14), transparent 55%),
+    radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.14), transparent 55%),
     repeating-conic-gradient(from 22.5deg at 50% 50%, rgba(255, 255, 255, 0.025) 0 22.5deg, transparent 22.5deg 45deg),
     var(--green);
 }
@@ -77,8 +77,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .start-btn .dot { opacity: 0.5; }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35); }
-  50% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 174, 98, 0.35); }
+  50% { box-shadow: 0 0 0 14px rgba(212, 174, 98, 0); }
 }
 
 /* Prayer times on the welcome screen */
@@ -123,7 +123,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 0. Splash: the Waqf Mutasami logo fades in, then the welcome screen shows */
 .splash {
   position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(12px, 2.5vh, 24px); background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14), transparent 60%), var(--green);
+  gap: clamp(12px, 2.5vh, 24px); background: radial-gradient(circle at 50% 45%, rgba(212, 174, 98, 0.14), transparent 60%), var(--green);
   transition: opacity 0.6s ease;
 }
 .splash img { width: clamp(240px, 60vmin, 560px); height: auto; animation: splash-in 1.2s ease both; }
@@ -173,7 +173,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 16px;
   background:
     url("brand/logo-watermark.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
-    radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.12), transparent 55%),
+    radial-gradient(circle at 50% 30%, rgba(212, 174, 98, 0.12), transparent 55%),
     var(--green);
 }
 .email-card {
@@ -297,7 +297,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app-tile .app-status:empty { display: none; }
 .app-tile.opening { opacity: 0.6; }
 
-.lang-btn.last { border-color: rgba(212, 175, 55, 0.6); }
+.lang-btn.last { border-color: rgba(212, 174, 98, 0.6); }
 
 /* Short screens (phones held sideways): smaller tiles so more fit */
 @media (max-height: 520px) {
