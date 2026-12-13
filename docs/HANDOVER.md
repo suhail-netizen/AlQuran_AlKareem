@@ -51,7 +51,7 @@ The README in the repo describes each app in detail; these are the points a new 
 - **Quran reader** (`viewer/app.js`). Swipe pages (Swiper 11 bundled), surah and juz index, bookmarks, ayah details on tap, theme colours and khatm markers on or off, full-screen reading (auto-hides bars after 4 s). In kiosk mode it downloads the whole Mushaf on first open (about 65 MB transfer, 320 MB stored) and retries every 5 minutes.
 - **Search** (`viewer/search.js`, data `viewer/data/search_data.js`). Word, root and surah search, offline. Text: Tanzil Simple 1.0.2. Roots: Quranic Arabic Corpus 0.4 (GPL, unchanged). Rebuild with `tools/build_search.py`.
 - **Tafsir.** Long-press an ayah. Works are listed in `viewer/tafsir/catalog.json`, downloaded only on request, checked by SHA-256. Now: Al-Tafsir Al-Muyassar (Arabic) and Saheeh International (English).
-- **Prayer times.** Umm al-Qura by default, other methods selectable, Hijri calendar computed in-app (not by the WebView). End-time lines for Fajr, Maghrib (red twilight) and Isha (midnight), last third of the night, countdowns, month table. City picker over about 26,000 GeoNames cities.
+- **Prayer times.** Umm al-Qura by default, other methods selectable, Hijri calendar computed in-app (not by the WebView). End-time lines for Fajr, Maghrib (red twilight) and Isha (midnight), last third of the night, countdowns, month table (on phones under 600 px: Hijri date under the day, AM/PM hidden, so all five prayers fit). City picker over about 26,000 GeoNames cities.
 - **Prayer clock and screensaver.** 24-hour dial with 00:00 on top and a pie slice per prayer. On the welcome screen behind a clock/list toggle (list is default) and full-screen at `/clock/` after 3 min idle in kiosk mode. Never opens inside the reader or while radio plays.
 - **Calendar.** Month, Moon and Convert views. Shares Hijri settings with prayer times via `prayer-core.js`.
 - **Radio.** Saudi Quran Radio pinned first; the rest from the MP3Quran API v4 (list cached daily). Streams need internet.
@@ -165,5 +165,6 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 13 Dec 2026 | Prayer times month table fits phones: all five prayers visible at 360 px (Hijri date under the day, AM/PM hidden below 600 px), and a wide table now scrolls inside its box instead of being cut off. Service worker v41. | #39 |
 | 13 Dec 2026 | App named تسامى (Tasāmā): splash, menu heading, page title, installed app name; About the name card in My account; Cormorant latin-ext subset for the ā. Name means “transcend” (hadith «اقرأ وارتقِ»). Service workers v40 / v21. | #38 |
 | 13 Dec 2026 | First version: purpose, architecture, apps, URL parameters, data, devices, deploy, conventions, open items. Added this change log and the PR template reminder. | #36 |
