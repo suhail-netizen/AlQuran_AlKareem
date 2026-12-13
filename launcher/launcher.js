@@ -100,6 +100,8 @@ const T = {
     deleteTitle: 'حذف بياناتي',
     deleteWhy: 'يحذف من هذا الجهاز اسمك وبريدك ولغتك وموضع قراءتك وإعداداتك، ويحذف تسجيلك من قائمتنا. يبقى المصحف المحفوظ على الجهاز.',
     deleteBtn: 'حذف بياناتي', deleteSure: 'هل أنت متأكد؟ لا يمكن التراجع عن الحذف.', deleteYes: 'نعم، احذف', cancel: 'إلغاء',
+    copyright: '© 2026 وقف مُتسامي. جميع الحقوق محفوظة.',
+    copyrightThird: 'نص القرآن والخطوط والبيانات مستخدمة وفق تراخيصها، وهي مذكورة في كل تطبيق.',
   },
   en: {
     home: 'Home', language: 'Language', settings: 'Settings', account: 'My account', menuTitle: 'Apps',
@@ -118,6 +120,8 @@ const T = {
     deleteTitle: 'Delete my data',
     deleteWhy: 'Removes your name, email, language, reading place and settings from this tablet, and removes your sign-up from our list. The saved Mushaf stays on the tablet.',
     deleteBtn: 'Delete my data', deleteSure: 'Are you sure? This cannot be undone.', deleteYes: 'Yes, delete', cancel: 'Cancel',
+    copyright: '© 2026 Mutasami Endowment. All rights reserved.',
+    copyrightThird: 'Quran text, fonts and data are used under their own licences, shown in each app.',
   },
 };
 
