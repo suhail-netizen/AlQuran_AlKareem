@@ -5,12 +5,12 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v38';
+const VERSION = 'v39';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
   './brand/logo-gold.svg', './brand/logo-watermark.svg', './brand/logo-watermark-cream.svg', './brand/logo-watermark-darkpage.svg', './brand/band.svg', './brand/bismillah.svg', './brand/star-tile.svg',
-  './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2', './fonts/cormorant-garamond-latin-500-normal.woff2', './fonts/cormorant-garamond-latin-600-normal.woff2',
+  './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2', './fonts/cormorant-garamond-latin-500-normal.woff2', './fonts/cormorant-garamond-latin-600-normal.woff2', './fonts/cormorant-garamond-latin-ext-500-normal.woff2', './fonts/cormorant-garamond-latin-ext-600-normal.woff2',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
   './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',

@@ -96,7 +96,7 @@ const APPS = [
 
 const T = {
   ar: {
-    home: 'الرئيسية', language: 'اللغة', settings: 'الإعدادات', account: 'حسابي', menuTitle: 'التطبيقات',
+    home: 'الرئيسية', language: 'اللغة', settings: 'الإعدادات', account: 'حسابي', menuTitle: 'التطبيقات', appName: 'تسامى', aboutName: 'معنى الاسم',
     offlineReady: 'محفوظ للقراءة دون اتصال', offlinePart: (n, t) => `محفوظ ${ar(n)} من ${ar(t)} صفحة دون اتصال`,
     emailTitle: 'سجّل اسمك وبريدك الإلكتروني',
     emailWhy: 'لنرسل لك المسابقات والمحتوى الجديد. يمكنك التخطي والمتابعة دون تسجيل.',
@@ -117,7 +117,7 @@ const T = {
     creditsWhy: 'مصادر نص القرآن والتفسير والبيانات والصور والخطوط في كل التطبيقات، وتراخيصها.',
   },
   en: {
-    home: 'Home', language: 'Language', settings: 'Settings', account: 'My account', menuTitle: 'Apps',
+    home: 'Home', language: 'Language', settings: 'Settings', account: 'My account', menuTitle: 'Apps', appName: 'Tasāmā', aboutName: 'About the name',
     offlineReady: 'Saved for offline reading', offlinePart: (n, t) => `${n} of ${t} pages saved for offline reading`,
     emailTitle: 'Enter your name and email',
     emailWhy: 'So we can send you competitions and new content. You can skip this and continue without signing up.',
@@ -192,7 +192,7 @@ function setLang(l) {
   store.set('app.lang', l);
   document.documentElement.lang = l;
   document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-  document.title = l === 'ar' ? 'التطبيقات' : 'Apps';
+  document.title = l === 'ar' ? 'تسامى' : 'Tasāmā';
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[l][el.dataset.t]; });
   // The switch buttons show the language you would switch to.
   document.querySelectorAll('.lang-other').forEach((el) => {

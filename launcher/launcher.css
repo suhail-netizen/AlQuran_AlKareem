@@ -131,11 +131,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: clamp(12px, 2.5vh, 24px); background: radial-gradient(circle at 50% 45%, rgba(212, 174, 98, 0.14), transparent 60%), var(--green);
   transition: opacity 0.6s ease;
 }
-.splash img { width: clamp(240px, 60vmin, 560px); height: auto; animation: splash-in 1.2s ease both; }
+.splash img { width: clamp(200px, 48vmin, 460px); height: auto; animation: splash-in 1.2s ease both; }
 .splash-en { color: var(--gold); letter-spacing: 0.35em; font-size: clamp(0.8rem, 2.2vmin, 1.15rem); animation: splash-in 1.2s 0.4s ease both; }
+/* The app's name, Tasama, under the logo */
+.splash-name { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1; animation: splash-in 1.2s 0.25s ease both; }
+.splash-name-ar { font-family: var(--font-title); font-weight: 700; color: var(--gold); font-size: clamp(2.6rem, 10vmin, 5.2rem); }
+.splash-name-en { font-family: var(--font-title-en); font-weight: 600; color: var(--cream-on-green, #f5efe3); font-size: clamp(1.1rem, 3.4vmin, 1.8rem); letter-spacing: 0.12em; }
 .splash.out { opacity: 0; pointer-events: none; }
 @keyframes splash-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .splash img, .splash-en { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .splash img, .splash-en, .splash-name { animation: none; } }
 
 /* 2. Language */
 .lang { align-items: center; justify-content: center; gap: clamp(28px, 6vh, 64px); }
@@ -241,6 +245,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .menu-head { flex: 1; min-width: 0; text-align: center; }
 .menu-title { font-size: clamp(1.2rem, 3vmin, 1.6rem); font-weight: 600; }
+/* The app's name, Tasama, as the apps menu heading */
+.menu-title.app-title { font-size: clamp(1.5rem, 4vmin, 2.1rem); font-weight: 700; color: var(--gold); line-height: 1.2; }
+/* About the name card in My account */
+.name-card .name-word { font-family: var(--font-title); font-size: 1.6rem; color: var(--title); margin: 4px 0 8px; }
+.name-card .name-word [lang="en"] { font-family: var(--font-title-en); font-size: 1.25rem; }
+.name-card .name-word .dot { color: var(--gold); }
+.name-card .name-meaning { line-height: 1.8; margin: 0 0 10px; }
+.name-card .name-meaning[lang="ar"] { text-align: right; }
+.name-card .name-meaning[lang="en"] { line-height: 1.6; text-align: left; color: var(--muted); }
 .menu-user { font-size: 0.85rem; opacity: 0.8; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-user:empty { display: none; }
 .bar-btn {
