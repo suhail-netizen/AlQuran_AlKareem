@@ -139,8 +139,10 @@
       items: [
         {
           what: { ar: 'بث مباشر', en: 'Live broadcast' },
-          name: { ar: 'إذاعة القرآن الكريم من المملكة العربية السعودية', en: 'Saudi Quran Radio (the Holy Quran Radio)' },
-          by: { ar: 'هيئة الإذاعة والتلفزيون السعودية، عبر الرابط الذي تنشره MP3Quran.net', en: 'Saudi Broadcasting Authority, through the stream link published by MP3Quran.net' },
+          name: { ar: 'إذاعة القرآن الكريم وإذاعة نداء الإسلام', en: 'Saudi Quran Radio and Nida Al-Islam Radio' },
+          by: { ar: 'هيئة الإذاعة والتلفزيون السعودية، البث العام عبر منصة Saudi Radio+ ‏(radioplus.sba.sa)', en: 'Saudi Broadcasting Authority, public broadcast through the Saudi Radio+ platform (radioplus.sba.sa)' },
+          note: { ar: 'إن تعذّر بث إذاعة القرآن الكريم يُستخدم الرابط الاحتياطي الذي تنشره MP3Quran.net.', en: 'If the Quran Radio stream fails, the backup link published by MP3Quran.net is used.' },
+          link: 'https://radioplus.sba.sa',
         },
         {
           what: { ar: 'المحطات الأخرى', en: 'Other stations' },

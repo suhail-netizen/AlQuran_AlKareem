@@ -82,13 +82,21 @@
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: name(current), artist: subText(current), album: T.title, artwork: [{ src: new URL('icon.svg', location.href).href, sizes: '192x192', type: 'image/svg+xml' }] }); } catch (e) { /* ignore */ }
     }
   }
+  // SBA's HLS streams play natively on Android (Fully Kiosk), Safari and recent Chrome. Where HLS is
+  // not supported, or the stream fails, a station with a backup (`alt`) switches to it once.
+  const canHls = !!audio.canPlayType('application/vnd.apple.mpegurl');
+  let usingAlt = false;
+  let tries = 0;                  // each play() is a try; late errors from an older try are ignored
+  const streamOf = (s) => ((usingAlt || (!canHls && /\.m3u8/.test(s.url))) && s.alt ? s.alt : s.url);
   function play() {
     if (!navigator.onLine) { showOffline(); return; }
     wantPlay = true;
     setState('connecting');
-    audio.src = current.url;
+    const src = streamOf(current);
+    const myTry = ++tries;
+    audio.src = src;
     const p = audio.play();
-    if (p && p.catch) p.catch((e) => { if (e && e.name !== 'AbortError') fail(); });
+    if (p && p.catch) p.catch((e) => { if (myTry === tries && e && e.name !== 'AbortError') fail(); });
   }
   function stop() {
     wantPlay = false;
@@ -98,12 +106,14 @@
     setState('ready');
   }
   function fail() {
+    if (current.alt && !usingAlt && navigator.onLine) { usingAlt = true; tries++; setTimeout(play, 0); return; }
     audio.removeAttribute('src');
     setState(navigator.onLine ? 'failed' : 'ready');
     showOffline();
   }
   function choose(s) {
     const same = s.key === current.key;
+    if (!same) usingAlt = false;
     current = s;
     showCurrent();
     if (same && (state === 'playing' || state === 'connecting')) { stop(); return; }
@@ -111,7 +121,7 @@
   }
   audio.addEventListener('playing', () => { set('radio.last', current.key); setState('playing'); });
   audio.addEventListener('waiting', () => { if (wantPlay) setState('connecting'); });
-  audio.addEventListener('error', () => { if (wantPlay && audio.getAttribute('src')) fail(); });
+  audio.addEventListener('error', () => { if (wantPlay && audio.getAttribute('src') && audio.getAttribute('src') === streamOf(current)) fail(); });
   $('play').addEventListener('click', () => { if (state === 'playing' || state === 'connecting') stop(); else play(); });
   $('np-fav').addEventListener('click', () => toggleFav(current));
   if ('mediaSession' in navigator) {
