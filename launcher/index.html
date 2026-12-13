@@ -14,6 +14,24 @@
 </head>
 <body>
 
+  <!-- 0. Waqf Mutasami logo for a few seconds when the start screen first opens (once per app session; tap to skip).
+       ?splash=N sets the seconds, ?splash=0 turns it off. -->
+  <div id="splash" class="splash" aria-label="وقف متسامي · Mutasami Endowment">
+    <img src="brand/logo-gold.svg" alt="وقف متسامي" draggable="false">
+    <p class="splash-en" lang="en" dir="ltr">MUTASAMI ENDOWMENT</p>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('splash'), q = new URLSearchParams(location.search);
+      var secs = q.has('splash') ? Number(q.get('splash')) : 3, seen = false;
+      try { seen = sessionStorage.getItem('app.splashSeen') === '1'; sessionStorage.setItem('app.splashSeen', '1'); } catch (e) {}
+      if (seen || !(secs > 0)) { el.remove(); return; }
+      var done = function () { if (!el.isConnected) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 600); };
+      el.addEventListener('pointerdown', done);
+      setTimeout(done, secs * 1000);
+    })();
+  </script>
+
   <!-- 1. Welcome: tap anywhere to continue -->
   <section id="screen-welcome" class="screen welcome active" aria-label="Welcome">
     <!-- Switches the welcome screen (and the rest of the start screen) between Arabic and English -->
@@ -40,14 +58,11 @@
         <span class="dot">·</span>
         <span lang="en" dir="ltr">Tap to start</span>
       </button>
-      <!-- Waqf Mutasami logo (brand/), gold so it reads on the green screens -->
-      <img class="brand-logo" src="brand/logo-gold.svg" alt="وقف متسامي · Mutasami Endowment" draggable="false">
     </div>
   </section>
 
   <!-- 2. Language -->
   <section id="screen-lang" class="screen lang" aria-label="Language">
-    <img class="brand-logo" src="brand/logo-gold.svg" alt="وقف متسامي · Mutasami Endowment" draggable="false">
     <h2 class="lang-title">
       <span lang="ar" dir="rtl">اختر اللغة</span>
       <span lang="en" dir="ltr">Choose your language</span>
@@ -65,7 +80,6 @@
   <!-- 3. Name and email (for competitions and future content); can be skipped -->
   <section id="screen-email" class="screen email" aria-label="Sign in">
     <button id="email-lang" class="lang-float" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="lang-other"></span></button>
-    <img class="brand-logo email-logo" src="brand/logo-gold.svg" alt="وقف متسامي · Mutasami Endowment" draggable="false">
     <form id="email-form" class="email-card" novalidate>
       <h2 class="email-title" data-t="emailTitle"></h2>
       <p class="email-why" data-t="emailWhy"></p>
