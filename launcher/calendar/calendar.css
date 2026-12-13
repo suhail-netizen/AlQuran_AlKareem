@@ -1,0 +1,159 @@
+/* Calendar app (same look as the prayer times and weather apps). Colours come from ../theme.css */
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background: var(--cream); color: var(--ink);
+  display: flex; flex-direction: column; height: 100dvh; -webkit-tap-highlight-color: transparent;
+}
+body.kiosk { -webkit-user-select: none; user-select: none; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+.bar {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px;
+  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--green); color: #fff;
+}
+.bar-title { flex: 1; min-width: 0; text-align: center; }
+.bar-title h1 { font-size: clamp(0.95rem, 2.4vmin, 1.15rem); font-weight: 600; opacity: 0.9; line-height: 1.2; }
+.bar-sub { font-size: clamp(1.05rem, 3vmin, 1.35rem); font-weight: 600; color: var(--gold); line-height: 1.25; overflow-wrap: anywhere; }
+.bar-btn {
+  flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem; color: #fff;
+}
+.bar-btn:active, .bar-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.bar-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.content {
+  flex: 1; min-height: 0; overflow: auto; padding: clamp(12px, 3vw, 28px);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.5vw, 22px); align-content: start; justify-items: center;
+}
+.content > * { width: min(100%, 820px); min-width: 0; }
+.view { display: grid; gap: clamp(12px, 2.5vw, 22px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); padding: clamp(14px, 3vw, 24px); min-width: 0; }
+.card h2 { font-size: 1.1rem; color: var(--title); font-weight: 700; margin-bottom: 10px; }
+.note { color: var(--muted); font-size: 0.85rem; text-align: center; line-height: 1.6; margin-top: 10px; }
+.note a { color: var(--gold-ink); font-weight: 600; }
+
+/* Month / Moon / Converter tabs (as in the prayer times app) */
+.content > .views { width: min(100%, 520px); }
+.views { display: flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.view-btn { flex: 1; min-height: 48px; border: none; border-radius: 10px; background: none; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+.view-btn[aria-selected="true"] { background: var(--green); color: var(--gold); }
+:root[data-theme="dark"] .view-btn[aria-selected="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
+
+.seg { display: flex; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
+.seg button { flex: 1; min-height: 42px; padding: 0 12px; border: none; border-radius: 10px; background: none; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.seg button[aria-checked="true"] { background: var(--green); color: #fff; }
+:root[data-theme="dark"] .seg button[aria-checked="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.pill { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1.5px solid var(--gold); background: var(--surface); color: var(--gold-ink); font-weight: 600; }
+.pill.main { background: var(--green); border-color: var(--green); color: #fff; }
+:root[data-theme="dark"] .pill.main { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
+/* Month */
+.month-head { display: flex; align-items: center; gap: 8px; }
+.month-title { flex: 1; text-align: center; min-width: 0; }
+.month-title h2 { font-size: clamp(1.4rem, 4.2vmin, 2rem); margin: 0; line-height: 1.3; }
+.month-other { color: var(--gold-ink); font-weight: 600; margin-top: 2px; }
+.nav-btn { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--cream); display: grid; place-items: center; }
+.nav-btn svg { width: 26px; height: 26px; fill: none; stroke: var(--title); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="ltr"] .nav-btn svg { transform: scaleX(-1); }
+.nav-btn:disabled { opacity: 0.35; }
+.month-tools { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 10px; flex-wrap: wrap; }
+
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 0.8vw, 6px); }
+.weekdays div { text-align: center; font-size: clamp(0.72rem, 2vmin, 0.9rem); font-weight: 600; color: var(--muted); padding: 4px 0; }
+.weekdays div.fri { color: var(--title); }
+.days { touch-action: pan-y; }
+.day {
+  position: relative; aspect-ratio: 1 / 0.92; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; line-height: 1.1;
+}
+.day.blank { border: none; background: none; }
+.day.fri { background: var(--gold-soft); }
+.day .d1 { font-size: clamp(1.05rem, 3.6vmin, 1.7rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.day .d2 { font-size: clamp(0.62rem, 1.9vmin, 0.88rem); color: var(--gold-ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.day .d2.first { font-weight: 700; }
+.day .moon { position: absolute; top: 4px; inset-inline-end: 4px; width: clamp(11px, 2.4vmin, 18px); height: auto; }
+@media (max-width: 560px) {
+  .day .mon { display: none; }
+  .day .moon { top: 2px; inset-inline-end: 2px; width: 10px; }
+}
+.day.today { background: var(--green); border-color: var(--green); color: #fff; }
+.day.today .d2 { color: var(--gold); }
+:root[data-theme="dark"] .day.today { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.day.sel { box-shadow: 0 0 0 3px var(--gold); border-color: var(--gold); }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The moon drawing */
+.moon .moon-dark { fill: #16452f; }
+.moon .moon-rim { stroke: var(--gold); stroke-width: 1.5; opacity: 0.7; }
+:root[data-theme="dark"] .moon .moon-dark { fill: #08110d; }
+
+/* Chosen day, under the month */
+.day-card { display: flex; align-items: center; gap: clamp(12px, 3vw, 24px); }
+.day-card .moon { flex: none; width: clamp(64px, 14vmin, 96px); height: auto; }
+.day-info { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.day-hijri { font-family: var(--font-title); font-size: clamp(1.2rem, 3.4vmin, 1.6rem); font-weight: 700; color: var(--title); line-height: 1.35; }
+:lang(en) .day-hijri { font-family: var(--font-title-en); }
+.day-greg { font-size: 1.05rem; font-weight: 600; }
+.day-moon { color: var(--muted); font-size: 0.95rem; }
+.day-flag { color: var(--gold-ink); font-size: 0.85rem; }
+.link-btn { justify-self: start; margin-top: 4px; }
+
+/* Moon */
+.moon-card { text-align: center; display: grid; justify-items: center; gap: 8px; }
+.moon-date { font-weight: 600; line-height: 1.6; }
+.moon-date b { font-family: var(--font-title); font-size: 1.25rem; color: var(--title); display: block; }
+:lang(en) .moon-date b { font-family: var(--font-title-en); }
+.moon-big .moon { width: clamp(160px, 42vmin, 320px); height: auto; filter: drop-shadow(0 6px 22px rgba(212, 174, 98, 0.35)); margin: 8px 0; }
+.moon-name { font-family: var(--font-title); font-size: clamp(1.4rem, 4vmin, 1.9rem); font-weight: 700; color: var(--title); }
+:lang(en) .moon-name { font-family: var(--font-title-en); }
+.facts { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+.facts div { background: var(--cream); border-radius: 12px; padding: 10px 12px; text-align: center; }
+.facts dt { font-size: 0.8rem; color: var(--muted); }
+.facts dd { font-size: 1.05rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+.phases { list-style: none; display: grid; }
+.phases li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.phases li:last-child { border-bottom: none; }
+.phases .moon { width: 36px; height: 36px; }
+.ph-name { font-weight: 700; color: var(--title); }
+.ph-date { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+.ph-time { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-in { color: var(--gold-ink); font-size: 0.8rem; text-align: end; }
+
+/* Converter */
+.conv-card { display: grid; gap: 16px; }
+.conv-fields { display: grid; grid-template-columns: 1fr 2fr 1.3fr; gap: 10px; }
+.conv-fields label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.conv-fields select, .conv-fields input {
+  min-height: 52px; width: 100%; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--cream);
+  font-size: 1.1rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.conv-fields input { text-align: center; }
+@media (max-width: 420px) { .conv-fields { grid-template-columns: 1fr 1.4fr; } .conv-fields .wide { grid-column: 1 / -1; grid-row: 1; } }
+.conv-arrow { display: grid; place-items: center; }
+.conv-arrow svg { width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.conv-result { text-align: center; min-height: 4.5em; padding: 14px; border-radius: 16px; background: var(--cream); border: 1.5px solid var(--gold); display: grid; place-content: center; gap: 4px; }
+.conv-result .big { font-family: var(--font-title); font-size: clamp(1.4rem, 4.4vmin, 2rem); font-weight: 700; color: var(--title); line-height: 1.35; }
+:lang(en) .conv-result .big { font-family: var(--font-title-en); }
+.conv-result .sub { color: var(--muted); }
+.conv-result .err { color: var(--danger); font-weight: 600; }
+.conv-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* Wide screens: the month and the chosen day side by side */
+@media (min-width: 980px) and (min-aspect-ratio: 5/4) {
+  .content > #view-month { width: min(100%, 1180px); grid-template-columns: 1.7fr 1fr; align-items: start; }
+  #view-month .day-card { flex-direction: column; text-align: center; }
+  #view-month .day-card .moon { width: 160px; }
+  #view-month .link-btn { justify-self: center; }
+  .content > #view-moon { width: min(100%, 1100px); grid-template-columns: 1fr 1fr; align-items: start; }
+  .day { aspect-ratio: 1 / 0.8; }
+}
+
+/* Cormorant Garamond has old-style figures; keep dates in lining digits */
+h1, h2, .day-hijri, .moon-date b, .moon-name, .conv-result .big { font-variant-numeric: lining-nums; }
+#m-lit { direction: ltr; }

@@ -57,6 +57,18 @@ const APPS = [
     settings: 'prayer/#settings',
   },
   {
+    id: 'calendar',
+    url: 'calendar/',
+    icon: 'calendar/icon.svg',
+    name: { ar: 'التقويم', en: 'Calendar' },
+    desc: {
+      ar: 'التاريخ الهجري والميلادي جنبًا إلى جنب، وأطوار القمر، وتحويل التاريخ',
+      en: 'Hijri and Gregorian dates side by side, moon phases and a date converter',
+    },
+    // Shows today's Hijri date under the tile.
+    status: () => (window.Prayer ? Prayer.hijriNow(new Date(), lang, { day: 'numeric', month: 'long', year: 'numeric' }) : ''),
+  },
+  {
     id: 'radio',
     url: 'radio/',
     icon: 'radio/icon.svg',

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5c3f">
+  <title>التقويم</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../theme.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="calendar.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="home-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span data-t="home"></span>
+    </button>
+    <div class="bar-title">
+      <h1 data-t="title"></h1>
+      <div id="today-head" class="bar-sub"></div>
+    </div>
+    <button id="lang-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      <span id="lang-other"></span>
+    </button>
+  </header>
+
+  <main class="content">
+    <!-- Month, Moon or Converter, one at a time -->
+    <div class="views" role="tablist">
+      <button id="tab-month" class="view-btn" type="button" role="tab" data-tab="month" data-t="tabMonth"></button>
+      <button id="tab-moon" class="view-btn" type="button" role="tab" data-tab="moon" data-t="tabMoon"></button>
+      <button id="tab-convert" class="view-btn" type="button" role="tab" data-tab="convert" data-t="tabConvert"></button>
+    </div>
+
+    <!-- Month view: Hijri and Gregorian days side by side -->
+    <section id="view-month" class="view" hidden>
+      <div class="card month-card">
+        <div class="month-head">
+          <button id="prev" class="nav-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div class="month-title">
+            <h2 id="month-name"></h2>
+            <div id="month-other" class="month-other"></div>
+          </div>
+          <button id="next" class="nav-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        </div>
+        <div class="month-tools">
+          <div id="basis" class="seg" role="radiogroup">
+            <button type="button" role="radio" data-basis="hijri" data-t="hijriMonth"></button>
+            <button type="button" role="radio" data-basis="greg" data-t="gregMonth"></button>
+          </div>
+          <button id="today-btn" class="pill" type="button" data-t="today"></button>
+        </div>
+        <div id="weekdays" class="grid weekdays"></div>
+        <div id="grid" class="grid days"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="day-card" class="card day-card"></div>
+    </section>
+
+    <!-- The Moon for the chosen day -->
+    <section id="view-moon" class="view" hidden>
+      <div class="card moon-card">
+        <div id="moon-date" class="moon-date"></div>
+        <div id="moon-big" class="moon-big"></div>
+        <div id="moon-name" class="moon-name"></div>
+        <dl class="facts">
+          <div><dt data-t="lit"></dt><dd id="m-lit"></dd></div>
+          <div><dt data-t="age"></dt><dd id="m-age"></dd></div>
+          <div><dt data-t="moonrise"></dt><dd id="m-rise"></dd></div>
+          <div><dt data-t="moonset"></dt><dd id="m-set"></dd></div>
+        </dl>
+        <button id="moon-today" class="pill" type="button" data-t="backToToday" hidden></button>
+      </div>
+      <div class="card">
+        <h2 data-t="nextPhases"></h2>
+        <ol id="phases" class="phases"></ol>
+        <p class="note" data-t="moonNote"></p>
+      </div>
+    </section>
+
+    <!-- Hijri <-> Gregorian converter -->
+    <section id="view-convert" class="view" hidden>
+      <div class="card conv-card">
+        <div id="conv-dir" class="seg" role="radiogroup">
+          <button type="button" role="radio" data-dir="g2h" data-t="fromGreg"></button>
+          <button type="button" role="radio" data-dir="h2g" data-t="fromHijri"></button>
+        </div>
+        <div class="conv-fields">
+          <label><span data-t="day"></span><select id="c-day"></select></label>
+          <label class="wide"><span data-t="month"></span><select id="c-month"></select></label>
+          <label><span data-t="year"></span><input id="c-year" type="number" inputmode="numeric" dir="ltr"></label>
+        </div>
+        <div class="conv-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg></div>
+        <div id="conv-result" class="conv-result" aria-live="polite"></div>
+        <div class="conv-actions">
+          <button id="conv-today" class="pill" type="button" data-t="useToday"></button>
+          <button id="conv-show" class="pill main" type="button" data-t="showInCalendar"></button>
+        </div>
+      </div>
+    </section>
+
+    <p class="note"><span id="cal-name"></span> · <a id="cal-change" href="../prayer/#settings" data-t="change"></a></p>
+  </main>
+
+  <script src="../prayer/vendor/adhan.umd.min.js"></script>
+  <script src="../prayer/prayer-core.js"></script>
+  <script src="../clock/saver.js"></script>
+  <script src="vendor/astronomy.browser.min.js"></script>
+  <script src="moon.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>
