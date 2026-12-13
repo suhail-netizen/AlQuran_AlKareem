@@ -37,6 +37,7 @@
     <div class="views" role="tablist">
       <button id="view-day" class="view-btn" type="button" role="tab" data-t="viewDay"></button>
       <button id="view-month" class="view-btn" type="button" role="tab" data-t="viewMonth"></button>
+      <button id="view-qibla" class="view-btn" type="button" role="tab" data-t="viewQibla"></button>
     </div>
     <!-- Today -->
     <section class="today card">
@@ -69,6 +70,34 @@
         </table>
       </div>
       <p id="method-note" class="note"></p>
+    </section>
+
+    <!-- Qibla: angle from north, distance, sun and moon guide, live compass when the device has one (qibla.js) -->
+    <section class="qibla card">
+      <div class="q-top">
+        <div class="q-head-txt">
+          <div class="q-label" data-t="qiblaDir"></div>
+          <div id="q-deg" class="q-deg" dir="ltr"></div>
+          <div id="q-dir" class="q-dir"></div>
+          <div id="q-km" class="q-km"></div>
+        </div>
+        <div class="q-dial-wrap">
+          <div id="q-turn" class="q-turn" hidden></div>
+          <svg id="q-dial" class="q-dial" viewBox="-130 -130 260 260" role="img" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="q-guide-box">
+        <h3 id="q-guide-head"></h3>
+        <div id="q-guide" class="q-guide"></div>
+        <p id="q-calib" class="hint" hidden></p>
+        <button id="q-perm" class="primary" type="button" hidden></button>
+      </div>
+      <div class="q-tip">
+        <h3 id="q-tip-head"></h3>
+        <ul id="q-tips"></ul>
+        <p id="q-tip-note" class="hint"></p>
+      </div>
+      <p id="q-diag" class="q-diag"></p>
     </section>
   </main>
 
@@ -109,6 +138,8 @@
   <script src="vendor/adhan.umd.min.js"></script>
   <script src="prayer-core.js"></script>
   <script src="../clock/saver.js"></script>
+  <script src="../calendar/vendor/astronomy.browser.min.js"></script>
+  <script src="qibla.js"></script>
   <script src="prayer.js"></script>
 </body>
 </html>
