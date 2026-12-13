@@ -144,6 +144,36 @@
           note: { ar: 'تحتاج الإذاعة إلى الإنترنت، ولا يُحفظ أي صوت على الجهاز.', en: 'The radio needs the internet. No audio is saved on the tablet.' },
           link: 'https://radioplus.sba.sa',
         },
+        {
+          what: { ar: 'بث مباشر', en: 'Live broadcast' },
+          name: { ar: 'إذاعة القرآن الكريم من قطر، وإذاعة القرآن الكريم 2', en: 'Qatar Holy Quran Radio and Holy Quran Radio 2' },
+          by: { ar: 'المؤسسة القطرية للإعلام، البث العام على quranradio.qa', en: 'Qatar Media Corporation, public broadcast on quranradio.qa' },
+          link: 'https://quranradio.qa',
+        },
+        {
+          what: { ar: 'بث مباشر', en: 'Live broadcast' },
+          name: { ar: 'إذاعة القرآن الكريم من سلطنة عُمان', en: 'Oman Holy Quran Radio' },
+          by: { ar: 'وزارة الإعلام، سلطنة عُمان (منصة عين)', en: 'Ministry of Information, Sultanate of Oman (Ayn platform)' },
+          link: 'https://ayn.om',
+        },
+        {
+          what: { ar: 'بث مباشر', en: 'Live broadcast' },
+          name: { ar: 'إذاعة القرآن الكريم من الأردن', en: 'Jordan Holy Quran Radio' },
+          by: { ar: 'مؤسسة الإذاعة والتلفزيون الأردنية', en: 'Jordan Radio and Television Corporation (JRTV)' },
+          link: 'https://www.jrtv.gov.jo',
+        },
+        {
+          what: { ar: 'بث مباشر', en: 'Live broadcast' },
+          name: { ar: 'إذاعة القرآن الكريم من الشارقة', en: 'Sharjah Holy Quran Radio' },
+          by: { ar: 'هيئة الشارقة للإذاعة والتلفزيون', en: 'Sharjah Broadcasting Authority' },
+        },
+        {
+          what: { ar: 'مشغّل البث', en: 'Stream player' },
+          name: { ar: 'hls.js', en: 'hls.js' },
+          by: { ar: 'Dailymotion والمساهمون', en: 'Dailymotion and contributors' },
+          lic: { ar: 'ترخيص Apache 2.0', en: 'Apache License 2.0' },
+          link: 'https://github.com/video-dev/hls.js',
+        },
       ],
     },
     {

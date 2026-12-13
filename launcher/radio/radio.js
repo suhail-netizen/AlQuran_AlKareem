@@ -1,4 +1,5 @@
-// Radio app: the Saudi Broadcasting Authority's Holy Quran Radio and Nida Al-Islam Radio, live.
+// Radio app: live Quran radio, SBA's two channels first, then Qatar, Oman, Jordan and Sharjah.
+// Stations are listed in radio-core.js. Streams marked hls: true play through hls.js (vendor/).
 // Sources are named on the Credits and sources page (../credits/).
 // Language and kiosk mode come from the start screen. Saved on the tablet (removed only by
 // "Delete my data"): 'radio.last' (last station played) and 'radio.volume'.
@@ -14,7 +15,7 @@
 
   const T = {
     ar: {
-      title: 'الإذاعة', subtitle: 'بث مباشر من هيئة الإذاعة والتلفزيون', home: 'الرئيسية',
+      title: 'الإذاعة', subtitle: 'إذاعات القرآن الكريم، بث مباشر', home: 'الرئيسية',
       play: 'تشغيل', stop: 'إيقاف', live: 'بث مباشر',
       ready: 'اضغط للتشغيل', connecting: 'جارٍ الاتصال…', playing: 'يُبث الآن',
       failed: 'تعذّر تشغيل البث الآن. أعد المحاولة بعد قليل.',
@@ -22,7 +23,7 @@
       volume: 'مستوى الصوت',
     },
     en: {
-      title: 'Radio', subtitle: 'Live from the Saudi Broadcasting Authority', home: 'Home',
+      title: 'Radio', subtitle: 'Live Quran radio', home: 'Home',
       play: 'Play', stop: 'Stop', live: 'Live',
       ready: 'Tap to play', connecting: 'Connecting…', playing: 'Playing now',
       failed: 'The broadcast could not start right now. Please try again shortly.',
@@ -55,7 +56,7 @@
       <span class="st-text"><span class="st-name"></span><span class="st-sub"></span><span class="st-state"></span></span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
     b.querySelector('.st-name').textContent = R.name(s, lang);
-    b.querySelector('.st-sub').textContent = T.live;
+    b.querySelector('.st-sub').textContent = `${R.place(s, lang)} · ${T.live}`;
     b.addEventListener('click', () => choose(s));
     $('stations').appendChild(b);
     return b;
@@ -80,14 +81,50 @@
   function setState(s) { state = s; render(); }
 
   // ---- Player ----
+  // hls.js is loaded only when a station needs it.
+  let hls = null;
+  let hlsLoading = null;
+  function loadHls() {
+    if (window.Hls) return Promise.resolve();
+    if (!hlsLoading) {
+      hlsLoading = new Promise((ok, no) => {
+        const sc = document.createElement('script');
+        sc.src = 'vendor/hls.light.min.js';
+        sc.onload = ok;
+        sc.onerror = () => { hlsLoading = null; no(); };
+        document.head.appendChild(sc);
+      });
+    }
+    return hlsLoading;
+  }
+  function dropHls() { if (hls) { try { hls.destroy(); } catch (e) { /* ignore */ } hls = null; } }
+  function start(myTry) {
+    const p = audio.play();
+    if (p && p.catch) p.catch((e) => { if (myTry === tries && e && e.name !== 'AbortError') fail(); });
+  }
+  function startNative(myTry) { audio.src = current.url; start(myTry); }
+  function startHls(myTry) {
+    const station = current;
+    loadHls().then(() => {
+      if (myTry !== tries) return;
+      if (!window.Hls || !window.Hls.isSupported()) { startNative(myTry); return; }
+      hls = new window.Hls({ enableWorker: true });
+      // hls.js retries a few times by itself; an error it calls fatal ends this try.
+      hls.on(window.Hls.Events.ERROR, (ev, d) => { if (d && d.fatal && myTry === tries) fail(); });
+      hls.loadSource(station.url);
+      hls.attachMedia(audio);
+      start(myTry);
+    }, () => { if (myTry === tries) startNative(myTry); });
+  }
+
+  // ---- Player ----
   function play() {
     if (!navigator.onLine) { render(); return; }
     wantPlay = true;
     setState('connecting');
     const myTry = ++tries;
-    audio.src = current.url;
-    const p = audio.play();
-    if (p && p.catch) p.catch((e) => { if (myTry === tries && e && e.name !== 'AbortError') fail(); });
+    dropHls();
+    if (current.hls) startHls(myTry); else startNative(myTry);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: R.name(current, lang), artist: T.live, album: T.title, artwork: [{ src: new URL('icon.svg', location.href).href, sizes: '192x192', type: 'image/svg+xml' }] }); } catch (e) { /* ignore */ }
     }
@@ -95,6 +132,7 @@
   function stop() {
     wantPlay = false;
     tries++;
+    dropHls();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();                 // a live stream keeps downloading until the source is cleared
@@ -102,6 +140,7 @@
   }
   function fail() {
     tries++;
+    dropHls();
     audio.removeAttribute('src');
     setState(navigator.onLine ? 'failed' : 'ready');
   }
