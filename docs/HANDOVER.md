@@ -165,5 +165,5 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
-| 13 Dec 2026 | App named تسامى (Tasāmā): splash, menu heading, page title, installed app name; About the name card in My account; Cormorant latin-ext subset for the ā. Service workers v39 / v21. | #PR |
+| 13 Dec 2026 | App named تسامى (Tasāmā): splash, menu heading, page title, installed app name; About the name card in My account; Cormorant latin-ext subset for the ā. Service workers v39 / v21. | #38 |
 | 13 Dec 2026 | First version: purpose, architecture, apps, URL parameters, data, devices, deploy, conventions, open items. Added this change log and the PR template reminder. | #36 |
