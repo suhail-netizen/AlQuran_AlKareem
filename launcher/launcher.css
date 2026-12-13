@@ -397,6 +397,52 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .bismillah { width: clamp(150px, min(40vmin, 28vh), 320px); }
   .start-btn { padding: 12px 30px; }
 }
+/* Welcome, clock view: the 24-hour dial is the centrepiece and gets the room. The prayer strip's children join
+   the welcome layout directly (display: contents) so they can be placed around the dial. */
+.welcome { overflow-x: hidden; }
+.start-btn { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+.clock-mode .welcome-inner { gap: clamp(8px, 1.8vh, 24px); }
+.clock-mode .prayer-strip { display: contents; }
+.clock-mode .bismillah { width: clamp(140px, min(38vmin, 17vh), 300px); }
+.clock-mode .clock-time { font-size: clamp(2rem, min(7vmin, 6vh), 3.6rem); }
+.clock-mode .clock { gap: 2px; }
+.clock-mode .clock-date { font-size: clamp(0.9rem, 2.2vmin, 1.15rem); }
+/* The dial: as large as the screen allows, with room for the prayer names around it */
+.clock-mode .prayer-clock { width: min(84vw, 48vh, 640px); margin: clamp(4px, 1.5vh, 16px) auto; }
+.clock-mode .prayer-clock { order: 3; }
+.clock-mode .prayer-end-now { order: 4; }
+.clock-mode .prayer-next { order: 5; }
+.clock-mode .prayer-view { order: 6; }
+.clock-mode .start-btn { order: 7; margin-top: 0; }
+/* Narrow phones: keep the content below the language button, and a slightly smaller dial so it all fits */
+@media (max-width: 520px) {
+  .welcome-inner { padding-top: 64px; }
+  .clock-mode .prayer-clock { width: min(78vw, 40vh); }
+}
+/* Wide screens (landscape tablets, laptops, desktops): two columns, the dial on one side filling the height,
+   the Bismillah, time, dates, next prayer and "Tap to start" on the other */
+@media (min-aspect-ratio: 19/20) {
+  .clock-mode .welcome-inner {
+    width: min(96vw, 1400px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "bis dial" "time dial" "end dial" "next dial" "view dial" "start dial";
+    grid-template-rows: auto auto auto auto auto auto;
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    column-gap: clamp(24px, 5vw, 96px);
+    row-gap: clamp(8px, 2vh, 22px);
+  }
+  .clock-mode .bismillah { grid-area: bis; width: clamp(160px, min(30vw, 26vh), 380px); }
+  .clock-mode .clock { grid-area: time; }
+  .clock-mode .clock-time { font-size: clamp(2.4rem, min(8vw, 11vh), 5.4rem); }
+  .clock-mode .prayer-end-now { grid-area: end; }
+  .clock-mode .prayer-next { grid-area: next; }
+  .clock-mode .prayer-view { grid-area: view; }
+  .clock-mode .start-btn { grid-area: start; }
+  .clock-mode .prayer-clock { grid-area: dial; align-self: center; width: min(46vw, 74vh, 780px); margin: 0 clamp(20px, 3vw, 48px); }
+}
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
 .seg button { flex: 1; min-height: 46px; border: none; border-radius: 10px; background: none; color: var(--muted); font-weight: 600; }
