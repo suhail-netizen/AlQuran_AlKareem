@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v43';
+const VERSION = 'v44';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -18,7 +18,7 @@ const FILES = [
   './weather/', './weather/index.html', './weather/weather.css', './weather/weather.js', './weather/weather-core.js', './weather/icon.svg',
   './calendar/', './calendar/index.html', './calendar/calendar.css', './calendar/calendar.js', './calendar/moon.js', './calendar/moon.webp', './calendar/icon.svg',
   './calendar/vendor/astronomy.browser.min.js',
-  './radio/', './radio/index.html', './radio/radio.css', './radio/radio.js', './radio/radio-core.js', './radio/icon.svg',
+  './radio/', './radio/index.html', './radio/radio.css', './radio/radio.js', './radio/radio-core.js', './radio/icon.svg', './radio/vendor/hls.light.min.js',
   './credits/', './credits/index.html', './credits/credits.css', './credits/credits.js', './quran/tafsir/catalog.json',
 ];
 // Folders that belong to apps with their own service worker.
