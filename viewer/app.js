@@ -331,6 +331,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupOffline();
   setupTafsir();
   setupIdle();
+  setupFullScreen();
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', EN ? 'ar' : 'en'); } catch (e) { /* ignore */ }
     location.reload();               // the page number is kept in the #hash
@@ -498,7 +499,8 @@ function closeSheet() {
 
 function setupSheet() {
   $('sheet-close').addEventListener('click', closeSheet);
-  $('reader').addEventListener('click', () => { if (selected) closeSheet(); });
+  // A tap on the page closes the ayah sheet; with no sheet open, in full screen it shows or hides the bars.
+  $('reader').addEventListener('click', () => { if (selected) closeSheet(); else if (fullOn) toggleBars(); });
   $('ayah-copy').addEventListener('click', async () => {
     if (!selected) return;
     const { surah, ayah } = selected;
@@ -650,7 +652,8 @@ function setupKeyboard() {
       case 'End': goToPage(TOTAL_PAGES); break;
       case 'm': case 'M': drawerOpen() ? closeDrawer() : openDrawer(); break;
       case 'b': case 'B': $('bookmark-btn').click(); break;
-      case 'Escape': if (drawerOpen()) closeDrawer(); else if (selected) closeSheet(); break;
+      case 'z': case 'Z': setFullScreen(!fullOn); break;
+      case 'Escape': if (drawerOpen()) closeDrawer(); else if (selected) closeSheet(); else if (fullOn) setFullScreen(false); break;
       default: return;
     }
     e.preventDefault();
@@ -956,4 +959,94 @@ async function showTafsir() {
   body.dir = w.lang === 'ar' ? 'rtl' : 'ltr';
   body.textContent = data ? data[surah - 1][ayah - 1] : tx('تعذّرت قراءة الملف المحفوظ. احذفه ونزّله من جديد.', 'The saved file could not be read. Remove it and download it again.');
   credit.textContent = `${w.name[EN ? 'en' : 'ar']} · ${w.by[EN ? 'en' : 'ar']}`;
+}
+
+// ------------------------------------------------------------------
+// 10. Full-screen reading
+// ------------------------------------------------------------------
+// The "Full screen" button hides the header and the page strip so the Mushaf page fills the screen.
+// A single tap on the page shows them again over the page, and they hide by themselves after
+// BARS_HIDE_MS (not while the index, search or an ayah sheet is open, or while a finger is on them).
+// Swiping, long-pressing an ayah, search and tafsir work as usual. The choice is remembered on the
+// device (quran.fullscreen), so the reader opens in full screen next time too.
+// Where the browser allows it, the browser's own full screen (Fullscreen API) is used as well, so
+// its address bar and the system bars go too. In Fully Kiosk the app already fills the screen, so
+// hiding the app's own bars is what matters there.
+const BARS_HIDE_MS = 4000;
+let fullOn = false;
+let barsTimer = null;
+let browserFull = false;        // we asked the browser for full screen and it agreed
+
+function fullScreenElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+
+function requestBrowserFull() {
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req || fullScreenElement()) return;
+  try {
+    const r = req.call(el, { navigationUI: 'hide' });
+    if (r && r.then) r.then(() => { browserFull = true; }, () => { /* not allowed here: the app bars still hide */ });
+    else browserFull = true;
+  } catch (e) { /* ignore */ }
+}
+
+function exitBrowserFull() {
+  if (!browserFull) return;
+  browserFull = false;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit && fullScreenElement()) { try { const r = exit.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignore */ } }
+}
+
+function setFullScreen(on, fromUser = true) {
+  fullOn = on;
+  document.body.classList.toggle('full', on);
+  document.body.classList.remove('bars');
+  clearTimeout(barsTimer);
+  const btn = $('full-btn');
+  btn.setAttribute('aria-pressed', String(on));
+  $('full-label').textContent = on ? tx('إنهاء ملء الشاشة', 'Exit full screen') : tx('ملء الشاشة', 'Full screen');
+  btn.title = on ? tx('إنهاء ملء الشاشة (Z)', 'Exit full screen (Z)') : tx('ملء الشاشة (Z)', 'Full screen (Z)');
+  store('quran.fullscreen', on ? '1' : '0');
+  if (on) {
+    if (fromUser) requestBrowserFull();   // browsers only allow this straight after a tap or key
+    toast(tx('المس الصفحة لإظهار الأزرار', 'Tap the page to show the buttons'));
+  } else {
+    exitBrowserFull();
+  }
+}
+
+const panelOpen = () => drawerOpen() || $('search-panel').classList.contains('open') || !!selected ||
+  !$('help').hidden;
+
+function hideBarsLater() {
+  clearTimeout(barsTimer);
+  barsTimer = setTimeout(() => {
+    if (!fullOn) return;
+    if (panelOpen()) return hideBarsLater();
+    document.body.classList.remove('bars');
+  }, BARS_HIDE_MS);
+}
+
+function showBars() {
+  if (!fullOn) return;
+  document.body.classList.add('bars');
+  hideBarsLater();
+}
+
+function toggleBars() {
+  if (document.body.classList.contains('bars')) { clearTimeout(barsTimer); document.body.classList.remove('bars'); } else showBars();
+}
+
+function setupFullScreen() {
+  $('full-btn').addEventListener('click', () => setFullScreen(!fullOn));
+  // Using the bars keeps them up a little longer.
+  document.querySelectorAll('.app-bar, .nav-strip').forEach((bar) =>
+    bar.addEventListener('pointerdown', () => { if (fullOn) showBars(); }));
+  // Leaving the browser's full screen (Esc, Back) also leaves full-screen reading.
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => {
+    if (!fullScreenElement() && browserFull) { browserFull = false; if (fullOn) setFullScreen(false); }
+  }));
+  // Reopen the way the reader was left. The browser's own full screen needs a tap first, so only
+  // the app bars are hidden here (Fully Kiosk already fills the screen).
+  if (setting('quran.fullscreen') === '1') setFullScreen(true, false);
 }

@@ -648,3 +648,28 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
 .search-credits p { margin: 0; }
 html[dir="ltr"] .search-panel { right: auto; left: 0; transform: translateX(-105%); }
 html[dir="ltr"] .search-panel.open { transform: none; }
+
+/* Full-screen reading (app.js, section 10): body.full hides the header and the page strip so the page
+   fills the screen; body.full.bars shows them again over the page after a tap. */
+#full-btn .leave { display: none; }
+#full-btn[aria-pressed="true"] .enter { display: none; }
+#full-btn[aria-pressed="true"] .leave { display: inline; }
+body.full .app-bar,
+body.full .nav-strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+body.full .app-bar { top: 0; height: calc(var(--bar-h) + env(safe-area-inset-top)); transform: translateY(-100%); box-shadow: var(--shadow); }
+body.full .nav-strip { bottom: 0; height: calc(var(--strip-h) + env(safe-area-inset-bottom)); transform: translateY(100%); z-index: 10; box-shadow: var(--shadow); }
+body.full.bars .app-bar,
+body.full.bars .nav-strip { transform: none; opacity: 1; pointer-events: auto; }
+body.full .swiper-container { height: 100dvh; flex: none; }
+body.full .toast { top: 14px; }
+body.full.bars .toast { top: calc(var(--bar-h) + 14px); }
+@media (prefers-reduced-motion: reduce) {
+  body.full .app-bar, body.full .nav-strip { transition: none; }
+}

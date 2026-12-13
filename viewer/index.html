@@ -50,6 +50,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
         <span data-en="العربية" lang="en">English</span>
       </button>
+      <!-- Full-screen reading: hides the bars; a tap on the page brings them back (app.js, section 10) -->
+      <button id="full-btn" class="icon-btn labeled" title="ملء الشاشة (Z)" data-en-title="Full screen (Z)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="leave" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+        <span id="full-label">ملء الشاشة</span>
+      </button>
       <button id="bookmark-btn" class="icon-btn labeled" title="حفظ هذه الصفحة في المحفوظات (B)" data-en-title="Bookmark this page (B)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
         <span id="bookmark-label">حفظ الصفحة</span>
@@ -223,6 +228,7 @@
         <li><b>البحث:</b> زر «بحث» أعلى الشاشة يبحث في القرآن بكلمة أو بجذر أو باسم السورة ورقمها، ويعمل دون اتصال. اضغط على أي نتيجة للانتقال إلى صفحتها وآيتها.</li>
         <li><b>علامات الركوع وختم القرآن:</b> اختر من «الفهرس» بين لا شيء، أو علامات الركوع القياسية، أو علامات نهاية الصفحة (تجريبية)، أو علامات ختمة رمضان («الليلة» و«تراويح» و«تهجد»).</li>
         <li><b>التلوين الموضوعي:</b> ألوان الخلفية تميّز موضوعات الآيات، ويمكن إطفاؤها من مفتاح في «الفهرس» لقراءة صفحة بيضاء.</li>
+        <li><b>ملء الشاشة:</b> زر «ملء الشاشة» أعلى الشاشة يُخفي الأشرطة لتملأ الصفحة الشاشة. المس الصفحة لمسة واحدة لإظهار الأزرار، وتختفي وحدها بعد ثوانٍ. للخروج اضغط «إنهاء ملء الشاشة». يبقى التقليب بالسحب والضغط المطوّل على الآية كما هو.</li>
         <li><b>متابعة القراءة:</b> يفتح التطبيق دائمًا على آخر صفحة قرأتها.</li>
       </ul>
       <ul data-only="en" lang="en" dir="ltr">
@@ -233,6 +239,7 @@
         <li><b>Search:</b> the «Search» button at the top searches the Quran by word, by root, or by surah name or number, even offline. Tap a result to go to its page and ayah.</li>
         <li><b>Ruku and khatm markers:</b> choose in the «Index» between none, the standard ruku markers, the page-end markers (experimental), or the Ramadan khatm markers (night, Taraweeh and Tahajjud).</li>
         <li><b>Thematic colours:</b> the background colours mark the themes of the ayahs. Turn them off with the switch in the «Index» for a plain white page.</li>
+        <li><b>Full screen:</b> the «Full screen» button at the top hides the bars so the page fills the screen. Tap the page once to bring the buttons back; they hide again by themselves after a few seconds. Tap «Exit full screen» to leave. Swiping and pressing and holding an ayah work as usual.</li>
         <li><b>Continue reading:</b> the app always opens on the last page you read.</li>
       </ul>
       <div class="credits">
