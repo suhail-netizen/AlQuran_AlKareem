@@ -592,3 +592,31 @@ try { const u = JSON.parse(store.get('app.user', 'null')); if (u === 'skipped' |
 // The apps' Home button opens "./#menu": skip straight to the menu ("./#account": My account, from Credits and sources).
 show({ '#menu': 'menu', '#account': 'settings' }[location.hash] || 'welcome');
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+// The waqf logo drifts slowly around the welcome screen and bounces off the edges (about 25 px a second).
+// It runs only while the welcome screen is showing and the page is visible; with reduced motion it rests in the bottom corner.
+(function drift() {
+  const logo = $('welcome-logo'), screen = $('screen-welcome');
+  if (!logo || !screen) return;
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = 25;
+  let x = -1, y = -1, dx = SPEED * 0.8, dy = SPEED * 0.6, last = 0;
+  const bounds = () => ({ w: screen.clientWidth - logo.offsetWidth, h: screen.clientHeight - logo.offsetHeight });
+  const place = () => { logo.style.transform = `translate(${x}px, ${y}px)`; };
+  function rest() { const b = bounds(); x = Math.max(0, b.w - 24); y = Math.max(0, b.h - 24); place(); }
+  function step(t) {
+    const dt = last ? Math.min((t - last) / 1000, 0.1) : 0;
+    last = t;
+    if (screen.classList.contains('active') && !document.hidden) {
+      const b = bounds();
+      if (x < 0) { x = Math.random() * Math.max(0, b.w); y = b.h * (0.55 + Math.random() * 0.4); }
+      x += dx * dt; y += dy * dt;
+      if (x <= 0) { x = 0; dx = Math.abs(dx); } else if (x >= b.w) { x = Math.max(0, b.w); dx = -Math.abs(dx); }
+      if (y <= 0) { y = 0; dy = Math.abs(dy); } else if (y >= b.h) { y = Math.max(0, b.h); dy = -Math.abs(dy); }
+      place();
+    }
+    requestAnimationFrame(step);
+  }
+  if (still) { const go = () => logo.complete ? rest() : logo.addEventListener('load', rest, { once: true }); go(); addEventListener('resize', rest); }
+  else requestAnimationFrame(step);
+})();

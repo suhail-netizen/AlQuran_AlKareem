@@ -38,6 +38,8 @@
   <section id="screen-welcome" class="screen welcome active" aria-label="Welcome">
     <!-- Switches the welcome screen (and the rest of the start screen) between Arabic and English -->
     <button id="welcome-lang" class="lang-float" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="lang-other"></span></button>
+    <!-- Waqf Mutasami logo in gold, drifting slowly around the welcome screen behind everything (launcher.js: drift) -->
+    <img id="welcome-logo" class="welcome-logo" src="brand/logo-gold.svg" alt="" aria-hidden="true" draggable="false">
     <div class="welcome-inner">
       <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
@@ -61,8 +63,6 @@
         <span class="dot">·</span>
         <span lang="en" dir="ltr">Tap to start</span>
       </button>
-      <!-- Waqf Mutasami logo, floating in gold in the lower part of the welcome screen -->
-      <img class="welcome-logo" src="brand/logo-gold.svg" alt="وقف متسامي" draggable="false">
     </div>
   </section>
 

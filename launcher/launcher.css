@@ -55,19 +55,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
     url("brand/star-tile.svg") 50% 50% / clamp(56px, 9vmin, 90px) auto repeat,
     var(--green);
 }
-/* Floating waqf logo in brand gold, under "Tap to start"; drifts gently up and down */
+/* Waqf logo in brand gold drifting slowly around the whole welcome screen, behind the content and never in the
+   way of taps. launcher.js moves it; with reduced motion it rests in the bottom corner. */
 .welcome-logo {
-  display: block;
-  width: clamp(130px, 26vmin, 240px);
+  position: absolute; top: 0; left: 0; z-index: 0;
+  width: clamp(120px, 22vmin, 220px);
   height: auto;
-  margin-top: clamp(4px, 1.5vh, 16px);
-  opacity: 0.9;
+  opacity: 0.75;
   pointer-events: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
-  animation: logo-float 6s ease-in-out infinite;
+  will-change: transform;
 }
-@keyframes logo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .welcome-logo { animation: none; } }
+.welcome-inner { position: relative; z-index: 1; }
 .welcome-inner {
   margin: auto;
   width: min(92vw, 760px);
@@ -391,8 +390,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .prayer-clock { width: min(100%, 36vh); }
   .prayer-strip { gap: 4px; }
   .bismillah { width: clamp(170px, 36vmin, 320px); }
-  /* Short, wide screens have room at the sides, not below: float the logo in the lower corner */
-  .welcome-logo { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); inset-inline-end: calc(28px + env(safe-area-inset-right)); width: clamp(120px, 18vw, 220px); margin: 0; }
 }
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
