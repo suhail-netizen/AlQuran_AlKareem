@@ -74,8 +74,8 @@ const APPS = [
     icon: 'radio/icon.svg',
     name: { ar: 'الإذاعة', en: 'Radio' },
     desc: {
-      ar: 'إذاعات القرآن الكريم من السعودية وقطر وعُمان والأردن والشارقة، بث مباشر (تحتاج إلى الإنترنت)',
-      en: 'Live Quran radio from Saudi Arabia, Qatar, Oman, Jordan and Sharjah (needs the internet)',
+      ar: 'إذاعات القرآن الكريم من السعودية وعُمان والأردن والشارقة، بث مباشر (تحتاج إلى الإنترنت)',
+      en: 'Live Quran radio from Saudi Arabia, Oman, Jordan and Sharjah (needs the internet)',
     },
     // Shows the last station played under the tile.
     status: () => (window.Radio ? Radio.short(lang) : ''),

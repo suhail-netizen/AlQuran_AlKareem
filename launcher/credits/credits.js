@@ -146,12 +146,6 @@
         },
         {
           what: { ar: 'بث مباشر', en: 'Live broadcast' },
-          name: { ar: 'إذاعة القرآن الكريم من قطر، وإذاعة القرآن الكريم 2', en: 'Qatar Holy Quran Radio and Holy Quran Radio 2' },
-          by: { ar: 'المؤسسة القطرية للإعلام، البث العام على quranradio.qa', en: 'Qatar Media Corporation, public broadcast on quranradio.qa' },
-          link: 'https://quranradio.qa',
-        },
-        {
-          what: { ar: 'بث مباشر', en: 'Live broadcast' },
           name: { ar: 'إذاعة القرآن الكريم من سلطنة عُمان', en: 'Oman Holy Quran Radio' },
           by: { ar: 'وزارة الإعلام، سلطنة عُمان (منصة عين)', en: 'Ministry of Information, Sultanate of Oman (Ayn platform)' },
           link: 'https://ayn.om',
