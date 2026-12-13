@@ -5,7 +5,7 @@
 html, body { height: 100%; }
 body {
   font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
-  background: var(--cream);
+  background: var(--page-bg);
   color: var(--ink);
   display: flex;
   flex-direction: column;
