@@ -90,6 +90,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 420px) { .days li { grid-template-columns: minmax(4.5em, 1fr) 34px 2.6em 2.6em minmax(40px, 1.5fr) 2.6em; gap: 5px; font-size: 0.9rem; } }
 
 /* Data source */
+.card.source { border-color: var(--gold); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--gold-soft); }
 .src { display: grid; gap: 8px; }
 .src div { display: grid; grid-template-columns: minmax(9em, 1fr) 2.2fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .src div:last-child { border-bottom: none; }
