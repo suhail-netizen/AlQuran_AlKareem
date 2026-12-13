@@ -25,7 +25,7 @@ It is a static site with no backend: plain HTML, CSS and JavaScript, no framewor
 
 **Hosting.** Every push to `main` runs `.github/workflows/publish-reader.yml`. It runs `python viewer/build_pages.py` to generate the 604 reader pages (not stored in git), copies `launcher/` to the site root and `viewer/` to `/quran/` (without `*.py`), and deploys to GitHub Pages. The custom domain `app.mutasami.sa` is a DNS CNAME to `suhail-netizen.github.io`, set in the repo's Settings → Pages (Source: GitHub Actions). The main domain `mutasami.sa` is deliberately kept free for other use.
 
-**Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v40` and `v21`).
+**Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v48` and `v21`).
 
 **Shared state.** Apps talk to each other only through `localStorage` on the one origin: `app.lang` (ar/en), `app.kiosk`, `app.user`, `app.outbox`, `app.theme`, prayer settings, `quran.*` reader state. Shared colours are in `launcher/theme.css` and `launcher/theme.js`; every screen, the reader included, loads them.
 
@@ -170,6 +170,7 @@ This is a living document. Any change that alters how the system is built, hoste
 | Date | Change | PR |
 | --- | --- | --- |
 | 13 Dec 2026 | Document title names تسامى; the five Radio and Live TV change-log rows (#40–#44) moved out of the repo layout table into this log. Branded Word copies of this document and of the application description refreshed in OneDrive. | #48 |
+| 13 Dec 2026 | Welcome screen: the logo no longer sits behind the clock. It floats in brand gold under “Tap to start” (`.welcome-logo`, `brand/logo-gold.svg`, gentle up-and-down drift, off with reduced motion); on short wide screens it sits in the lower corner. Launcher service worker v48. | #47 |
 | 13 Dec 2026 | Qibla page in Prayer times: angle from north, distance to Makkah, sun and moon guide, yearly sun-over-the-Kaaba moments, live compass only when the device has one, plus a Compass check line; `prayer/#qibla`; Credits entry. Service worker v47. | #46 |
 | 13 Dec 2026 | New Live TV app (`/tv/`, menu tile after Radio): SBA Holy Quran TV (Makkah) and Prophetic Sunnah TV (Madinah) in our own player, from the Globecast distribution feeds (HLS, 480×384, about 0.4 GB/hour) through the bundled hls.js. Fully whitelist adds `cdn-globecast.akamaized.net`. Credits updated. Service worker v46. | #44 |
 | 13 Dec 2026 | Radio: both Qatar stations removed. Chrome stops their stream with a decode error (PIPELINE_ERROR_DECODE) about 2 s in, with or without hls.js, and they did not play on the tablet. Service worker v45. | #43 |
