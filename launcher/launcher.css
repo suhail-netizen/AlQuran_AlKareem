@@ -50,6 +50,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* No watermark behind the clock here: the logo floats in the lower part of the screen instead (.welcome-logo) */
 .welcome {
   cursor: pointer;
+  overflow-y: auto; /* last resort on very short windows: scroll rather than cut off "Tap to start" */
   background:
     radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.14), transparent 55%),
     url("brand/star-tile.svg") 50% 50% / clamp(56px, 9vmin, 90px) auto repeat,
@@ -74,11 +75,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 3.5vh, 40px);
+  gap: clamp(12px, 2.6vh, 36px);
+  /* Room under the brand band at the top, and under the button at the bottom */
+  padding: clamp(26px, 4.5vh, 52px) 0 clamp(18px, 3.5vh, 40px);
 }
 .bismillah {
   display: block;
-  width: clamp(190px, 46vmin, 420px);
+  width: clamp(160px, min(46vmin, 30vh), 420px);
   height: auto;
   pointer-events: none;
 }
@@ -141,7 +144,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Prayer clock (prototype): 24 hours on one dial */
 .prayer-cells[hidden], .prayer-clock[hidden] { display: none; }
-.prayer-clock { width: min(100%, 44vh, 520px); margin: 0 auto; }
+.prayer-clock { width: min(100%, 38vh, 520px); margin: 0 auto; }
 .prayer-view { align-self: center; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; background: rgba(255, 255, 255, 0.06); font-size: clamp(0.8rem, 1.9vmin, 0.95rem); }
 
 /* 0. Splash: the Waqf Mutasami logo fades in, then the welcome screen shows */
@@ -386,10 +389,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .set-confirm p { color: var(--danger); font-weight: 600; }
 .set-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 /* Short, wide screens: a smaller prayer clock so the welcome screen still fits */
-@media (max-height: 820px) and (min-aspect-ratio: 1/1) {
-  .prayer-clock { width: min(100%, 36vh); }
+/* Short screens (landscape tablets, laptops, desktop windows): a smaller prayer clock and Bismillah so the
+   whole welcome screen, "Tap to start" included, fits without scrolling */
+@media (max-height: 820px) {
+  .prayer-clock { width: min(100%, 32vh); }
   .prayer-strip { gap: 4px; }
-  .bismillah { width: clamp(170px, 36vmin, 320px); }
+  .bismillah { width: clamp(150px, min(40vmin, 28vh), 320px); }
+  .start-btn { padding: 12px 30px; }
 }
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
