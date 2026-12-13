@@ -162,11 +162,23 @@
           by: { ar: 'هيئة الشارقة للإذاعة والتلفزيون', en: 'Sharjah Broadcasting Authority' },
         },
         {
-          what: { ar: 'مشغّل البث', en: 'Stream player' },
+          what: { ar: 'مشغّل البث (الإذاعة والبث المباشر)', en: 'Stream player (Radio and Live TV)' },
           name: { ar: 'hls.js', en: 'hls.js' },
           by: { ar: 'Dailymotion والمساهمون', en: 'Dailymotion and contributors' },
           lic: { ar: 'ترخيص Apache 2.0', en: 'Apache License 2.0' },
           link: 'https://github.com/video-dev/hls.js',
+        },
+      ],
+    },
+    {
+      id: 'tv', icon: '../tv/icon.svg', name: { ar: 'البث المباشر', en: 'Live TV' },
+      items: [
+        {
+          what: { ar: 'بث مباشر', en: 'Live broadcast' },
+          name: { ar: 'قناة القرآن الكريم وقناة السنة النبوية', en: 'Holy Quran TV and Prophetic Sunnah TV' },
+          by: { ar: 'هيئة الإذاعة والتلفزيون السعودية، عبر شبكة التوزيع Globecast', en: 'Saudi Broadcasting Authority, through the Globecast distribution network' },
+          note: { ar: 'يحتاج البث إلى الإنترنت، ولا يُحفظ أي شيء منه على الجهاز.', en: 'Live TV needs the internet. Nothing of it is saved on the tablet.' },
+          link: 'https://aloula.sba.sa',
         },
       ],
     },
