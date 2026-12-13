@@ -4,7 +4,7 @@ As of 13 December 2026. Shared copy: https://claude.ai/artifact/3yuVdDxTtCnVPjDc
 
 ## Purpose, users and product rules
 
-The project is a set of offline-capable web apps for a fleet of 20–30 Android tablets, each locked into the app from boot. The centrepiece is the 604-page Madinah Mushaf with thematic colours; around it sit prayer times, a Hijri/Gregorian calendar, Quran radio, weather and a credits page. The app is called **تسامى (Tasāmā)**, “to rise and ascend”, from the same root as the endowment's name; the meaning is explained in both languages in My account → About the name. It is published under the Waqf Mutasami (وقف متسامي) endowment's identity.
+The project is a set of offline-capable web apps for a fleet of 20–30 Android tablets, each locked into the app from boot. The centrepiece is the 604-page Madinah Mushaf with thematic colours; around it sit prayer times, a Hijri/Gregorian calendar, Quran radio, weather and a credits page. The app is called **تسامى (Tasāmā)**, “transcend”, inspired by the hadith «اقرأ وارتقِ» (read and rise) and from the same root as the endowment's name; the meaning is explained in both languages in My account → About the name. It is published under the Waqf Mutasami (وقف متسامي) endowment's identity.
 
 **Code:** [github.com/suhail-netizen/AlQuran\_AlKareem](https://github.com/suhail-netizen/AlQuran_AlKareem) · **Live:** [app.mutasami.sa](https://app.mutasami.sa) · **Tablet Start URL:** `https://app.mutasami.sa/?kiosk=1`
 
@@ -25,7 +25,7 @@ It is a static site with no backend: plain HTML, CSS and JavaScript, no framewor
 
 **Hosting.** Every push to `main` runs `.github/workflows/publish-reader.yml`. It runs `python viewer/build_pages.py` to generate the 604 reader pages (not stored in git), copies `launcher/` to the site root and `viewer/` to `/quran/` (without `*.py`), and deploys to GitHub Pages. The custom domain `app.mutasami.sa` is a DNS CNAME to `suhail-netizen.github.io`, set in the repo's Settings → Pages (Source: GitHub Actions). The main domain `mutasami.sa` is deliberately kept free for other use.
 
-**Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v39` and `v21`).
+**Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v40` and `v21`).
 
 **Shared state.** Apps talk to each other only through `localStorage` on the one origin: `app.lang` (ar/en), `app.kiosk`, `app.user`, `app.outbox`, `app.theme`, prayer settings, `quran.*` reader state. Shared colours are in `launcher/theme.css` and `launcher/theme.js`; every screen, the reader included, loads them.
 
@@ -165,5 +165,5 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
-| 13 Dec 2026 | App named تسامى (Tasāmā): splash, menu heading, page title, installed app name; About the name card in My account; Cormorant latin-ext subset for the ā. Service workers v39 / v21. | #38 |
+| 13 Dec 2026 | App named تسامى (Tasāmā): splash, menu heading, page title, installed app name; About the name card in My account; Cormorant latin-ext subset for the ā. Name means “transcend” (hadith «اقرأ وارتقِ»). Service workers v40 / v21. | #38 |
 | 13 Dec 2026 | First version: purpose, architecture, apps, URL parameters, data, devices, deploy, conventions, open items. Added this change log and the PR template reminder. | #36 |
