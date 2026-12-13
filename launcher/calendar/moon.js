@@ -10,12 +10,12 @@
 
   // The 4 main phases, in Astronomy Engine's quarter order (0 new, 1 first quarter, 2 full, 3 last quarter).
   const QUARTERS = {
-    ar: ['المحاق (القمر الجديد)', 'التربيع الأول', 'البدر', 'التربيع الأخير'],
+    ar: ['المحاق', 'التربيع الأول', 'البدر', 'التربيع الثاني'],
     en: ['New moon', 'First quarter', 'Full moon', 'Last quarter'],
   };
   // In-between phases: after new, after first quarter, after full, after last quarter.
   const BETWEEN = {
-    ar: ['هلال متزايد', 'أحدب متزايد', 'أحدب متناقص', 'هلال متناقص'],
+    ar: ['الهلال المتزايد', 'الأحدب المتزايد', 'الأحدب المتناقص', 'الهلال المتناقص'],
     en: ['Waxing crescent', 'Waxing gibbous', 'Waning gibbous', 'Waning crescent'],
   };
 
