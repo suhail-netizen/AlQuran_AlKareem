@@ -157,3 +157,11 @@ Add `?kiosk=1` to try kiosk mode and `?kiosk=0` to leave it. Use browser dev too
 | Personal data | Names and emails are collected with consent; tablets keep them until Delete my data. | Write a short privacy notice; restrict who can open the sheet. |
 | Welcome screen redesign | The owner plans to redesign the first screen. | Wait for the owner's brief. |
 | Single maintainer access | The site, domain DNS, Fully Cloud and the Google Sheet sit on the owner's accounts. | Hand over access deliberately; record where each credential lives (not in the repo). |
+
+## Keeping this document current
+
+This is a living document. Any change that alters how the system is built, hosted, configured or run updates it in the same pull request: `docs/HANDOVER.md` in the repo, then the shared copy. The pull request template (`.github/pull_request_template.md`) asks for it. Add a row to the change log below, newest first.
+
+| Date | Change | PR |
+| --- | --- | --- |
+| 13 Dec 2026 | First version: purpose, architecture, apps, URL parameters, data, devices, deploy, conventions, open items. Added this change log and the PR template reminder. | #36 |
