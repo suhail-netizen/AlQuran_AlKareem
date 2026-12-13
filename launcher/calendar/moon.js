@@ -60,11 +60,12 @@
     return { rise: find(+1), set: find(-1) };
   }
 
-  // The Moon as an SVG: a dark disc with the lit part, as seen from the northern hemisphere
-  // (mirrored for the southern). size in px; cls is added to the <svg>.
+  // The Moon as an SVG: a real photo of the full Moon (moon.webp: NASA's Scientific Visualization Studio,
+  // Dial-A-Moon, public domain) with the unlit part in shadow, as seen from the northern hemisphere
+  // (turned round for the southern). The dark side keeps a faint earthshine. size in px; cls is added to the <svg>.
   let uid = 0;
   function svg(elong, size, opts = {}) {
-    const r = 48, c = 50, id = `mg${++uid}`;
+    const r = 48, c = 50, id = `mm${++uid}`;
     const e = ((elong % 360) + 360) % 360;
     const waxing = e < 180;
     const k = Math.cos((e * Math.PI) / 180);             // 1 new, 0 quarter, -1 full
@@ -72,17 +73,26 @@
     const gibbous = waxing ? e > 90 : e < 270;
     // Right half (lit side when waxing), then back up along the terminator.
     const lit = `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx} ${r} 0 0 ${gibbous ? 1 : 0} ${c} ${c - r}Z`;
-    let flip = !waxing;
-    if (opts.southern) flip = !flip;
-    const tf = flip ? ` transform="matrix(-1 0 0 1 ${2 * c} 0)"` : '';
-    const show = e > 2 && e < 358;                        // a bare dark disc right at new moon
+    const tf = !waxing ? ` transform="matrix(-1 0 0 1 ${2 * c} 0)"` : '';
+    const soft = size >= 60 ? 0.9 : 0.35;                 // a soft terminator, sharper on small icons
+    const turn = opts.southern ? ` transform="rotate(180 ${c} ${c})"` : '';
+    const img = `<image href="${IMG}" x="${c - r}" y="${c - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice"/>`;
     return `<svg class="moon ${opts.cls || ''}" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
-      <defs><radialGradient id="${id}" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#fbf3dc"/><stop offset="0.7" stop-color="#ecd59c"/><stop offset="1" stop-color="#d4ae62"/></radialGradient></defs>
-      <circle class="moon-dark" cx="${c}" cy="${c}" r="${r}"/>
-      ${show ? `<path d="${lit}" fill="url(#${id})"${tf}/>` : ''}
+      <defs>
+        <clipPath id="${id}c"><circle cx="${c}" cy="${c}" r="${r}"/></clipPath>
+        <filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${soft}"/></filter>
+        <mask id="${id}m"><path d="${lit}" fill="#fff"${tf} filter="url(#${id}b)"/></mask>
+      </defs>
+      <g clip-path="url(#${id}c)"${turn}>
+        <circle cx="${c}" cy="${c}" r="${r}" fill="#000"/>
+        <g class="moon-earthshine">${img}</g>
+        <g mask="url(#${id}m)">${img}</g>
+      </g>
       <circle class="moon-rim" cx="${c}" cy="${c}" r="${r}" fill="none"/>
     </svg>`;
   }
+  // The photo, next to this script (works from any page that loads moon.js).
+  const IMG = (document.currentScript && document.currentScript.src) ? new URL('moon.webp', document.currentScript.src).href : 'moon.webp';
 
   window.Moon = { at, quarters, name, riseSet, svg, QUARTERS, SYNODIC };
 })();

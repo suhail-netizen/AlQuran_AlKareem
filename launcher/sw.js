@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v32';
+const VERSION = 'v33';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -16,7 +16,7 @@ const FILES = [
   './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',
   './prayer/prayer-clock.js', './prayer/prayer-clock.css', './clock/', './clock/index.html', './clock/clock.css', './clock/clock.js', './clock/saver.js',
   './weather/', './weather/index.html', './weather/weather.css', './weather/weather.js', './weather/weather-core.js', './weather/icon.svg',
-  './calendar/', './calendar/index.html', './calendar/calendar.css', './calendar/calendar.js', './calendar/moon.js', './calendar/icon.svg',
+  './calendar/', './calendar/index.html', './calendar/calendar.css', './calendar/calendar.js', './calendar/moon.js', './calendar/moon.webp', './calendar/icon.svg',
   './calendar/vendor/astronomy.browser.min.js',
   './radio/', './radio/index.html', './radio/radio.css', './radio/radio.js', './radio/radio-core.js', './radio/icon.svg',
 ];
