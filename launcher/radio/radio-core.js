@@ -1,7 +1,9 @@
 // ------------------------------------------------------------------
 // Live Quran radio from official broadcasters. First the two channels of the Saudi Broadcasting
 // Authority (SBA), as played on radioplus.sba.sa: channel 4, Holy Quran Radio, and channel 1, Nida
-// Al-Islam Radio (public HLS, AAC, played natively). Then Qatar, Oman, Jordan and Sharjah. If SBA ever changes an address, its
+// Al-Islam Radio (public HLS, AAC, played natively). Then Oman, Jordan and Sharjah.
+// Qatar Quran Radio (quranradio.qa) was tried and removed (Dec 2026): Chrome stops it with a decode
+// error after about 2 seconds. If SBA ever changes an address, its
 // player looks them up at https://saudiradio.faulio.com/api/v1.1/channels/{sba}/player/audio
 // Used by the radio app and by the start screen (last station under the tile).
 // ------------------------------------------------------------------
@@ -22,19 +24,6 @@
       url: 'https://live.kwikmotion.com/sbrksanedaradiolive/ksanedaradio/playlist.m3u8',
       ar: 'إذاعة نداء الإسلام', en: 'Nida Al-Islam Radio',
       placeAr: 'السعودية', placeEn: 'Saudi Arabia',
-    },
-    {
-      // Qatar Media Corporation, as played on quranradio.qa. Packed-audio HLS: needs hls.js.
-      key: 'qa:1', hls: true,
-      url: 'https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8',
-      ar: 'إذاعة القرآن الكريم من قطر', en: 'Qatar Holy Quran Radio',
-      placeAr: 'قطر', placeEn: 'Qatar',
-    },
-    {
-      key: 'qa:2', hls: true,
-      url: 'https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8',
-      ar: 'إذاعة القرآن الكريم 2 من قطر', en: 'Qatar Holy Quran Radio 2',
-      placeAr: 'قطر', placeEn: 'Qatar',
     },
     {
       // Oman's Ministry of Information. Its server allows no CORS, so it stays on the native player.

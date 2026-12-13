@@ -1,5 +1,5 @@
-// Radio app: live Quran radio, SBA's two channels first, then Qatar, Oman, Jordan and Sharjah.
-// Stations are listed in radio-core.js. Streams marked hls: true play through hls.js (vendor/).
+// Radio app: live Quran radio, SBA's two channels first, then Oman, Jordan and Sharjah.
+// Stations are listed in radio-core.js. Streams marked hls: true (Jordan) play through hls.js (vendor/).
 // Sources are named on the Credits and sources page (../credits/).
 // Language and kiosk mode come from the start screen. Saved on the tablet (removed only by
 // "Delete my data"): 'radio.last' (last station played) and 'radio.volume'.
