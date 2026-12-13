@@ -16,8 +16,8 @@
     ar: {
       title: 'التقويم', home: 'الرئيسية', tabMonth: 'الشهر', tabMoon: 'القمر', tabConvert: 'تحويل التاريخ',
       hijriMonth: 'شهر هجري', gregMonth: 'شهر ميلادي', today: 'اليوم', ah: 'هـ',
-      lit: 'نسبة الإضاءة', age: 'عمر القمر', moonrise: 'شروق القمر', moonset: 'غروب القمر', days: (n) => `${n} يوم`,
-      none: 'لا يوجد', backToToday: 'العودة إلى اليوم', nextPhases: 'أطوار القمر القادمة', todayWord: 'اليوم',
+      lit: 'نسبة الإضاءة', age: 'عمر القمر', moonrise: 'طلوع القمر', moonset: 'غروب القمر', days: (n) => `${n} يوم`,
+      none: 'لا يوجد', backToToday: 'العودة إلى اليوم', nextPhases: 'أطوار القمر المقبلة', todayWord: 'اليوم',
       moonNote: 'تُحسب أطوار القمر على الجهاز دون إنترنت (Astronomy Engine). صورة القمر: استوديو التصوير العلمي في ناسا (NASA SVS، ملكية عامة). بداية الشهر الهجري تتبع التقويم المختار، وقد تختلف عن رؤية الهلال.',
       fromGreg: 'من ميلادي إلى هجري', fromHijri: 'من هجري إلى ميلادي', day: 'اليوم', month: 'الشهر', year: 'السنة',
       useToday: 'تاريخ اليوم', showInCalendar: 'عرض في التقويم', change: 'تغيير',
@@ -71,7 +71,7 @@
   const GREG_SHORT = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(`${AR ? 'ar-SA' : 'en-GB'}-u-ca-gregory-nu-latn`, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2001, i, 15))));
   const HIJRI_MONTHS = AR ? P.HIJRI_MONTHS.ar : P.HIJRI_MONTHS.en;
   const HIJRI_SHORT = AR ? P.HIJRI_MONTHS.ar : P.HIJRI_MONTHS.enShort;
-  const WEEK_SHORT = AR ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const WEEK_SHORT = AR ? ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const WEEK_LONG = AR ? P.WEEKDAYS.ar : P.WEEKDAYS.en;
   const comma = AR ? '، ' : ', ';
   const hijriLong = (h) => `${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} ${T.ah}`;
