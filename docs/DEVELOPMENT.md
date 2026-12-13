@@ -1,4 +1,4 @@
-# Quran kiosk tablet app: engineer handover
+# Quran kiosk tablet app: development document
 
 As of 13 December 2026. Shared copy: https://claude.ai/artifact/3yuVdDxTtCnVPjDcMGrjrS (the repo copy is the one to keep current).
 
@@ -141,7 +141,7 @@ Add `?kiosk=1` to try kiosk mode and `?kiosk=0` to leave it. Use browser dev too
 - **Branches.** Merged feature branches are not deleted automatically (24 remain on GitHub). Suggest turning on Settings → General → Automatically delete head branches, then deleting the old ones. All but one are fully merged. `language-switch` holds one unmerged commit (“Use Western digits…”) that was superseded by PR #6; it can be deleted.
 - **Style.** Plain JavaScript files per app, no bundler, no runtime dependencies from other servers. Third-party libraries are vendored with their licence file next to them (`vendor/`). Comments at the top of each file explain its settings; keep them current.
 - **Every change checks:** both languages, light and dark, phone and tablet widths and landscape, Western digits, kiosk mode, the service-worker file lists and versions, and a Credits entry for any new source.
-- **Documentation.** `README.md` is the feature reference; `docs/HANDOVER.md` (this document) is the orientation guide.
+- **Documentation.** `README.md` is the feature reference; `docs/DEVELOPMENT.md` (this document) is the development guide.
 
 ## Open items and risks
 
@@ -160,8 +160,9 @@ Add `?kiosk=1` to try kiosk mode and `?kiosk=0` to leave it. Use browser dev too
 
 ## Keeping this document current
 
-This is a living document. Any change that alters how the system is built, hosted, configured or run updates it in the same pull request: `docs/HANDOVER.md` in the repo, then the shared copy. The pull request template (`.github/pull_request_template.md`) asks for it. Add a row to the change log below, newest first.
+This is a living document. Any change that alters how the system is built, hosted, configured or run updates it in the same pull request: `docs/DEVELOPMENT.md` in the repo, then the shared copy. The pull request template (`.github/pull_request_template.md`) asks for it. Add a row to the change log below, newest first.
 
 | Date | Change | PR |
 | --- | --- | --- |
 | 13 Dec 2026 | First version: purpose, architecture, apps, URL parameters, data, devices, deploy, conventions, open items. Added this change log and the PR template reminder. | #36 |
+| 13 Dec 2026 | Renamed to "development document"; the repo file is now docs/DEVELOPMENT.md. | #37 |
