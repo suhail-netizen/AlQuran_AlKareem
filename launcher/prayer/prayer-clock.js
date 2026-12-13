@@ -1,7 +1,8 @@
 // ------------------------------------------------------------------
 // Prayer clock: today's prayer times on a 24-hour dial (one turn a day), 00:00 at the top.
-// Green ticks with labels: the five prayers. Blue ticks: when Fajr, Maghrib and Isha end (sunrise,
-// red twilight, midnight). Each prayer's time is a soft pie slice from the centre; the gold hand is the time now in the prayer city.
+// Short ticks inside the rim, where the slices meet: green where the five prayers start (labelled
+// outside), blue where Fajr, Maghrib and Isha end (sunrise, red twilight, midnight). Time marks sit
+// outside the rim: hours, longer every 3 hours, and minor marks every 15 minutes. Each prayer's time is a soft pie slice from the centre; the gold hand is the time now in the prayer city.
 // Used by the welcome screen and the screensaver page (clock/). Styles: prayer/prayer-clock.css. Needs prayer-core.js.
 // ------------------------------------------------------------------
 (function () {
@@ -38,14 +39,19 @@
     const now = n.current === p && b > at;
     svg += `<path class="pk-slice pk-${p}${now ? ' now' : ''}" d="M${C},${C} L${f(x1)},${f(y1)} A${R},${R} 0 ${span > 12 ? 1 : 0} 1 ${f(x2)},${f(y2)} Z"/>`;
   }
-  // Hour marks; numbers every 3 hours (0-23, Western digits).
-  for (let h = 0; h < 24; h++) svg += line(h, h % 3 ? R - 8 : R - 14, R, h % 3 ? 'pk-min' : 'pk-hour');
-  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R - 30); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
-  // End times (blue), then prayers (green, labelled outside the dial).
-  for (const p of Object.keys(P.END_OF)) { const e = t[P.END_OF[p]]; if (e) svg += line(hourOf(e), R - 8, R + 8, 'pk-end'); }
+  // Time marks on the outside of the rim: every hour, longer every 3 hours, and minor marks every 15 minutes.
+  for (let q = 0; q < 96; q++) {
+    const h = q / 4;
+    if (q % 4) svg += line(h, R, R + 5, 'pk-quarter');
+    else svg += line(h, R, h % 3 ? R + 9 : R + 13, h % 3 ? 'pk-min' : 'pk-hour');
+  }
+  // Numbers every 3 hours (0-23, Western digits), inside the dial.
+  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R - 34); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
+  // Short ticks inside the rim where the slices meet: end times (blue), then prayers (green, labelled outside the dial).
+  for (const p of Object.keys(P.END_OF)) { const e = t[P.END_OF[p]]; if (e) svg += line(hourOf(e), R - 16, R - 1, 'pk-end'); }
   for (const p of P.LIST) {
     const h = hourOf(t[p]);
-    svg += line(h, R - 8, R + 8, 'pk-prayer' + (p === n.next ? ' next' : ''));
+    svg += line(h, R - 16, R - 1, 'pk-prayer' + (p === n.next ? ' next' : ''));
     const [x, y] = pt(h, R + 38);
     const time = P.formatTime(t[p], L, s);
     svg += `<text class="pk-label${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y - 8)}">${esc(P.NAMES[L][p])}</text>`;
