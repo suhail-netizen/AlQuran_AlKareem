@@ -222,7 +222,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 4. Apps menu */
 .bar-group { display: flex; gap: 4px; flex: none; }
 @media (max-width: 520px) { .bar-btn { min-width: 64px; padding: 4px 6px; } }
-.menu { background: url("brand/logo-watermark.svg") 50% calc(100% - 3vh) / min(70vw, 520px) auto no-repeat, var(--page-bg); color: var(--ink); }
+.menu { background: url("brand/logo-watermark-cream.svg") 50% calc(100% - 3vh) / min(70vw, 520px) auto no-repeat, var(--page-bg); color: var(--ink); }
+/* The logo clears the star pattern behind it and is drawn in a contrasting colour, so it stays visible */
+:root[data-theme="dark"] .menu { background-image: url("brand/logo-watermark-darkpage.svg"), var(--page-pattern); }
 /* See-through tiles and cards, so the pattern and watermark show behind them */
 :root { --glass: rgba(252, 250, 245, 0.62); }
 :root[data-theme="dark"] { --glass: rgba(23, 39, 32, 0.6); }
