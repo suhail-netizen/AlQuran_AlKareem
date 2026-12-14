@@ -38,6 +38,8 @@
   <section id="screen-welcome" class="screen welcome active" aria-label="Welcome">
     <!-- Switches the welcome screen (and the rest of the start screen) between Arabic and English -->
     <button id="welcome-lang" class="lang-float" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="lang-other"></span></button>
+    <!-- Waqf Mutasami logo in gold, drifting slowly around the welcome screen behind everything (launcher.js: drift) -->
+    <img id="welcome-logo" class="welcome-logo" src="brand/logo-gold.svg" alt="" aria-hidden="true" draggable="false">
     <div class="welcome-inner">
       <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
@@ -46,23 +48,17 @@
         <div id="clock-hijri" class="clock-date" lang="ar" dir="rtl"></div>
         <div id="clock-greg" class="clock-date small" lang="ar" dir="rtl"></div>
       </div>
-      <!-- Prayer times (prayer/prayer-core.js): next prayer and today's times -->
+      <!-- Today's prayer times (prayer/prayer-core.js), shown in turn as a list and as a 24-hour clock in the same
+           place, every 7 seconds (?cycle=N sets the seconds; ?cycle=0 keeps the clock) -->
       <div id="prayer-strip" class="prayer-strip" lang="ar" dir="rtl" hidden>
-        <!-- When the current prayer's time ends (if one is running), then the next prayer -->
-        <div id="pn-end" class="prayer-end-now"></div>
-        <div class="prayer-next"><span id="pn-label">الصلاة القادمة</span> <b id="pn-name"></b> <span id="pn-time"></span></div>
         <ol id="prayer-cells" class="prayer-cells"></ol>
-        <!-- Prototype: the same times on a 24-hour clock (one turn a day); the button switches clock / list -->
-        <div id="prayer-clock" class="prayer-clock" hidden></div>
-        <button id="prayer-view" class="prayer-view" type="button"></button>
+        <div id="prayer-clock" class="prayer-clock"></div>
       </div>
       <button id="welcome-start" class="start-btn" type="button">
         <span lang="ar" dir="rtl">اضغط للبدء</span>
         <span class="dot">·</span>
         <span lang="en" dir="ltr">Tap to start</span>
       </button>
-      <!-- Waqf Mutasami logo, floating in gold in the lower part of the welcome screen -->
-      <img class="welcome-logo" src="brand/logo-gold.svg" alt="وقف متسامي" draggable="false">
     </div>
   </section>
 
