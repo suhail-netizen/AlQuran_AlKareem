@@ -173,7 +173,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
-| 14 Dec 2026 | Prayer-time alert choices easier to find: an Alerts (bell) button in the Prayer times header, the choices now first in Settings in a gold box, `prayer/#alerts`. Launcher service worker v57. | #PR |
+| 14 Dec 2026 | Prayer-time alert choices easier to find: an Alerts (bell) button in the Prayer times header, the choices now first in Settings in a gold box, `prayer/#alerts`. Launcher service worker v57. | #57 |
 | 14 Dec 2026 | Prayer-time alerts: a banner on every screen (reader and screensaver included) and a short self-made chime when each prayer's time comes in; per-prayer choice (alert and chime / alert only / none) in Prayer times settings with a Try button; `alerts` Start URL preset; Fully Autoplay audio setting added to the device steps. Service workers v56 / v22. | #56 |
 | 14 Dec 2026 | Welcome screen: the four time and date lines are now sized in proportion instead of to equal width (the day name had become larger than the time): time largest (70% of `--clock-size`), day 45%, both dates 34%; no هـ / AH after the Hijri year; Arabic lines get slightly more line height; the two dates line up in day | month | year columns sized to the longest month name; a fifth gold line shows the current weather (icon, temperature, conditions). `fitClock()` removed. Launcher service worker v55. | #55 |
 | 14 Dec 2026 | Welcome screen: time, day, Hijri date and Gregorian date each on their own line, all the same width (each line's type is scaled to fill the block, `fitClock()`); the day is no longer part of the Hijri line. Launcher service worker v53. | #54 |
