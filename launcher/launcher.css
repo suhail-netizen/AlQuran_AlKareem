@@ -92,6 +92,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock-time { font-size: calc(var(--clock-size) * 0.7); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .clock-day { font-size: calc(var(--clock-size) * 0.45); font-weight: 600; }
 .clock-date { font-size: calc(var(--clock-size) * 0.34); opacity: 0.88; }
+/* Arabic letters reach further above and below the line (dots, descenders like ي ن م), so the same line height
+   looks tighter than in English: give the Arabic lines more room so the gaps look the same in both languages */
+:root[lang="ar"] .clock-time { line-height: 1.2; }
+:root[lang="ar"] .clock-day, :root[lang="ar"] .clock-date { line-height: 1.42; }
 
 .start-btn {
   margin-top: 8px;
