@@ -184,7 +184,6 @@ let current = 'welcome';
 function show(name) {
   current = name;
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
-  if (name === 'welcome') fitClock();   // the dates can only be measured while the screen shows
   if (name === 'lang') {
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('last', b.dataset.lang === lang));
   }
@@ -193,6 +192,7 @@ function show(name) {
     // A new forecast only if the saved one is 30+ minutes old; then the weather tile updates.
     if (window.Weather) Weather.load().then(refreshOffline).catch(() => {});
   }
+  if (name === 'welcome') sizeMonthColumn();   // measured only while the welcome screen shows
   if (name === 'welcome' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (name === 'settings') showSettings();
   if (name === 'email') startEmail();
@@ -213,12 +213,13 @@ function setLang(l) {
     el.lang = l === 'ar' ? 'en' : 'ar';
   });
   // The welcome screen's dates and prayer list follow the language too.
-  for (const id of ['clock-day', 'clock-hijri', 'clock-greg', 'prayer-strip']) {
+  for (const id of ['clock-day', 'clock-dates', 'clock-weather', 'prayer-strip']) {
     const el = $(id);
     if (el) { el.lang = l; el.dir = l === 'ar' ? 'rtl' : 'ltr'; }
   }
   renderApps();
   if (typeof tick === 'function' && $('clock-time')) tick();
+  if (typeof sizeMonthColumn === 'function') sizeMonthColumn();
 }
 
 function toggleLang() {
@@ -458,23 +459,48 @@ async function sendStatus() {
   });
 }
 
-// ---- Clock and dates on the welcome screen ----
-// Sizes the time, day and both dates so that each line exactly fills the width of the .clock block (launcher.css),
-// giving four lines of the same width. Measured at a reference size, then scaled; runs on every tick, on resize and
-// once the fonts have loaded.
-function fitClock() {
-  const box = document.querySelector('#screen-welcome .clock');
-  if (!box || !box.offsetParent) return;   // not on screen
-  const width = box.clientWidth;
-  for (const span of box.querySelectorAll('.clock-line > span')) {
-    if (!span.textContent) continue;
-    span.style.fontSize = '100px';
-    const w = span.getBoundingClientRect().width;
-    if (w > 0) span.style.fontSize = `${(100 * width / w).toFixed(2)}px`;
-  }
+// ---- Current weather, the fifth line under the dates on the welcome screen ----
+// Uses the weather app's saved forecast for the prayer city (weather-core.js): icon, temperature and conditions,
+// e.g. "☀ 24° · صحو". Hidden when there is no forecast yet (first start offline). Weather.load() only goes online
+// when the saved forecast is 30+ minutes old.
+function showWeatherLine() {
+  const line = $('clock-weather-line');
+  if (!line) return;
+  const c = window.Weather && window.Prayer ? Weather.forPlace() : null;
+  if (!c || !c.data || !c.data.current) { line.hidden = true; return; }
+  const cur = c.data.current;
+  const span = $('clock-weather');
+  span.innerHTML = Weather.icon(cur.weather_code, cur.is_day !== 0);
+  span.append(`${Math.round(cur.temperature_2m)}° · ${Weather.text(cur.weather_code, lang)}`);
+  line.hidden = false;
 }
-addEventListener('resize', fitClock);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitClock);
+function refreshWeatherLine() {
+  showWeatherLine();
+  if (window.Weather && window.Prayer) Weather.load().then(showWeatherLine).catch(() => {});
+}
+
+// ---- Clock and dates on the welcome screen ----
+// The two dates are a grid of day | month | year. The month column is set to the widest of all Hijri and Gregorian
+// month names in the chosen language (in em, so it scales with the text), so both rows line up like a table and the
+// layout does not shift from month to month. Measured once per language and again when the fonts have loaded.
+function sizeMonthColumn() {
+  const box = $('clock-dates');
+  if (!box) return;
+  const greg = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i, 15))));
+  const hijri = window.Prayer ? Prayer.HIJRI_MONTHS[lang === 'ar' ? 'ar' : 'en'] : [];
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+  box.appendChild(probe);
+  let widest = 0;
+  for (const name of [...greg, ...hijri]) { probe.textContent = name; widest = Math.max(widest, probe.getBoundingClientRect().width); }
+  const em = parseFloat(getComputedStyle(box).fontSize);
+  probe.remove();
+  if (widest > 0 && em > 0) box.style.setProperty('--month-w', `${(widest / em + 0.05).toFixed(3)}em`);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeMonthColumn);
+function setDates(h, g) {
+  ['d', 'm', 'y'].forEach((k, i) => { $(`clock-hijri-${k}`).textContent = h[i]; $(`clock-greg-${k}`).textContent = g[i]; });
+}
 
 function tick() {
   const now = new Date();
@@ -482,9 +508,9 @@ function tick() {
   $('clock-time').textContent = fmt(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
     $('clock-day').textContent = fmt('ar-SA', { weekday: 'long' });
-    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
-    $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
-    fitClock();
+    const h = (o) => fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', o).replace(/\s*هـ$/, '');
+    const g = (o) => fmt('ar-SA-u-ca-gregory-nu-latn', o);
+    setDates([h({ day: 'numeric' }), h({ month: 'long' }), h({ year: 'numeric' })], [g({ day: 'numeric' }), g({ month: 'long' }), g({ year: 'numeric' })]);
     return;
   }
   try {
@@ -497,8 +523,11 @@ function tick() {
     const L = lang;
     // The day is its own line. It follows the Hijri date, so with "day starts at Maghrib" it turns over at Maghrib too.
     $('clock-day').textContent = Prayer.hijriNow(now, L, { weekday: 'long' }).replace(/[،,]\s*$/, '');
-    $('clock-hijri').textContent = Prayer.hijriNow(now, L, { day: 'numeric', month: 'long', year: 'numeric' });
-    $('clock-greg').textContent = Prayer.gregText(now, L);
+    // Day, month and year in their own columns; no هـ / AH after the Hijri year (Suhail's wish).
+    const h = (o) => Prayer.hijriNow(now, L, o).replace(/\s*(هـ|AH)$/, '');
+    const g = (o) => Prayer.gregText(now, L, o);
+    setDates([h({ day: 'numeric' }), h({ month: 'long' }), h({ year: 'numeric' })], [g({ day: 'numeric' }), g({ month: 'long' }), g({ year: 'numeric' })]);
+    showWeatherLine();
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
     // The running prayer's end is counted down in its row of the list (after Isha the list shows tomorrow).
@@ -533,7 +562,6 @@ function tick() {
     showPrayerTurn();
     $('prayer-strip').hidden = false;
   } catch (e) { $('prayer-strip').hidden = true; $('screen-welcome').classList.remove('clock-mode'); }
-  fitClock();
 }
 
 // Welcome screen: the prayer clock and the list of times take turns every PRAYER_CYCLE seconds
@@ -613,6 +641,8 @@ window.addEventListener('pageshow', (e) => {
 setLang(lang);
 tick();
 setInterval(tick, 15000);
+refreshWeatherLine();
+setInterval(refreshWeatherLine, 10 * 60000);   // fetches only when the saved forecast is 30+ minutes old
 setupOffline();
 readDevice().then((d) => { deviceInfo = d; }).catch(() => {});
 setTimeout(sendStatus, 20000);                 // after the page settles (and the Mushaf count is known)

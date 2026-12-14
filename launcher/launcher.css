@@ -85,14 +85,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: auto;
   pointer-events: none;
 }
-/* Time, day, Hijri date, Gregorian date: one per line, all the same width. The width is set here; launcher.js
-   (fitClock) sizes each line's text to fill it, so a short line such as the day gets larger type. */
-.clock { display: flex; flex-direction: column; align-items: center; gap: 0; width: clamp(200px, min(62vw, 34vh), 380px); }
-.clock-line { width: 100%; white-space: nowrap; line-height: 1.12; overflow: visible; }
-.clock-line > span { display: inline-block; font-size: 1.4rem; }
-.clock-time { font-weight: 300; font-variant-numeric: tabular-nums; }
-.clock-day { font-weight: 600; }
-.clock-date { opacity: 0.88; }
+/* Time, day, Hijri date, Gregorian date: one per line, centred, in proportion. The time sets the size
+   (--clock-size, changed per layout below): the time is 70% of it, the day 45% and both dates 34%, so the time leads. */
+.clock { display: flex; flex-direction: column; align-items: center; gap: 0; --clock-size: clamp(2.6rem, 9vmin, 5rem); }
+.clock-line { white-space: nowrap; line-height: 1.25; }
+.clock-time { font-size: calc(var(--clock-size) * 0.7); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.clock-day { font-size: calc(var(--clock-size) * 0.45); font-weight: 600; }
+/* The two dates: a three-column grid (day | month | year) shared by both rows; --month-w is the widest month name
+   in the chosen language, measured in em by launcher.js (sizeMonthColumn) */
+.clock-dates {
+  display: grid; grid-template-columns: auto var(--month-w, auto) auto; column-gap: 0.4em; align-items: baseline;
+  font-size: calc(var(--clock-size) * 0.34); line-height: 1.25; opacity: 0.88; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.clock-dates .cd-d { justify-self: end; }
+.clock-dates .cd-m { justify-self: center; }
+.clock-dates .cd-y { justify-self: start; }
+/* Arabic letters reach further above and below the line (dots, descenders like ي ن م), so the same line height
+   looks tighter than in English: give the Arabic lines more room so the gaps look the same in both languages */
+:root[lang="ar"] .clock-time { line-height: 1.2; }
+:root[lang="ar"] .clock-day, :root[lang="ar"] .clock-dates, :root[lang="ar"] .clock-weather { line-height: 1.42; }
+/* Fifth line: current weather in gold, same size as the dates, with a small line icon in the same gold */
+.clock-weather { font-size: calc(var(--clock-size) * 0.34); color: var(--gold); display: inline-flex !important; align-items: center; gap: 0.35em; }
+.clock-weather .wx-icon { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.clock-weather .wx-icon * { stroke: currentColor; fill: none; }
+.clock-weather .wx-snow { fill: currentColor; }
 
 .start-btn {
   margin-top: 8px;
@@ -402,7 +418,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .start-btn { max-width: 100%; flex-wrap: wrap; justify-content: center; }
 .clock-mode .welcome-inner { gap: clamp(10px, 2.2vh, 28px); }
 .clock-mode .bismillah { width: clamp(140px, min(38vmin, 17vh), 300px); }
-.clock-mode .clock { width: clamp(160px, min(52vw, 20vh), 320px); }
+.clock-mode .clock { --clock-size: clamp(2.4rem, min(11vw, 6.5vh), 4.6rem); }
 .clock-mode .prayer-strip { display: grid; place-items: center; }
 .clock-mode .prayer-strip > * { grid-area: 1 / 1; transition: opacity 0.8s ease, visibility 0.8s; }
 .clock-mode .prayer-strip > .off { opacity: 0; visibility: hidden; }
@@ -433,7 +449,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     row-gap: clamp(16px, 4vh, 44px);
   }
   .clock-mode .bismillah { grid-area: bis; width: clamp(160px, min(30vw, 26vh), 380px); }
-  .clock-mode .clock { grid-area: time; width: clamp(200px, min(30vw, 40vh), 420px); }
+  .clock-mode .clock { grid-area: time; --clock-size: clamp(2.6rem, min(8vw, 12vh), 6rem); }
   .clock-mode .start-btn { grid-area: start; }
   .clock-mode .prayer-strip { grid-area: slot; width: min(46vw, 76vh, 800px); }
   .clock-mode .prayer-clock { width: 100%; margin: 0; padding: 0 clamp(20px, 3vw, 48px); }
