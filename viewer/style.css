@@ -19,8 +19,22 @@
 :root[data-theme="dark"] {
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
-/* Dark look: dim the Mushaf page a little so it doesn't glare (the artwork itself is unchanged) */
-:root[data-theme="dark"] .page-host { filter: brightness(0.85) sepia(0.08); }
+/* Dark look: the Mushaf pages turn black and white (black paper, light text), with the thematic colours as deep shades;
+   the frame keeps the waqf green and gold. The page CSS in app.js (PAGE_EXTRA_CSS) reads these. */
+:root[data-theme="dark"] .page-host {
+  --mushaf-paper: #000;
+  --mushaf-ink: #ececec;
+  --mushaf-img-filter: invert(1) hue-rotate(180deg);
+  --mushaf-title-bg: #000;
+  --mushaf-tint-blend: normal;
+  --mushaf-text-position: relative;
+  --tint-teal: #214040;
+  --tint-blue: #212f40;
+  --tint-green: #264021;
+  --tint-purple: #3e2140;
+  --tint-brown: #403121;
+  --tint-red: #402121;
+}
 
 * {
   box-sizing: border-box;
