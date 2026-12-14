@@ -43,8 +43,8 @@
     <div class="welcome-inner">
       <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
-      <!-- Time, day, Hijri date and Gregorian date, one per line. Each line's text is sized to fill the block's width, so
-           all four lines are equally wide (launcher.js: fitClock; the width is set in launcher.css on .clock) -->
+      <!-- Time, day, Hijri date and Gregorian date, one per line, in proportion: the time largest, then the day, then
+           both dates at the same size (launcher.css: --clock-size on .clock) -->
       <div class="clock">
         <div class="clock-line"><span id="clock-time" class="clock-time" dir="ltr"></span></div>
         <div class="clock-line"><span id="clock-day" class="clock-day" lang="ar" dir="rtl"></span></div>

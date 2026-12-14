@@ -184,7 +184,6 @@ let current = 'welcome';
 function show(name) {
   current = name;
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
-  if (name === 'welcome') fitClock();   // the dates can only be measured while the screen shows
   if (name === 'lang') {
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('last', b.dataset.lang === lang));
   }
@@ -459,23 +458,6 @@ async function sendStatus() {
 }
 
 // ---- Clock and dates on the welcome screen ----
-// Sizes the time, day and both dates so that each line exactly fills the width of the .clock block (launcher.css),
-// giving four lines of the same width. Measured at a reference size, then scaled; runs on every tick, on resize and
-// once the fonts have loaded.
-function fitClock() {
-  const box = document.querySelector('#screen-welcome .clock');
-  if (!box || !box.offsetParent) return;   // not on screen
-  const width = box.clientWidth;
-  for (const span of box.querySelectorAll('.clock-line > span')) {
-    if (!span.textContent) continue;
-    span.style.fontSize = '100px';
-    const w = span.getBoundingClientRect().width;
-    if (w > 0) span.style.fontSize = `${(100 * width / w).toFixed(2)}px`;
-  }
-}
-addEventListener('resize', fitClock);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitClock);
-
 function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
@@ -484,7 +466,6 @@ function tick() {
     $('clock-day').textContent = fmt('ar-SA', { weekday: 'long' });
     $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
     $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
-    fitClock();
     return;
   }
   try {
@@ -533,7 +514,6 @@ function tick() {
     showPrayerTurn();
     $('prayer-strip').hidden = false;
   } catch (e) { $('prayer-strip').hidden = true; $('screen-welcome').classList.remove('clock-mode'); }
-  fitClock();
 }
 
 // Welcome screen: the prayer clock and the list of times take turns every PRAYER_CYCLE seconds
