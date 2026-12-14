@@ -15,7 +15,7 @@ Rules the owner has set, which every change must keep:
 - **Western digits (0–9) everywhere**, in Arabic too. The only exceptions are the Mushaf artwork and ayah-end markers.
 - **Any screen size.** The Redmi Pad 2 is only the test tablet; layouts must work on phones and landscape too.
 - **App name:** «تسامى» in Arabic, “Tasāmā” in English (“Tasama” where the ā can't be shown). It is on the splash under the waqf logo, as the apps menu heading, in the page title and as the installed app name (`launcher/manifest.webmanifest`).
-- **Waqf Mutasami branding:** 3-second logo splash, then the logo as a faint watermark. Colours green `#1F5C3F`, gold `#D4AE62`, cream `#F5EFE3`, cards `#FCFAF5`; Amiri and Cormorant Garamond for titles. Copyright line: “© 2026 Mutasami Endowment”.
+- **Waqf Mutasami branding:** 5-second logo splash, then the logo as a faint watermark. Colours green `#1F5C3F`, gold `#D4AE62`, cream `#F5EFE3`, cards `#FCFAF5`; Amiri and Cormorant Garamond for titles. Copyright line: “© 2026 Mutasami Endowment”.
 - **Optional content is opt-in.** Tafsir works are downloaded only when the user chooses them. Every source and licence is shown on one Credits and sources page, never as per-app credit lines.
 - **The Qur’anic text is never altered.** Colours and markers are drawn around and beneath it.
 
@@ -48,7 +48,7 @@ It is a static site with no backend: plain HTML, CSS and JavaScript, no framewor
 
 The README in the repo describes each app in detail; these are the points a new maintainer most needs.
 
-- **Start flow.** Splash (3 s, once per session) → welcome → language (first visit only) → optional name and email with consent (first visit only) → apps menu in the order Quran, Prayer times, Calendar, Radio, Live TV, Weather. After the first visit, a tap on the welcome screen goes straight to the menu.
+- **Start flow.** Splash (5 s, once per session) → welcome → language (first visit only) → optional name and email with consent (first visit only) → apps menu in the order Quran, Prayer times, Calendar, Radio, Live TV, Weather. After the first visit, a tap on the welcome screen goes straight to the menu.
 - **Quran reader** (`viewer/app.js`). Swipe pages (Swiper 11 bundled), surah and juz index, bookmarks, ayah details on tap, theme colours and khatm markers on or off, full-screen reading (auto-hides bars after 4 s). In kiosk mode it downloads the whole Mushaf on first open (about 65 MB transfer, 320 MB stored) and retries every 5 minutes. Each page has an ornamental frame in the waqf colours (green rule between gold rules, eight-point star rosettes at the corners), drawn by `compose_page.py` (`_page_frame_svg()`, our own design, no third-party artwork); the page content is drawn inside it at 96% (`CONTENT_SCALE`).
 - **Search** (`viewer/search.js`, data `viewer/data/search_data.js`). Word, root and surah search, offline. Text: Tanzil Simple 1.0.2. Roots: Quranic Arabic Corpus 0.4 (GPL, unchanged). Rebuild with `tools/build_search.py`.
 - **Tafsir.** Long-press an ayah. Works are listed in `viewer/tafsir/catalog.json`, downloaded only on request, checked by SHA-256. Now: Al-Tafsir Al-Muyassar (Arabic) and Saheeh International (English).
@@ -74,7 +74,7 @@ Tablets are configured through Fully Kiosk's Start URL. Parameters are read once
 | `cycle=N` | 7 | Seconds between the prayer clock and the list on the welcome screen (0 = clock only). |
 | `clockidle=N` | 3 | Minutes idle on the start screen before the clock screensaver (0 = off). |
 | `clockwake=0` | on | Stops the screensaver opening when the screen wakes. |
-| `splash=N` | 3 | Logo splash seconds (0 = off). |
+| `splash=N` | 5 | Logo splash seconds (0 = off). |
 | `device=Tablet-01` | random id | Tablet name sent with sign-ups and status rows. |
 | `city=` | riyadh | Prayer city id (see `prayer-core.js` / `cities.json`). |
 | `method=` | UmmAlQura | Calculation method. |
@@ -173,6 +173,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 14 Dec 2026 | Opening splash (waqf logo and the name تسامى) now shows for 5 seconds instead of 3, still once per app session and still skipped with a tap; `splash=N` still overrides it. Launcher service worker v59. | #PR |
 | 14 Dec 2026 | Live TV: the second channel is now called **Sunnah TV** in English (was "Prophetic Sunnah TV"); Arabic stays قناة السنة النبوية. The player now shows the true 16:9 picture: the Globecast feeds squeeze SBA's whole 16:9 picture into 480×360 with thin black bars and mark it with the wrong pixel shape (15:16), so browsers showed it 5:4, about 30% too narrow. Measured against SBA's YouTube stream (clock box and reciter caption match within about 4%). Per-channel `aspect` and `crop` in `tv-core.js`; the box takes the 16:9 shape and cuts off the bars. Also moves the change-log rows for #40 to #44 out of the repo layout table. Service worker v58. | #45 |
 | 14 Dec 2026 | Prayer times Settings in three tabs: Location (place, region, country, city, device location), Method (calculation method, Asr, Hijri calendar and adjustment, time format, Hijri day start, red twilight, night) and Alerts (one choice per prayer, Try button); the last tab used is remembered (`prayer.setTab`). New Alerts (bell) button in the header opens the Alerts tab; `prayer/#alerts` too. Launcher service worker v57. | #57 |
 | 14 Dec 2026 | Prayer-time alerts: a banner on every screen (reader and screensaver included) and a short self-made chime when each prayer's time comes in; per-prayer choice (alert and chime / alert only / none) in Prayer times settings with a Try button; `alerts` Start URL preset; Fully Autoplay audio setting added to the device steps. Service workers v56 / v22. | #56 |
