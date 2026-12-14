@@ -464,7 +464,7 @@ function tick() {
   $('clock-time').textContent = fmt(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
     $('clock-day').textContent = fmt('ar-SA', { weekday: 'long' });
-    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*هـ$/, '');
     $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
     return;
   }
@@ -478,7 +478,8 @@ function tick() {
     const L = lang;
     // The day is its own line. It follows the Hijri date, so with "day starts at Maghrib" it turns over at Maghrib too.
     $('clock-day').textContent = Prayer.hijriNow(now, L, { weekday: 'long' }).replace(/[،,]\s*$/, '');
-    $('clock-hijri').textContent = Prayer.hijriNow(now, L, { day: 'numeric', month: 'long', year: 'numeric' });
+    // Without the هـ / AH after the year (Suhail's wish): the line already reads as the Hijri date.
+    $('clock-hijri').textContent = Prayer.hijriNow(now, L, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*(هـ|AH)$/, '');
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);

@@ -86,10 +86,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none;
 }
 /* Time, day, Hijri date, Gregorian date: one per line, centred, in proportion. The time sets the size
-   (--clock-size, changed per layout below); the day is 45% of it and both dates 34%, so the time leads. */
+   (--clock-size, changed per layout below): the time is 70% of it, the day 45% and both dates 34%, so the time leads. */
 .clock { display: flex; flex-direction: column; align-items: center; gap: 0; --clock-size: clamp(2.6rem, 9vmin, 5rem); }
 .clock-line { white-space: nowrap; line-height: 1.25; }
-.clock-time { font-size: var(--clock-size); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.clock-time { font-size: calc(var(--clock-size) * 0.7); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .clock-day { font-size: calc(var(--clock-size) * 0.45); font-weight: 600; }
 .clock-date { font-size: calc(var(--clock-size) * 0.34); opacity: 0.88; }
 
