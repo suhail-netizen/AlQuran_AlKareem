@@ -166,6 +166,9 @@
   function fitShape() {
     const ar = (current && current.aspect) || (video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0);
     if (ar) screen.style.setProperty('--ar', ar.toFixed(4));
+    const crop = (current && current.crop) || [0, 0];
+    screen.style.setProperty('--ct', crop[0].toFixed(4));
+    screen.style.setProperty('--cb', crop[1].toFixed(4));
     screen.classList.toggle('fixed-shape', !!(current && current.aspect));
   }
   video.addEventListener('loadedmetadata', fitShape);
