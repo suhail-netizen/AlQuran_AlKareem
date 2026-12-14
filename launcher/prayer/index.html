@@ -132,11 +132,17 @@
     <label class="row"><span data-t="shafaqCalc"></span><select id="set-shafaq"></select></label>
     <label class="row"><span data-t="midnightCalc"></span><select id="set-midnight"></select></label>
     <p class="hint" data-t="ramadanNote"></p>
+    <!-- Prayer-time alerts (athan-alert.js): one choice per prayer -->
+    <h3 class="set-head" data-t="alertsHead"></h3>
+    <p class="hint" data-t="alertsNote"></p>
+    <div id="alert-list" class="alert-list"></div>
+    <button id="alert-try" class="link" type="button" data-t="alertTry"></button>
     <button id="settings-close" class="primary" type="button" data-t="done"></button>
   </aside>
 
   <script src="vendor/adhan.umd.min.js"></script>
   <script src="prayer-core.js"></script>
+  <script src="athan-alert.js"></script>
   <script src="../clock/saver.js"></script>
   <script src="../calendar/vendor/astronomy.browser.min.js"></script>
   <script src="qibla.js"></script>

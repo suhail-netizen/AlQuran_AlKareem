@@ -147,6 +147,14 @@ body[data-view="month"] .content { overflow: hidden; }
 .settings h2 { font-size: 1.25rem; }
 .row { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
 .row select { font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; }
+/* Prayer-time alerts in settings */
+.set-head { font-size: 1.05rem; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--title); }
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; font-weight: 600; }
+.alert-row .name { display: inline-flex; align-items: center; gap: 8px; }
+.alert-row .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.alert-row select { font: inherit; font-weight: 400; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); color: inherit; font-size: 0.95rem; }
+:root[data-theme="dark"] .alert-row select { background: transparent; }
 .link { align-self: flex-start; background: none; border: none; color: var(--gold-ink); text-decoration: underline; cursor: pointer; padding: 2px 0; }
 .hint { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 .hint:empty { display: none; }
