@@ -25,7 +25,7 @@
   <script>
     (function () {
       var el = document.getElementById('splash'), q = new URLSearchParams(location.search);
-      var secs = q.has('splash') ? Number(q.get('splash')) : 3, seen = false;
+      var secs = q.has('splash') ? Number(q.get('splash')) : 5, seen = false;
       try { seen = sessionStorage.getItem('app.splashSeen') === '1'; sessionStorage.setItem('app.splashSeen', '1'); } catch (e) {}
       if (seen || !(secs > 0)) { el.remove(); return; }
       var done = function () { if (!el.isConnected) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 600); };
