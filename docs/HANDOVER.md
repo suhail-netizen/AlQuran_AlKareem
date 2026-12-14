@@ -1,6 +1,6 @@
 # Quran kiosk tablet app: engineer handover
 
-As of 13 December 2026. Shared copy: https://claude.ai/artifact/3yuVdDxTtCnVPjDcMGrjrS (the repo copy is the one to keep current).
+As of 14 December 2026. Shared copy: https://claude.ai/artifact/3yuVdDxTtCnVPjDcMGrjrS (the repo copy is the one to keep current).
 
 ## Purpose, users and product rules
 
