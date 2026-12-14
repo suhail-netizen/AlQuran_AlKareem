@@ -1,6 +1,11 @@
 /* Live TV app. The bar, cards and channel buttons come from ../radio/radio.css; colours from ../theme.css */
 .player { padding: 0; }
-.screen { position: relative; background: #000; aspect-ratio: 16 / 9; width: 100%; max-height: 62dvh; border-radius: 19px 19px 0 0; overflow: hidden; }
+/* The box takes the picture's shape (--ar, set by tv.js: a channel's own aspect, else the video's),
+   capped at 62% of the screen height, so the normal view has no black bars. */
+.screen {
+  --ar: 1.7778; --ct: 0; --cb: 0; position: relative; background: #000; aspect-ratio: var(--ar); width: min(100%, calc(62dvh * var(--ar)));
+  margin-inline: auto; border-radius: 19px 19px 0 0; overflow: hidden;
+}
 .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .screen-msg {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -27,7 +32,18 @@
 .station .play svg.i-tv { width: 48%; height: 48%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .station.current { border-color: var(--gold); }
 /* Full screen (browser full-screen or our own when the browser has none) */
-.screen:fullscreen, .screen.full { aspect-ratio: auto; max-height: none; border-radius: 0; }
+.screen:fullscreen, .screen.full { aspect-ratio: auto; width: 100%; max-height: none; border-radius: 0; }
+/* A channel with a fixed shape (tv-core.js aspect + crop): the picture is drawn at its true shape, and the
+   feed's own black bars (--ct top, --cb bottom) fall outside the box. In full screen a box of that shape is
+   centred, so the picture is never stretched to the screen. */
+.screen.fixed-shape video {
+  object-fit: fill; bottom: auto;
+  height: calc(100% / (1 - var(--ct) - var(--cb))); top: calc(-100% * var(--ct) / (1 - var(--ct) - var(--cb)));
+}
+.screen.fixed-shape:fullscreen video, .screen.fixed-shape.full video {
+  inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(100%, calc(100dvh * var(--ar))); height: auto; aspect-ratio: calc(var(--ar) * (1 - var(--ct) - var(--cb)));
+}
 .screen.full { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100dvh; }
 @media (min-width: 900px) and (orientation: landscape) {
   .content > .player { width: min(100%, 1100px); }

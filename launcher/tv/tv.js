@@ -1,4 +1,4 @@
-// Live TV app: SBA's Holy Quran TV (Makkah) and Prophetic Sunnah TV (Madinah), in our own player.
+// Live TV app: SBA's Holy Quran TV (Makkah) and Sunnah TV (Madinah), in our own player.
 // Channels are listed in tv-core.js. Streams play through hls.js (../radio/vendor/), or the browser's
 // own HLS player where hls.js can't run (Safari). Language and kiosk mode come from the start screen.
 // Saved on the tablet (removed only by "Delete my data"): 'tv.last' (last channel) and 'tv.muted'.
@@ -20,7 +20,7 @@
       mute: 'كتم الصوت', unmute: 'تشغيل الصوت', full: 'ملء الشاشة', exitFull: 'تصغير', close: 'إغلاق',
     },
     en: {
-      title: 'Live TV', subtitle: 'Holy Quran TV and Prophetic Sunnah TV', home: 'Home',
+      title: 'Live TV', subtitle: 'Holy Quran TV and Sunnah TV', home: 'Home',
       live: 'Live', watch: 'Tap to watch', watching: 'Showing now',
       connecting: 'Connecting…', failed: 'The broadcast could not start right now. Please try again shortly.',
       offline: 'No internet connection. Live TV needs the internet and will work again once online.',
@@ -151,6 +151,7 @@
   function open(c) {
     if (current && current.key === c.key && state !== 'failed') { player.scrollIntoView({ block: 'nearest' }); return; }
     current = c;
+    fitShape();
     start();
     player.scrollIntoView({ block: 'nearest' });
   }
@@ -160,6 +161,18 @@
     current = null;
     setState('idle');
   }
+  // Fit the box to the picture's own shape (videoWidth/Height already allow for non-square pixels).
+  // A channel's own aspect wins (the picture is then drawn at that shape: object-fit fill).
+  function fitShape() {
+    const ar = (current && current.aspect) || (video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0);
+    if (ar) screen.style.setProperty('--ar', ar.toFixed(4));
+    const crop = (current && current.crop) || [0, 0];
+    screen.style.setProperty('--ct', crop[0].toFixed(4));
+    screen.style.setProperty('--cb', crop[1].toFixed(4));
+    screen.classList.toggle('fixed-shape', !!(current && current.aspect));
+  }
+  video.addEventListener('loadedmetadata', fitShape);
+  video.addEventListener('resize', fitShape);
   video.addEventListener('playing', () => { if (current) { set('tv.last', current.key); setState('playing'); } });
   video.addEventListener('waiting', () => { if (current && state === 'playing') setState('connecting'); });
   video.addEventListener('error', () => { if (current && !hls && video.getAttribute('src')) fail(); });
