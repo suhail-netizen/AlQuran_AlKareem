@@ -212,7 +212,7 @@ function setLang(l) {
     el.lang = l === 'ar' ? 'en' : 'ar';
   });
   // The welcome screen's dates and prayer list follow the language too.
-  for (const id of ['clock-day', 'clock-hijri', 'clock-greg', 'prayer-strip']) {
+  for (const id of ['clock-day', 'clock-hijri', 'clock-greg', 'clock-weather', 'prayer-strip']) {
     const el = $(id);
     if (el) { el.lang = l; el.dir = l === 'ar' ? 'rtl' : 'ltr'; }
   }
@@ -457,6 +457,26 @@ async function sendStatus() {
   });
 }
 
+// ---- Current weather, the fifth line under the dates on the welcome screen ----
+// Uses the weather app's saved forecast for the prayer city (weather-core.js): icon, temperature and conditions,
+// e.g. "☀ 24° · صحو". Hidden when there is no forecast yet (first start offline). Weather.load() only goes online
+// when the saved forecast is 30+ minutes old.
+function showWeatherLine() {
+  const line = $('clock-weather-line');
+  if (!line) return;
+  const c = window.Weather && window.Prayer ? Weather.forPlace() : null;
+  if (!c || !c.data || !c.data.current) { line.hidden = true; return; }
+  const cur = c.data.current;
+  const span = $('clock-weather');
+  span.innerHTML = Weather.icon(cur.weather_code, cur.is_day !== 0);
+  span.append(`${Math.round(cur.temperature_2m)}° · ${Weather.text(cur.weather_code, lang)}`);
+  line.hidden = false;
+}
+function refreshWeatherLine() {
+  showWeatherLine();
+  if (window.Weather && window.Prayer) Weather.load().then(showWeatherLine).catch(() => {});
+}
+
 // ---- Clock and dates on the welcome screen ----
 function tick() {
   const now = new Date();
@@ -481,6 +501,7 @@ function tick() {
     // Without the هـ / AH after the year (Suhail's wish): the line already reads as the Hijri date.
     $('clock-hijri').textContent = Prayer.hijriNow(now, L, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*(هـ|AH)$/, '');
     $('clock-greg').textContent = Prayer.gregText(now, L);
+    showWeatherLine();
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
     // The running prayer's end is counted down in its row of the list (after Isha the list shows tomorrow).
@@ -594,6 +615,8 @@ window.addEventListener('pageshow', (e) => {
 setLang(lang);
 tick();
 setInterval(tick, 15000);
+refreshWeatherLine();
+setInterval(refreshWeatherLine, 10 * 60000);   // fetches only when the saved forecast is 30+ minutes old
 setupOffline();
 readDevice().then((d) => { deviceInfo = d; }).catch(() => {});
 setTimeout(sendStatus, 20000);                 // after the page settles (and the Mushaf count is known)

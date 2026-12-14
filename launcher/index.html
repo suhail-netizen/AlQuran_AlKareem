@@ -43,13 +43,16 @@
     <div class="welcome-inner">
       <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
-      <!-- Time, day, Hijri date and Gregorian date, one per line, in proportion: the time largest, then the day, then
-           both dates at the same size (launcher.css: --clock-size on .clock) -->
+      <!-- Time, day, Hijri date, Gregorian date and current weather, one per line, in proportion: the time largest, then
+           the day, then the dates and the weather at the same size (launcher.css: --clock-size on .clock) -->
       <div class="clock">
         <div class="clock-line"><span id="clock-time" class="clock-time" dir="ltr"></span></div>
         <div class="clock-line"><span id="clock-day" class="clock-day" lang="ar" dir="rtl"></span></div>
         <div class="clock-line"><span id="clock-hijri" class="clock-date" lang="ar" dir="rtl"></span></div>
         <div class="clock-line"><span id="clock-greg" class="clock-date" lang="ar" dir="rtl"></span></div>
+        <!-- Current weather for the prayer city, in gold (weather/weather-core.js, the weather app's saved forecast);
+             hidden until there is a forecast -->
+        <div class="clock-line" id="clock-weather-line" hidden><span id="clock-weather" class="clock-weather" lang="ar" dir="rtl"></span></div>
       </div>
       <!-- Today's prayer times (prayer/prayer-core.js), shown in turn as a list and as a 24-hour clock in the same
            place, every 7 seconds (?cycle=N sets the seconds; ?cycle=0 keeps the clock) -->

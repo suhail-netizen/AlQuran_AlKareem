@@ -95,7 +95,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Arabic letters reach further above and below the line (dots, descenders like ي ن م), so the same line height
    looks tighter than in English: give the Arabic lines more room so the gaps look the same in both languages */
 :root[lang="ar"] .clock-time { line-height: 1.2; }
-:root[lang="ar"] .clock-day, :root[lang="ar"] .clock-date { line-height: 1.42; }
+:root[lang="ar"] .clock-day, :root[lang="ar"] .clock-date, :root[lang="ar"] .clock-weather { line-height: 1.42; }
+/* Fifth line: current weather in gold, same size as the dates, with a small line icon in the same gold */
+.clock-weather { font-size: calc(var(--clock-size) * 0.34); color: var(--gold); display: inline-flex !important; align-items: center; gap: 0.35em; }
+.clock-weather .wx-icon { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.clock-weather .wx-icon * { stroke: currentColor; fill: none; }
+.clock-weather .wx-snow { fill: currentColor; }
 
 .start-btn {
   margin-top: 8px;
