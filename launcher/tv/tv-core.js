@@ -10,16 +10,21 @@
   // To add a channel (a button in the app), add an entry: a unique key, the HLS stream URL (it must
   // allow CORS, because it plays through hls.js), and its Arabic and English names and place.
   // Add its source to ../credits/credits.js and its host to the kiosk whitelist too.
+  // aspect: the picture's true shape, where the feed labels it wrongly. The Globecast feeds are stored as
+  // 480x360 (4:3, the middle of SBA's 16:9 picture) but marked with 15:16 pixels, so browsers show them
+  // as 480x384 (5:4) and everything looks about 7% too tall. Checked against SBA's YouTube stream, Dec 14 2026.
   const CHANNELS = [
     {
       key: 'sba:quran',
       url: 'https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8',
+      aspect: 4 / 3,   // see the note above CHANNELS
       ar: 'قناة القرآن الكريم', en: 'Holy Quran TV',
       placeAr: 'المسجد الحرام، مكة المكرمة', placeEn: 'Masjid al-Haram, Makkah',
     },
     {
       key: 'sba:sunnah',
       url: 'https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8',
+      aspect: 4 / 3,   // see the note above CHANNELS
       ar: 'قناة السنة النبوية', en: 'Sunnah TV',
       placeAr: 'المسجد النبوي، المدينة المنورة', placeEn: 'The Prophet’s Mosque, Madinah',
     },

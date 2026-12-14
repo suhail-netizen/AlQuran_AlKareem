@@ -151,6 +151,7 @@
   function open(c) {
     if (current && current.key === c.key && state !== 'failed') { player.scrollIntoView({ block: 'nearest' }); return; }
     current = c;
+    fitShape();
     start();
     player.scrollIntoView({ block: 'nearest' });
   }
@@ -161,8 +162,11 @@
     setState('idle');
   }
   // Fit the box to the picture's own shape (videoWidth/Height already allow for non-square pixels).
+  // A channel's own aspect wins (the picture is then drawn at that shape: object-fit fill).
   function fitShape() {
-    if (video.videoWidth && video.videoHeight) screen.style.setProperty('--ar', (video.videoWidth / video.videoHeight).toFixed(4));
+    const ar = (current && current.aspect) || (video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0);
+    if (ar) screen.style.setProperty('--ar', ar.toFixed(4));
+    screen.classList.toggle('fixed-shape', !!(current && current.aspect));
   }
   video.addEventListener('loadedmetadata', fitShape);
   video.addEventListener('resize', fitShape);

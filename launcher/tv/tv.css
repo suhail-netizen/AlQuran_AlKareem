@@ -33,6 +33,13 @@
 .station.current { border-color: var(--gold); }
 /* Full screen (browser full-screen or our own when the browser has none) */
 .screen:fullscreen, .screen.full { aspect-ratio: auto; width: 100%; max-height: none; border-radius: 0; }
+/* A channel with a fixed shape: draw the picture at that shape (the box already has it; in full screen,
+   centre a box of that shape so the picture is never stretched to the screen). */
+.screen.fixed-shape video { object-fit: fill; }
+.screen.fixed-shape:fullscreen video, .screen.fixed-shape.full video {
+  inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(100%, calc(100dvh * var(--ar))); height: auto; aspect-ratio: var(--ar);
+}
 .screen.full { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100dvh; }
 @media (min-width: 900px) and (orientation: landscape) {
   .content > .player { width: min(100%, 1100px); }
