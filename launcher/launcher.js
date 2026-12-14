@@ -192,6 +192,7 @@ function show(name) {
     // A new forecast only if the saved one is 30+ minutes old; then the weather tile updates.
     if (window.Weather) Weather.load().then(refreshOffline).catch(() => {});
   }
+  if (name === 'welcome') sizeMonthColumn();   // measured only while the welcome screen shows
   if (name === 'welcome' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (name === 'settings') showSettings();
   if (name === 'email') startEmail();
@@ -212,12 +213,13 @@ function setLang(l) {
     el.lang = l === 'ar' ? 'en' : 'ar';
   });
   // The welcome screen's dates and prayer list follow the language too.
-  for (const id of ['clock-hijri', 'clock-greg', 'prayer-strip']) {
+  for (const id of ['clock-day', 'clock-dates', 'clock-weather', 'prayer-strip']) {
     const el = $(id);
     if (el) { el.lang = l; el.dir = l === 'ar' ? 'rtl' : 'ltr'; }
   }
   renderApps();
   if (typeof tick === 'function' && $('clock-time')) tick();
+  if (typeof sizeMonthColumn === 'function') sizeMonthColumn();
 }
 
 function toggleLang() {
@@ -457,14 +459,58 @@ async function sendStatus() {
   });
 }
 
+// ---- Current weather, the fifth line under the dates on the welcome screen ----
+// Uses the weather app's saved forecast for the prayer city (weather-core.js): icon, temperature and conditions,
+// e.g. "☀ 24° · صحو". Hidden when there is no forecast yet (first start offline). Weather.load() only goes online
+// when the saved forecast is 30+ minutes old.
+function showWeatherLine() {
+  const line = $('clock-weather-line');
+  if (!line) return;
+  const c = window.Weather && window.Prayer ? Weather.forPlace() : null;
+  if (!c || !c.data || !c.data.current) { line.hidden = true; return; }
+  const cur = c.data.current;
+  const span = $('clock-weather');
+  span.innerHTML = Weather.icon(cur.weather_code, cur.is_day !== 0);
+  span.append(`${Math.round(cur.temperature_2m)}° · ${Weather.text(cur.weather_code, lang)}`);
+  line.hidden = false;
+}
+function refreshWeatherLine() {
+  showWeatherLine();
+  if (window.Weather && window.Prayer) Weather.load().then(showWeatherLine).catch(() => {});
+}
+
 // ---- Clock and dates on the welcome screen ----
+// The two dates are a grid of day | month | year. The month column is set to the widest of all Hijri and Gregorian
+// month names in the chosen language (in em, so it scales with the text), so both rows line up like a table and the
+// layout does not shift from month to month. Measured once per language and again when the fonts have loaded.
+function sizeMonthColumn() {
+  const box = $('clock-dates');
+  if (!box) return;
+  const greg = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i, 15))));
+  const hijri = window.Prayer ? Prayer.HIJRI_MONTHS[lang === 'ar' ? 'ar' : 'en'] : [];
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+  box.appendChild(probe);
+  let widest = 0;
+  for (const name of [...greg, ...hijri]) { probe.textContent = name; widest = Math.max(widest, probe.getBoundingClientRect().width); }
+  const em = parseFloat(getComputedStyle(box).fontSize);
+  probe.remove();
+  if (widest > 0 && em > 0) box.style.setProperty('--month-w', `${(widest / em + 0.05).toFixed(3)}em`);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeMonthColumn);
+function setDates(h, g) {
+  ['d', 'm', 'y'].forEach((k, i) => { $(`clock-hijri-${k}`).textContent = h[i]; $(`clock-greg-${k}`).textContent = g[i]; });
+}
+
 function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
   $('clock-time').textContent = fmt(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
-    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('clock-day').textContent = fmt('ar-SA', { weekday: 'long' });
+    const h = (o) => fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', o).replace(/\s*هـ$/, '');
+    const g = (o) => fmt('ar-SA-u-ca-gregory-nu-latn', o);
+    setDates([h({ day: 'numeric' }), h({ month: 'long' }), h({ year: 'numeric' })], [g({ day: 'numeric' }), g({ month: 'long' }), g({ year: 'numeric' })]);
     return;
   }
   try {
@@ -475,17 +521,17 @@ function tick() {
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
     // Shown in the chosen language only.
     const L = lang;
-    $('clock-hijri').textContent = Prayer.hijriNow(now, L);
-    $('clock-greg').textContent = Prayer.gregText(now, L);
+    // The day is its own line. It follows the Hijri date, so with "day starts at Maghrib" it turns over at Maghrib too.
+    $('clock-day').textContent = Prayer.hijriNow(now, L, { weekday: 'long' }).replace(/[،,]\s*$/, '');
+    // Day, month and year in their own columns; no هـ / AH after the Hijri year (Suhail's wish).
+    const h = (o) => Prayer.hijriNow(now, L, o).replace(/\s*(هـ|AH)$/, '');
+    const g = (o) => Prayer.gregText(now, L, o);
+    setDates([h({ day: 'numeric' }), h({ month: 'long' }), h({ year: 'numeric' })], [g({ day: 'numeric' }), g({ month: 'long' }), g({ year: 'numeric' })]);
+    showWeatherLine();
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
-    // After Isha the list shows tomorrow's times; the label says so.
-    $('pn-label').textContent = L === 'ar' ? 'الصلاة القادمة' : 'Next prayer';
-    $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
-    $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
-    // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
+    // The running prayer's end is counted down in its row of the list (after Isha the list shows tomorrow).
     const ce = Prayer.currentEnd(n, now, Prayer.SPAN_END);
-    $('pn-end').textContent = ce ? (L === 'ar' ? `ينتهي وقت ${Prayer.NAMES.ar[ce.prayer]} ${Prayer.formatTime(ce.end, L, s)}` : `${Prayer.NAMES.en[ce.prayer]} ends at ${Prayer.formatTime(ce.end, L, s)}`) : '';
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.LIST) {
@@ -510,14 +556,28 @@ function tick() {
       li.appendChild(sub);
       cells.appendChild(li);
     }
-    // Clock or list (the user's choice is kept; the list is the default).
-    const asClock = store.get('app.prayerView') === 'clock';
-    $('prayer-cells').hidden = asClock;
-    $('prayer-clock').hidden = !asClock;
-    $('prayer-view').textContent = asClock ? (L === 'ar' ? 'عرض القائمة' : 'Show list') : (L === 'ar' ? 'عرض الساعة' : 'Show clock');
-    if (asClock) $('prayer-clock').innerHTML = PrayerClock.svg(n, s, L, now) + PrayerClock.legend(L);
+    // List and clock take turns in the same place (see showPrayerTurn); the layout gives them the room (launcher.css: .clock-mode)
+    $('prayer-clock').innerHTML = PrayerClock.svg(n, s, L, now) + PrayerClock.legend(L);
+    $('screen-welcome').classList.add('clock-mode');
+    showPrayerTurn();
     $('prayer-strip').hidden = false;
-  } catch (e) { $('prayer-strip').hidden = true; }
+  } catch (e) { $('prayer-strip').hidden = true; $('screen-welcome').classList.remove('clock-mode'); }
+}
+
+// Welcome screen: the prayer clock and the list of times take turns every PRAYER_CYCLE seconds
+// (default 7; ?cycle=N in the Start URL changes it, ?cycle=0 keeps the clock showing). It starts on the clock.
+const PRAYER_CYCLE = params.has('cycle') ? Math.max(0, Number(params.get('cycle')) || 0) : 7;
+let prayerTurnClock = true;
+function showPrayerTurn() {
+  $('prayer-clock').classList.toggle('off', !prayerTurnClock);
+  $('prayer-cells').classList.toggle('off', prayerTurnClock);
+}
+if (PRAYER_CYCLE > 0) {
+  setInterval(() => {
+    if (current !== 'welcome' || document.hidden) return;
+    prayerTurnClock = !prayerTurnClock;
+    showPrayerTurn();
+  }, PRAYER_CYCLE * 1000);
 }
 
 // ---- Idle: back to the welcome screen (kiosk mode) ----
@@ -545,11 +605,10 @@ function setupOffline() {
 // ---- Start ----
 // First visit: language, then name and email. After that the tablet's user goes straight to the apps.
 $('screen-welcome').addEventListener('click', (e) => {
-  if (e.target.closest('#welcome-lang, #prayer-view')) return;
+  if (e.target.closest('#welcome-lang')) return;
   if (store.get('app.langChosen') === '1') afterLanguage(); else show('lang');
 });
 $('welcome-lang').addEventListener('click', toggleLang);
-$('prayer-view').addEventListener('click', () => { store.set('app.prayerView', store.get('app.prayerView') === 'clock' ? 'list' : 'clock'); tick(); });
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => {
@@ -582,6 +641,8 @@ window.addEventListener('pageshow', (e) => {
 setLang(lang);
 tick();
 setInterval(tick, 15000);
+refreshWeatherLine();
+setInterval(refreshWeatherLine, 10 * 60000);   // fetches only when the saved forecast is 30+ minutes old
 setupOffline();
 readDevice().then((d) => { deviceInfo = d; }).catch(() => {});
 setTimeout(sendStatus, 20000);                 // after the page settles (and the Mushaf count is known)
@@ -592,3 +653,31 @@ try { const u = JSON.parse(store.get('app.user', 'null')); if (u === 'skipped' |
 // The apps' Home button opens "./#menu": skip straight to the menu ("./#account": My account, from Credits and sources).
 show({ '#menu': 'menu', '#account': 'settings' }[location.hash] || 'welcome');
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+// The waqf logo drifts slowly around the welcome screen and bounces off the edges (about 25 px a second).
+// It runs only while the welcome screen is showing and the page is visible; with reduced motion it rests in the bottom corner.
+(function drift() {
+  const logo = $('welcome-logo'), screen = $('screen-welcome');
+  if (!logo || !screen) return;
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = 25;
+  let x = -1, y = -1, dx = SPEED * 0.8, dy = SPEED * 0.6, last = 0;
+  const bounds = () => ({ w: screen.clientWidth - logo.offsetWidth, h: screen.clientHeight - logo.offsetHeight });
+  const place = () => { logo.style.transform = `translate(${x}px, ${y}px)`; };
+  function rest() { const b = bounds(); x = Math.max(0, b.w - 24); y = Math.max(0, b.h - 24); place(); }
+  function step(t) {
+    const dt = last ? Math.min((t - last) / 1000, 0.1) : 0;
+    last = t;
+    if (screen.classList.contains('active') && !document.hidden) {
+      const b = bounds();
+      if (x < 0) { x = Math.random() * Math.max(0, b.w); y = b.h * (0.55 + Math.random() * 0.4); }
+      x += dx * dt; y += dy * dt;
+      if (x <= 0) { x = 0; dx = Math.abs(dx); } else if (x >= b.w) { x = Math.max(0, b.w); dx = -Math.abs(dx); }
+      if (y <= 0) { y = 0; dy = Math.abs(dy); } else if (y >= b.h) { y = Math.max(0, b.h); dy = -Math.abs(dy); }
+      place();
+    }
+    requestAnimationFrame(step);
+  }
+  if (still) { const go = () => logo.complete ? rest() : logo.addEventListener('load', rest, { once: true }); go(); addEventListener('resize', rest); }
+  else requestAnimationFrame(step);
+})();

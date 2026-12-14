@@ -47,7 +47,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* 1. Welcome */
-.welcome { cursor: pointer; }
+/* No watermark behind the clock here: the logo floats in the lower part of the screen instead (.welcome-logo) */
+.welcome {
+  cursor: pointer;
+  overflow-y: auto; /* last resort on very short windows: scroll rather than cut off "Tap to start" */
+  background:
+    radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.14), transparent 55%),
+    url("brand/star-tile.svg") 50% 50% / clamp(56px, 9vmin, 90px) auto repeat,
+    var(--green);
+}
+/* Waqf logo in brand gold drifting slowly around the whole welcome screen, behind the content and never in the
+   way of taps. launcher.js moves it; with reduced motion it rests in the bottom corner. */
+.welcome-logo {
+  position: absolute; top: 0; left: 0; z-index: 0;
+  width: clamp(120px, 22vmin, 220px);
+  height: auto;
+  opacity: 0.75;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+  will-change: transform;
+}
+.welcome-inner { position: relative; z-index: 1; }
 .welcome-inner {
   margin: auto;
   width: min(92vw, 760px);
@@ -55,18 +75,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 3.5vh, 40px);
+  gap: clamp(12px, 2.6vh, 36px);
+  /* Room under the brand band at the top, and under the button at the bottom */
+  padding: clamp(26px, 4.5vh, 52px) 0 clamp(18px, 3.5vh, 40px);
 }
 .bismillah {
   display: block;
-  width: clamp(190px, 46vmin, 420px);
+  width: clamp(160px, min(46vmin, 30vh), 420px);
   height: auto;
   pointer-events: none;
 }
-.clock { display: flex; flex-direction: column; gap: 4px; }
-.clock-time { font-size: clamp(2.4rem, 8vmin, 4.6rem); font-weight: 300; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-.clock-date { font-size: clamp(1rem, 2.6vmin, 1.35rem); opacity: 0.9; }
-.clock-date.small { font-size: clamp(0.95rem, 2.4vmin, 1.25rem); opacity: 0.75; }
+/* Time, day, Hijri date, Gregorian date: one per line, centred, in proportion. The time sets the size
+   (--clock-size, changed per layout below): the time is 70% of it, the day 45% and both dates 34%, so the time leads. */
+.clock { display: flex; flex-direction: column; align-items: center; gap: 0; --clock-size: clamp(2.6rem, 9vmin, 5rem); }
+.clock-line { white-space: nowrap; line-height: 1.25; }
+.clock-time { font-size: calc(var(--clock-size) * 0.7); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.clock-day { font-size: calc(var(--clock-size) * 0.45); font-weight: 600; }
+/* The two dates: a three-column grid (day | month | year) shared by both rows; --month-w is the widest month name
+   in the chosen language, measured in em by launcher.js (sizeMonthColumn) */
+.clock-dates {
+  display: grid; grid-template-columns: auto var(--month-w, auto) auto; column-gap: 0.4em; align-items: baseline;
+  font-size: calc(var(--clock-size) * 0.34); line-height: 1.25; opacity: 0.88; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.clock-dates .cd-d { justify-self: end; }
+.clock-dates .cd-m { justify-self: center; }
+.clock-dates .cd-y { justify-self: start; }
+/* Arabic letters reach further above and below the line (dots, descenders like ي ن م), so the same line height
+   looks tighter than in English: give the Arabic lines more room so the gaps look the same in both languages */
+:root[lang="ar"] .clock-time { line-height: 1.2; }
+:root[lang="ar"] .clock-day, :root[lang="ar"] .clock-dates, :root[lang="ar"] .clock-weather { line-height: 1.42; }
+/* Fifth line: current weather in gold, same size as the dates, with a small line icon in the same gold */
+.clock-weather { font-size: calc(var(--clock-size) * 0.34); color: var(--gold); display: inline-flex !important; align-items: center; gap: 0.35em; }
+.clock-weather .wx-icon { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.clock-weather .wx-icon * { stroke: currentColor; fill: none; }
+.clock-weather .wx-snow { fill: currentColor; }
 
 .start-btn {
   margin-top: 8px;
@@ -89,10 +131,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Prayer times on the welcome screen */
 .prayer-strip { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .prayer-strip[hidden] { display: none; }
-.prayer-next { font-size: clamp(1rem, 2.6vmin, 1.3rem); }
-.prayer-next b { color: var(--gold); }
-.prayer-end-now { font-size: clamp(1rem, 2.6vmin, 1.3rem); color: var(--end-on-dark); }   /* when the running prayer's time ends */
-.prayer-end-now:empty { display: none; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {
   list-style: none;
@@ -121,9 +159,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; }
 
 /* Prayer clock (prototype): 24 hours on one dial */
-.prayer-cells[hidden], .prayer-clock[hidden] { display: none; }
-.prayer-clock { width: min(100%, 44vh, 520px); margin: 0 auto; }
-.prayer-view { align-self: center; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; background: rgba(255, 255, 255, 0.06); font-size: clamp(0.8rem, 1.9vmin, 0.95rem); }
+.prayer-clock { width: min(100%, 38vh, 520px); margin: 0 auto; }
 
 /* 0. Splash: the Waqf Mutasami logo fades in, then the welcome screen shows */
 .splash {
@@ -367,10 +403,59 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .set-confirm p { color: var(--danger); font-weight: 600; }
 .set-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 /* Short, wide screens: a smaller prayer clock so the welcome screen still fits */
-@media (max-height: 820px) and (min-aspect-ratio: 1/1) {
-  .prayer-clock { width: min(100%, 36vh); }
+/* Short screens (landscape tablets, laptops, desktop windows): a smaller prayer clock and Bismillah so the
+   whole welcome screen, "Tap to start" included, fits without scrolling */
+@media (max-height: 820px) {
+  .prayer-clock { width: min(100%, 32vh); }
   .prayer-strip { gap: 4px; }
-  .bismillah { width: clamp(170px, 36vmin, 320px); }
+  .bismillah { width: clamp(150px, min(40vmin, 28vh), 320px); }
+  .start-btn { padding: 12px 30px; }
+}
+/* Welcome screen layout (#screen-welcome.clock-mode, set once prayer times are ready): the Bismillah, time and
+   dates, then one large slot where the 24-hour prayer clock and the list of today's times take turns (launcher.js:
+   showPrayerTurn), then "Tap to start". Both sit in the same grid cell, so the screen does not jump when they swap. */
+.welcome { overflow-x: hidden; }
+.start-btn { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+.clock-mode .welcome-inner { gap: clamp(10px, 2.2vh, 28px); }
+.clock-mode .bismillah { width: clamp(140px, min(38vmin, 17vh), 300px); }
+.clock-mode .clock { --clock-size: clamp(2.4rem, min(11vw, 6.5vh), 4.6rem); }
+.clock-mode .prayer-strip { display: grid; place-items: center; }
+.clock-mode .prayer-strip > * { grid-area: 1 / 1; transition: opacity 0.8s ease, visibility 0.8s; }
+.clock-mode .prayer-strip > .off { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .clock-mode .prayer-strip > * { transition: none; } }
+/* The dial: as large as the screen allows, with room for the prayer names around it */
+.clock-mode .prayer-clock { width: min(84vw, 54vh, 680px); margin: clamp(4px, 1.5vh, 16px) auto; }
+/* The list in the same slot: larger type so it holds its own beside the dial's size */
+.clock-mode .prayer-cells .pc-name, .clock-mode .prayer-cells .pc-time { font-size: clamp(1.05rem, min(4.2vw, 3.2vh), 2rem); }
+.clock-mode .prayer-cells .pc-end { font-size: clamp(0.85rem, min(3.2vw, 2.4vh), 1.4rem); }
+.clock-mode .prayer-cells li > span { padding-block: clamp(6px, 1.6vh, 18px); }
+/* Narrow phones: keep the content below the language button, and a slightly smaller dial so it all fits */
+@media (max-width: 520px) {
+  .welcome-inner { padding-top: 64px; }
+  .clock-mode .prayer-clock { width: min(80vw, 46vh); }
+}
+/* Wide screens (landscape tablets, laptops, desktops): two columns, the clock / list slot on one side filling the
+   height, the Bismillah, time, dates and "Tap to start" on the other */
+@media (min-aspect-ratio: 19/20) {
+  .clock-mode .welcome-inner {
+    width: min(96vw, 1400px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "bis slot" "time slot" "start slot";
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    column-gap: clamp(24px, 5vw, 96px);
+    row-gap: clamp(16px, 4vh, 44px);
+  }
+  .clock-mode .bismillah { grid-area: bis; width: clamp(160px, min(30vw, 26vh), 380px); }
+  .clock-mode .clock { grid-area: time; --clock-size: clamp(2.6rem, min(8vw, 12vh), 6rem); }
+  .clock-mode .start-btn { grid-area: start; }
+  .clock-mode .prayer-strip { grid-area: slot; width: min(46vw, 76vh, 800px); }
+  .clock-mode .prayer-clock { width: 100%; margin: 0; padding: 0 clamp(20px, 3vw, 48px); }
+  .clock-mode .prayer-cells .pc-name, .clock-mode .prayer-cells .pc-time { font-size: clamp(1.05rem, min(2.4vw, 4vh), 2rem); }
+  .clock-mode .prayer-cells .pc-end { font-size: clamp(0.85rem, min(1.8vw, 3vh), 1.4rem); }
+  .clock-mode .prayer-cells li > span { padding-block: clamp(6px, 2vh, 20px); }
 }
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }

@@ -160,6 +160,12 @@
     current = null;
     setState('idle');
   }
+  // Fit the box to the picture's own shape (videoWidth/Height already allow for non-square pixels).
+  function fitShape() {
+    if (video.videoWidth && video.videoHeight) screen.style.setProperty('--ar', (video.videoWidth / video.videoHeight).toFixed(4));
+  }
+  video.addEventListener('loadedmetadata', fitShape);
+  video.addEventListener('resize', fitShape);
   video.addEventListener('playing', () => { if (current) { set('tv.last', current.key); setState('playing'); } });
   video.addEventListener('waiting', () => { if (current && state === 'playing') setState('connecting'); });
   video.addEventListener('error', () => { if (current && !hls && video.getAttribute('src')) fail(); });

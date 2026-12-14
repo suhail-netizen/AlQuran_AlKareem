@@ -108,6 +108,13 @@
           lic: { ar: 'GeoNames: CC BY 4.0. i18n-iso-countries: MIT.', en: 'GeoNames: CC BY 4.0. i18n-iso-countries: MIT.' },
           link: 'https://www.geonames.org',
         },
+        {
+          what: { ar: 'اتجاه القبلة وموضع الشمس والقمر', en: 'Qibla direction, and where the sun and moon are' },
+          name: { ar: 'القبلة من Adhan، والشمس والقمر من Astronomy Engine، على الجهاز دون إنترنت', en: 'Qibla from Adhan; sun and moon from Astronomy Engine; on the tablet without the internet' },
+          by: { ar: 'Batoul Apps؛ Don Cross', en: 'Batoul Apps; Don Cross' },
+          lic: { ar: 'MIT', en: 'MIT' },
+          link: 'https://github.com/cosinekitty/astronomy',
+        },
       ],
     },
     {

@@ -57,10 +57,11 @@ button, select { font: inherit; color: inherit; }
 .content { grid-template-columns: minmax(0, 1fr); }
 .content > .today { align-self: start; }
 body:not([data-view="month"]) .content > .month, body[data-view="month"] .content > .today.card { display: none; }
+body:not([data-view="qibla"]) .content > .qibla, body[data-view="qibla"] .content > .today.card { display: none; }
 .month { display: flex; flex-direction: column; min-height: 0; }
 .month .table-wrap { flex: 1; min-height: 0; max-height: none; }
 body[data-view="month"] .content { overflow: hidden; }
-.views { display: flex; width: min(100%, 420px); padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.views { display: flex; width: min(100%, 560px); padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .view-btn { flex: 1; min-height: 48px; border: none; border-radius: 10px; background: none; font-size: 1.05rem; font-weight: 600; cursor: pointer; color: var(--muted); }
 .view-btn[aria-selected="true"] { background: var(--green); color: var(--gold); }
 :root[data-theme="dark"] .view-btn[aria-selected="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
@@ -146,6 +147,20 @@ body[data-view="month"] .content { overflow: hidden; }
 .settings h2 { font-size: 1.25rem; }
 .row { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
 .row select { font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; }
+/* Prayer-time alerts in settings */
+/* Settings tabs (Location, Method, Alerts) */
+.settings { min-height: min(640px, 88dvh); }
+.set-tabs { width: 100%; position: sticky; top: -20px; z-index: 1; box-shadow: 0 0 0 8px var(--surface); }
+.set-tabs .view-btn { min-height: 44px; font-size: 0.98rem; }
+.set-pane { display: flex; flex-direction: column; gap: 12px; }
+.set-pane[hidden] { display: none; }
+.settings #settings-close { margin-top: auto; }
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; font-weight: 600; }
+.alert-row .name { display: inline-flex; align-items: center; gap: 8px; }
+.alert-row .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.alert-row select { font: inherit; font-weight: 400; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); color: inherit; font-size: 0.95rem; }
+:root[data-theme="dark"] .alert-row select { background: transparent; }
 .link { align-self: flex-start; background: none; border: none; color: var(--gold-ink); text-decoration: underline; cursor: pointer; padding: 2px 0; }
 .hint { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 .hint:empty { display: none; }
@@ -169,3 +184,54 @@ body[data-view="month"] .content { overflow: hidden; }
 
 /* Name cell with its prayer-colour dot */
 .times .name { display: inline-flex; align-items: center; }
+
+/* Qibla page (qibla.js) */
+.content > .qibla.card { width: min(100%, 1100px); display: grid; gap: clamp(12px, 2.5vw, 22px); grid-template-columns: minmax(0, 1fr); }
+.q-top { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.q-label { color: var(--muted); font-size: 0.95rem; }
+.q-deg { font-size: clamp(2.4rem, 9vmin, 4rem); font-weight: 700; color: var(--title); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.q-dir { color: var(--ink); font-size: 1rem; }
+.q-km { margin-top: 6px; display: inline-block; padding: 4px 14px; border-radius: 20px; background: var(--gold-soft); font-variant-numeric: tabular-nums; }
+.q-dial-wrap { width: min(100%, 440px, 52dvh); min-width: 220px; display: grid; justify-items: center; gap: 8px; }
+.q-dial { width: 100%; height: auto; display: block; overflow: visible; }
+.q-face { fill: var(--surface); stroke: var(--gold); stroke-width: 2.5; }
+.q-tick { stroke: var(--muted); stroke-width: 0.8; opacity: 0.7; }
+.q-tick-l { stroke: var(--ink); stroke-width: 1.6; opacity: 0.9; }
+.q-card { font-size: 15px; font-weight: 700; fill: var(--muted); }
+.q-card.q-n { fill: var(--red); font-size: 18px; }
+:root[data-theme="dark"] .q-card.q-n { fill: #e8807f; }
+.q-arrow { stroke: var(--green); stroke-width: 5; stroke-linecap: round; }
+.q-head { fill: var(--green); }
+:root[data-theme="dark"] .q-arrow { stroke: #5fbf8a; }
+:root[data-theme="dark"] .q-head { fill: #5fbf8a; }
+.q-kaaba { fill: #151515; stroke: var(--gold); stroke-width: 1; }
+.q-kaaba-band { fill: var(--gold); }
+.q-hub { fill: var(--gold); }
+.q-arc { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 4 3; }
+.q-arc-lab { font-size: 13px; font-weight: 700; fill: var(--gold-ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.q-body-ray { stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 2 3; opacity: 0.8; }
+.q-sun line { stroke: #e0a020; stroke-width: 2.4; stroke-linecap: round; }
+.q-sun circle { fill: #f2c230; stroke: #c98a10; stroke-width: 1; }
+.q-moon-disc { fill: #5a6378; stroke: #8a93a8; stroke-width: 0.8; }
+.q-moon-lit { fill: #f1ecd8; }
+.q-lubber { fill: var(--red); }
+.q-turn { font-size: clamp(1.1rem, 3.4vmin, 1.4rem); font-weight: 700; padding: 6px 16px; border-radius: 20px; background: var(--gold-soft); color: var(--title); }
+.q-turn.ok { background: var(--green); color: #fff; }
+.q-turn[hidden] { display: none; }
+.q-guide-box, .q-tip { border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.q-guide-box h3, .q-tip h3 { font-size: 1.05rem; color: var(--title); margin-bottom: 6px; }
+.q-guide p { line-height: 1.7; margin-top: 4px; }
+.q-guide p:first-child { font-size: 1.1rem; font-weight: 600; }
+.q-guide p:last-child { color: var(--muted); font-size: 0.9rem; }
+.q-tip ul { padding-inline-start: 20px; display: grid; gap: 6px; line-height: 1.7; }
+.q-tip .hint { margin-top: 6px; }
+.q-diag { color: var(--muted); font-size: 0.78rem; text-align: center; line-height: 1.5; overflow-wrap: anywhere; }
+[hidden].hint, .primary[hidden] { display: none; }
+/* Wide screens: the dial beside the numbers, the guide and the tip under them */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .content > .qibla.card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .q-top { grid-column: 1; grid-row: 1 / span 3; }
+  .q-guide-box { grid-column: 2; }
+  .q-tip { grid-column: 2; }
+  .q-diag { grid-column: 1 / -1; }
+}

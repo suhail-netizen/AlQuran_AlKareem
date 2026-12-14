@@ -16,22 +16,26 @@
     ar: {
       title: 'مواقيت الصلاة', home: 'الرئيسية', settings: 'الإعدادات', nextPrayer: 'الصلاة القادمة', remaining: 'بعد',
       city: 'المدينة', useLocation: 'استخدام موقع الجهاز', method: 'طريقة الحساب', asr: 'وقت العصر',
-      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', midnightCalc: 'حساب الليل (لمنتصف الليل والثلث الأخير)', viewDay: 'اليوم', viewMonth: 'الشهر', views: 'عرض المواقيت', shafaqCalc: 'غياب الشفق الأحمر', dayStart: 'يتغيّر التاريخ الهجري عند', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
+      shafi: 'الجمهور (الشافعي والمالكي والحنبلي)', hanafi: 'الحنفي', hijriCal: 'التقويم الهجري', curPlace: 'المكان الحالي', midnightCalc: 'حساب الليل (لمنتصف الليل والثلث الأخير)', viewDay: 'اليوم', viewMonth: 'الشهر', viewQibla: 'القبلة', qiblaDir: 'اتجاه القبلة', views: 'عرض المواقيت', shafaqCalc: 'غياب الشفق الأحمر', dayStart: 'يتغيّر التاريخ الهجري عند', region: 'المنطقة', country: 'الدولة', cityPick: 'المدينة', search: 'ابحث عن مدينة…', more: (n) => `و${n} مدينة أخرى، اكتب للبحث`, methodSet: (m) => `اختيرت طريقة الحساب المعتادة في هذه الدولة: ${m}. يمكنك تغييرها أدناه.`, noCity: 'لا توجد نتائج.', loadingCities: 'جارٍ تحميل قائمة المدن…',
       hijriAdjust: 'تعديل التاريخ الهجري (أيام)', clock: 'صيغة الوقت', c12: '12 ساعة', c24: '24 ساعة', done: 'تم',
       tomorrow: 'مواقيت الغد', day: 'اليوم', hijriCol: 'هجري', gps: 'موقع الجهاز', locating: 'جارٍ تحديد الموقع…', located: 'تم حفظ موقع الجهاز.',
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
       ramadanNote: 'في طريقة أم القرى يُؤخَّر العشاء في رمضان إلى 120 دقيقة بعد المغرب تلقائيًا. المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.',
       note: (m, a) => `طريقة الحساب: ${m} · العصر: ${a}`,
+      alertsBtn: 'التنبيهات', tabLocation: 'الموقع', tabMethod: 'طريقة الحساب', tabAlerts: 'التنبيهات', alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة تختارها، مع نغمة قصيرة إن اخترت ذلك.',
+      alertSound: 'تنبيه ونغمة', alertBanner: 'تنبيه بلا صوت', alertOff: 'بدون تنبيه', alertTry: 'تجربة التنبيه',
     },
     en: {
       title: 'Prayer times', home: 'Home', settings: 'Settings', nextPrayer: 'Next prayer', remaining: 'in',
       city: 'City', useLocation: "Use this device's location", method: 'Calculation method', asr: 'Asr time',
-      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', midnightCalc: 'The night (for midnight and its last third)', viewDay: 'Today', viewMonth: 'Month', views: 'Show times', shafaqCalc: 'Red twilight ends', dayStart: 'The Hijri date changes at', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
+      shafi: "Standard (Shafi'i, Maliki, Hanbali)", hanafi: 'Hanafi', hijriCal: 'Hijri calendar', curPlace: 'Current place', midnightCalc: 'The night (for midnight and its last third)', viewDay: 'Today', viewMonth: 'Month', viewQibla: 'Qibla', qiblaDir: 'Qibla direction', views: 'Show times', shafaqCalc: 'Red twilight ends', dayStart: 'The Hijri date changes at', region: 'Region', country: 'Country', cityPick: 'City', search: 'Search for a city…', more: (n) => `and ${n} more cities, type to search`, methodSet: (m) => `Set to the method usual in this country: ${m}. You can change it below.`, noCity: 'No results.', loadingCities: 'Loading the city list…',
       hijriAdjust: 'Hijri date adjustment (days)', clock: 'Time format', c12: '12-hour', c24: '24-hour', done: 'Done',
       tomorrow: "Tomorrow's times", day: 'Day', hijriCol: 'Hijri', gps: 'Device location', locating: 'Finding your location…', located: "Saved this device's location.",
       noGps: 'Could not find the location. Choose a city from the list.',
       ramadanNote: 'With Umm al-Qura, Isha moves to 120 minutes after Maghrib during Ramadan automatically. Times are calculated astronomically and may differ by a minute or two from the official calendar.',
       note: (m, a) => `Method: ${m} · Asr: ${a}`,
+      alertsBtn: 'Alerts', tabLocation: 'Location', tabMethod: 'Method', tabAlerts: 'Alerts', alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when the time of each prayer you choose comes in, with a short chime if you choose it.',
+      alertSound: 'Alert and chime', alertBanner: 'Alert, no sound', alertOff: 'No alert', alertTry: 'Try the alert',
     },
   }[lang];
 
@@ -98,14 +102,16 @@
     list.appendChild(li);
   }
 
-  // ---- Today or month, one at a time on the whole page (the choice is kept) ----
+  // ---- Today, month or Qibla, one at a time on the whole page (the choice is kept) ----
   function showView(v) {
-    v = v === 'month' ? 'month' : 'day';
+    v = ['month', 'qibla'].includes(v) ? v : 'day';
     document.body.dataset.view = v;
     $('view-day').setAttribute('aria-selected', String(v === 'day'));
     $('view-month').setAttribute('aria-selected', String(v === 'month'));
+    $('view-qibla').setAttribute('aria-selected', String(v === 'qibla'));
     try { localStorage.setItem('prayer.view', v); } catch (e) { /* ignore */ }
     if (v === 'month') renderMonth();
+    if (window.Qibla) { if (v === 'qibla') Qibla.show(lang); else Qibla.hide(); }
   }
 
   async function fillCountry(cc) {
@@ -280,7 +286,8 @@
     onCountry();
   }
 
-  async function openSettings() {
+  async function openSettings(tab) {
+    showTab(typeof tab === 'string' ? tab : setting('prayer.setTab', 'location'));
     const s = P.getSettings();
     fillSelect($('set-method'), P.METHODS.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.method);
     fillSelect($('set-asr'), [['shafi', T.shafi], ['hanafi', T.hanafi]], s.asr);
@@ -290,6 +297,7 @@
     fillSelect($('set-daystart'), P.DAY_START.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.dayStart);
     fillSelect($('set-shafaq'), P.SHAFAQ.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), String(s.shafaq));
     fillSelect($('set-midnight'), P.MIDNIGHT.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.midnight);
+    renderAlerts();
     $('gps-status').textContent = '';
     $('city-hint').textContent = '';
     $('city-search').value = '';
@@ -302,6 +310,38 @@
       pick = { cc: WORLD.countries[cc] ? cc : 'SA', region: (WORLD.countries[cc] || WORLD.countries.SA).r };
       fillPlaces();
     }
+  }
+  // One row per prayer: alert and chime, alert only, or none (saved on the tablet by athan-alert.js).
+  function renderAlerts() {
+    const box = $('alert-list');
+    const A = window.AthanAlert;
+    box.textContent = '';
+    if (!A) return;
+    const a = A.getAlerts();
+    const labels = { sound: T.alertSound, banner: T.alertBanner, off: T.alertOff };
+    A.LIST.forEach((p) => {
+      const row = document.createElement('label');
+      row.className = 'alert-row';
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.innerHTML = `<i class="dot" style="background: var(--p-${p})"></i>`;
+      name.append(P.NAMES[lang][p]);
+      const sel = document.createElement('select');
+      fillSelect(sel, A.CHOICES.map((c) => [c, labels[c]]), a[p]);
+      sel.addEventListener('change', () => A.setAlert(p, sel.value));
+      row.append(name, sel);
+      box.append(row);
+    });
+  }
+  // The Alerts button (and prayer/#alerts): settings open at the alert choices, which come first.
+  function openAlerts() { openSettings('alerts'); }
+  // Settings tabs: Location, Method, Alerts. The last one used is remembered on the tablet.
+  function showTab(tab) {
+    if (!['location', 'method', 'alerts'].includes(tab)) tab = 'location';
+    document.querySelectorAll('.set-tabs .view-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    ['location', 'method', 'alerts'].forEach((t) => { $(`pane-${t}`).hidden = t !== tab; });
+    $('settings').scrollTop = 0;
+    try { localStorage.setItem('prayer.setTab', tab); } catch (e) { /* ignore */ }
   }
   function closeSettings() {
     $('settings').hidden = true;
@@ -330,11 +370,13 @@
     }, () => { $('gps-status').textContent = T.noGps; }, { timeout: 15000, maximumAge: 3600000 });
   }
 
-  function render() { renderToday(); renderMonth(); }
+  function render() { renderToday(); renderMonth(); if (document.body.dataset.view === 'qibla' && window.Qibla) Qibla.show(lang); }
 
   // ---- Wiring ----
   $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
-  $('settings-btn').addEventListener('click', openSettings);
+  $('settings-btn').addEventListener('click', () => openSettings());
+  $('alerts-btn').addEventListener('click', openAlerts);
+  document.querySelectorAll('.set-tabs .view-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', lang === 'ar' ? 'en' : 'ar'); } catch (e) { /* ignore */ }
@@ -343,12 +385,15 @@
   $('settings-close').addEventListener('click', closeSettings);
   $('scrim').addEventListener('click', closeSettings);
   $('set-gps').addEventListener('click', useLocation);
+  $('alert-try').addEventListener('click', () => window.AthanAlert && AthanAlert.preview(P.now().current && P.LIST.includes(P.now().current) ? P.now().current : 'asr'));
   $('set-region').addEventListener('change', onRegion);
   $('set-country').addEventListener('change', onCountry);
   $('city-search').addEventListener('input', renderCities);
   ['set-method', 'set-asr', 'set-hijri', 'set-adjust', 'set-clock', 'set-midnight', 'set-shafaq', 'set-daystart'].forEach((id) => $(id).addEventListener('change', onSetting));
   $('view-day').addEventListener('click', () => showView('day'));
   $('view-month').addEventListener('click', () => showView('month'));
+  $('view-qibla').addEventListener('click', () => showView('qibla'));
+  $('q-perm').addEventListener('click', () => window.Qibla && Qibla.askPermission());
   $('month-prev').addEventListener('click', () => shiftMonth(-1));
   $('month-next').addEventListener('click', () => shiftMonth(1));
   // Right to left: "previous" sits on the right, so its arrow points right.
@@ -370,8 +415,10 @@
   }
 
   render();
-  showView(setting('prayer.view', 'day'));
+  // prayer/#qibla opens the Qibla page directly.
+  showView(location.hash === '#qibla' ? 'qibla' : setting('prayer.view', 'day'));
   if (location.hash === '#settings') { openSettings(); history.replaceState(null, '', location.pathname); }
+  if (location.hash === '#alerts') { openAlerts(); history.replaceState(null, '', location.pathname); }
   setInterval(renderToday, 20000);
   // Redraw the month at midnight so "today" moves on.
   let lastDay = P.cityToday(P.location().tz).d;

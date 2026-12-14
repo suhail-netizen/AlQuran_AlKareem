@@ -1,6 +1,11 @@
 /* Live TV app. The bar, cards and channel buttons come from ../radio/radio.css; colours from ../theme.css */
 .player { padding: 0; }
-.screen { position: relative; background: #000; aspect-ratio: 16 / 9; width: 100%; max-height: 62dvh; border-radius: 19px 19px 0 0; overflow: hidden; }
+/* The box takes the stream's own shape (--ar, set by tv.js from the video; the SBA feeds are 480x384 = 5:4),
+   capped at 62% of the screen height, so the normal view has no black bars. */
+.screen {
+  --ar: 1.25; position: relative; background: #000; aspect-ratio: var(--ar); width: min(100%, calc(62dvh * var(--ar)));
+  margin-inline: auto; border-radius: 19px 19px 0 0; overflow: hidden;
+}
 .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .screen-msg {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -27,7 +32,7 @@
 .station .play svg.i-tv { width: 48%; height: 48%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .station.current { border-color: var(--gold); }
 /* Full screen (browser full-screen or our own when the browser has none) */
-.screen:fullscreen, .screen.full { aspect-ratio: auto; max-height: none; border-radius: 0; }
+.screen:fullscreen, .screen.full { aspect-ratio: auto; width: 100%; max-height: none; border-radius: 0; }
 .screen.full { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100dvh; }
 @media (min-width: 900px) and (orientation: landscape) {
   .content > .player { width: min(100%, 1100px); }

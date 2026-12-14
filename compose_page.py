@@ -1,5 +1,5 @@
 # Mushaf Overlay App v2 - page compositor.
-# Builds the HTML for one real mushaf page (1..604): simple frame, a running page-top header
+# Builds the HTML for one real mushaf page (1..604): ornamental frame, a running page-top header
 # (current Surah name + current Juz, plain black text, always shown - same pick-the-page's-own-
 # banner rule as Quran_Project's v1.3), real vector page text (from quran-svg), the page's own
 # built-in surah title framed with a matching border (auto-sized per title, not hardcoded, and
@@ -9,6 +9,7 @@
 
 import base64
 import json
+import math
 import os
 import re
 from functools import lru_cache
@@ -42,13 +43,56 @@ def _content_px(vx, vy):
     pixels, accounting for the uniform-scale-plus-margin letterboxing described above."""
     return TEXT_LEFT + MARGIN_X + vx * SCALE, TEXT_TOP + MARGIN_Y + vy * SCALE
 
-ROSETTE = ('<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'
-           '<circle cx="32" cy="32" r="30" fill="#fffbf5" stroke="#b8860b" stroke-width="2.5"/>'
-           '<circle cx="32" cy="32" r="25" fill="none" stroke="#2d5016" stroke-width="1"/>'
-           '<rect x="19" y="19" width="26" height="26" fill="#d4af37" stroke="#2d5016" stroke-width="1"/>'
-           '<rect x="19" y="19" width="26" height="26" fill="#d4af37" stroke="#2d5016" stroke-width="1" '
-           'transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="7" fill="#2d5016"/>'
-           '<circle cx="32" cy="32" r="3" fill="#fffbf5"/></svg>')
+# --- page frame ---------------------------------------------------------------------------------
+# An original frame in the Mutasami waqf colours (drawn here, no third-party artwork): a thick green
+# rule between two thin gold rules, with an eight-point star and rosette at each corner. Everything
+# else on the page is drawn inside it at CONTENT_SCALE (scaled about the page centre), so the frame
+# has room around the header and text; the page number sits below the frame at full size.
+FRAME_GREEN, FRAME_GOLD, FRAME_CREAM = '#1F5C3F', '#D4AE62', '#F5EFE3'
+ORN_LEFT, ORN_TOP = 106, 106                        # centre line of the green rule
+ORN_RIGHT, ORN_BOTTOM = PAGE_W - 106, PAGE_H - 106
+CONTENT_SCALE = 0.96
+
+
+def _n(v):
+    return f'{v:.1f}'.rstrip('0').rstrip('.')
+
+
+def _star8(cx, cy, r, rot_deg):
+    """Eight-point star (two overlapping squares) as one outline."""
+    inner = r * math.cos(math.pi / 4) / math.cos(math.pi / 8)
+    pts = []
+    for i in range(16):
+        a = math.radians(rot_deg) + i * math.pi / 8
+        rr = r if i % 2 == 0 else inner
+        pts.append(f'{_n(cx + rr * math.cos(a))},{_n(cy + rr * math.sin(a))}')
+    return 'M' + 'L'.join(pts) + 'Z'
+
+
+def _rosette(cx, cy, r, petals, fill, centre):
+    out = ''.join(
+        f'<ellipse cx="{_n(cx)}" cy="{_n(cy - r * .5)}" rx="{_n(r * .22)}" ry="{_n(r * .5)}" '
+        f'transform="rotate({_n(360 * k / petals)} {_n(cx)} {_n(cy)})" fill="{fill}"/>'
+        for k in range(petals))
+    return out + f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r * .22)}" fill="{centre}"/>'
+
+
+def _page_frame_svg():
+    l, t, r, b = ORN_LEFT, ORN_TOP, ORN_RIGHT, ORN_BOTTOM
+
+    def rect(inset, colour, width):
+        return (f'<rect x="{l + inset}" y="{t + inset}" width="{r - l - 2 * inset}" height="{b - t - 2 * inset}" '
+                f'fill="none" stroke="{colour}" stroke-width="{width}"/>')
+
+    parts = [rect(-14, FRAME_GOLD, 3), rect(0, FRAME_GREEN, 14), rect(16, FRAME_GOLD, 5)]
+    for cx, cy in ((l, t), (r, t), (l, b), (r, b)):
+        parts.append(f'<path d="{_star8(cx, cy, 44, 22.5)}" fill="{FRAME_GREEN}" stroke="{FRAME_GOLD}" stroke-width="5"/>')
+        parts.append(_rosette(cx, cy, 26, 8, FRAME_GOLD, FRAME_CREAM))
+    return (f'<svg class="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {PAGE_W} {PAGE_H}" '
+            f'width="{PAGE_W}" height="{PAGE_H}">' + ''.join(parts) + '</svg>')
+
+
+PAGE_FRAME_SVG = _page_frame_svg()
 
 MARKER_LABEL_H = 44    # displayed height of rak'ah (تراويح/تهجد) labels, px
 DIVISION_LABEL_H = 46  # displayed height of Juz/Hizb/Half/Quarter labels, px
@@ -358,11 +402,9 @@ def build_page_html(data: MushafData, page_num: int, show_ramadan: bool = False,
     return f'''<!DOCTYPE html><html><head><style>
   body{{margin:0;}}
   .page{{position:relative; width:{PAGE_W}px; height:{PAGE_H}px; background:#fff;}}
-  .frame{{position:absolute; left:{FRAME_LEFT}px; top:{FRAME_TOP}px; width:{FRAME_W}px; height:{FRAME_H}px;
-          border:{FRAME_BORDER}px solid #d4af37; border-radius:8px; box-shadow: inset 0 0 0 3px #8b7355; box-sizing:border-box;}}
-  .corner{{position:absolute; width:48px; height:48px;}}
-  .corner.tl{{top:-4px; left:-4px;}} .corner.tr{{top:-4px; right:-4px;}}
-  .corner.bl{{bottom:-4px; left:-4px;}} .corner.br{{bottom:-4px; right:-4px;}}
+  .frame{{position:absolute; left:0; top:0; pointer-events:none;}}
+  .inner{{position:absolute; left:0; top:0; width:{PAGE_W}px; height:{PAGE_H}px;
+          transform:scale({CONTENT_SCALE}); transform-origin:{PAGE_W / 2}px {PAGE_H / 2}px;}}
   .text{{position:absolute; left:{TEXT_LEFT}px; top:{TEXT_TOP}px; width:{TEXT_W}px; height:{TEXT_H}px;}}
   .text svg {{ width:100%; height:100%; display:block; }}
   .theme-layer {{ position:absolute; left:0; top:0; mix-blend-mode:multiply; }}
@@ -383,16 +425,15 @@ def build_page_html(data: MushafData, page_num: int, show_ramadan: bool = False,
   .pagenum img {{ height:38px; }}
 </style></head><body>
 <div class="page">
-  <div class="frame">
-    <div class="corner tl">{ROSETTE}</div><div class="corner tr">{ROSETTE}</div>
-    <div class="corner bl">{ROSETTE}</div><div class="corner br">{ROSETTE}</div>
-  </div>
+  {PAGE_FRAME_SVG}
+  <div class="inner">
   {header_html}
   {title_html}
   <div class="text">{theme_fill_html}{standard_fill_html}{page_theme_fill_html}{rakah_fill_html}{text_svg}</div>
   {marker_html}
   {division_html}
   {night_html}
+  </div>
   <div class="pagenum"><img src="{pagenum_src}"></div>
 </div>
 <script>
