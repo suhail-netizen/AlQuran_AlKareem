@@ -169,6 +169,12 @@
           by: { ar: 'هيئة الشارقة للإذاعة والتلفزيون', en: 'Sharjah Broadcasting Authority' },
         },
         {
+          what: { ar: 'بث مباشر', en: 'Live broadcast' },
+          name: { ar: 'إذاعة القرآن الكريم من القاهرة', en: 'Egypt Holy Quran Radio (Cairo)' },
+          by: { ar: 'الهيئة الوطنية للإعلام (ماسبيرو)، جمهورية مصر العربية', en: 'National Media Authority (Maspero), Egypt' },
+          link: 'https://misrquran.gov.eg',
+        },
+        {
           what: { ar: 'مشغّل البث (الإذاعة والبث المباشر)', en: 'Stream player (Radio and Live TV)' },
           name: { ar: 'hls.js', en: 'hls.js' },
           by: { ar: 'Dailymotion والمساهمون', en: 'Dailymotion and contributors' },

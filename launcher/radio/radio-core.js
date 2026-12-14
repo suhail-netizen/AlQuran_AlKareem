@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Live Quran radio from official broadcasters. First the two channels of the Saudi Broadcasting
 // Authority (SBA), as played on radioplus.sba.sa: channel 4, Holy Quran Radio, and channel 1, Nida
-// Al-Islam Radio (public HLS, AAC, played natively). Then Oman, Jordan and Sharjah.
+// Al-Islam Radio (public HLS, AAC, played natively). Then Oman, Jordan, Sharjah and Egypt (Cairo).
 // Qatar Quran Radio (quranradio.qa) was tried and removed (Dec 2026): Chrome stops it with a decode
 // error after about 2 seconds. If SBA ever changes an address, its
 // player looks them up at https://saudiradio.faulio.com/api/v1.1/channels/{sba}/player/audio
@@ -43,6 +43,14 @@
       key: 'shj', url: 'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio',
       ar: 'إذاعة القرآن الكريم من الشارقة', en: 'Sharjah Holy Quran Radio',
       placeAr: 'الإمارات', placeEn: 'UAE',
+    },
+    {
+      // Egypt's Holy Quran Radio from Cairo (National Media Authority, Maspero), as played on
+      // misrquran.gov.eg (its site bundle keeps this address under the key radio_stream). HLS with
+      // AES-128 segments; plays natively and allows CORS. If it stops, look for a new address there.
+      key: 'eg', url: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8',
+      ar: 'إذاعة القرآن الكريم من القاهرة', en: 'Egypt Holy Quran Radio (Cairo)',
+      placeAr: 'مصر', placeEn: 'Egypt',
     },
   ];
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
