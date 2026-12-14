@@ -479,13 +479,8 @@ function tick() {
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
-    // After Isha the list shows tomorrow's times; the label says so.
-    $('pn-label').textContent = L === 'ar' ? 'الصلاة القادمة' : 'Next prayer';
-    $('pn-name').textContent = Prayer.prayerName(n.next, L, n.today);
-    $('pn-time').textContent = Prayer.formatTime(n.nextTime, L, s);
-    // The running prayer's end: counted down in its row, or beside the next prayer once the list shows tomorrow.
+    // The running prayer's end is counted down in its row of the list (after Isha the list shows tomorrow).
     const ce = Prayer.currentEnd(n, now, Prayer.SPAN_END);
-    $('pn-end').textContent = ce ? (L === 'ar' ? `ينتهي وقت ${Prayer.NAMES.ar[ce.prayer]} ${Prayer.formatTime(ce.end, L, s)}` : `${Prayer.NAMES.en[ce.prayer]} ends at ${Prayer.formatTime(ce.end, L, s)}`) : '';
     const cells = $('prayer-cells');
     cells.replaceChildren();
     for (const p of Prayer.LIST) {
@@ -510,16 +505,28 @@ function tick() {
       li.appendChild(sub);
       cells.appendChild(li);
     }
-    // Clock or list (the user's choice is kept; the list is the default).
-    const asClock = store.get('app.prayerView') === 'clock';
-    $('prayer-cells').hidden = asClock;
-    $('prayer-clock').hidden = !asClock;
-    // The clock view has its own roomier layout (launcher.css: .clock-mode)
-    $('screen-welcome').classList.toggle('clock-mode', asClock);
-    $('prayer-view').textContent = asClock ? (L === 'ar' ? 'عرض القائمة' : 'Show list') : (L === 'ar' ? 'عرض الساعة' : 'Show clock');
-    if (asClock) $('prayer-clock').innerHTML = PrayerClock.svg(n, s, L, now) + PrayerClock.legend(L);
+    // List and clock take turns in the same place (see showPrayerTurn); the layout gives them the room (launcher.css: .clock-mode)
+    $('prayer-clock').innerHTML = PrayerClock.svg(n, s, L, now) + PrayerClock.legend(L);
+    $('screen-welcome').classList.add('clock-mode');
+    showPrayerTurn();
     $('prayer-strip').hidden = false;
   } catch (e) { $('prayer-strip').hidden = true; $('screen-welcome').classList.remove('clock-mode'); }
+}
+
+// Welcome screen: the prayer clock and the list of times take turns every PRAYER_CYCLE seconds
+// (default 7; ?cycle=N in the Start URL changes it, ?cycle=0 keeps the clock showing). It starts on the clock.
+const PRAYER_CYCLE = params.has('cycle') ? Math.max(0, Number(params.get('cycle')) || 0) : 7;
+let prayerTurnClock = true;
+function showPrayerTurn() {
+  $('prayer-clock').classList.toggle('off', !prayerTurnClock);
+  $('prayer-cells').classList.toggle('off', prayerTurnClock);
+}
+if (PRAYER_CYCLE > 0) {
+  setInterval(() => {
+    if (current !== 'welcome' || document.hidden) return;
+    prayerTurnClock = !prayerTurnClock;
+    showPrayerTurn();
+  }, PRAYER_CYCLE * 1000);
 }
 
 // ---- Idle: back to the welcome screen (kiosk mode) ----
@@ -547,11 +554,10 @@ function setupOffline() {
 // ---- Start ----
 // First visit: language, then name and email. After that the tablet's user goes straight to the apps.
 $('screen-welcome').addEventListener('click', (e) => {
-  if (e.target.closest('#welcome-lang, #prayer-view')) return;
+  if (e.target.closest('#welcome-lang')) return;
   if (store.get('app.langChosen') === '1') afterLanguage(); else show('lang');
 });
 $('welcome-lang').addEventListener('click', toggleLang);
-$('prayer-view').addEventListener('click', () => { store.set('app.prayerView', store.get('app.prayerView') === 'clock' ? 'list' : 'clock'); tick(); });
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => {
