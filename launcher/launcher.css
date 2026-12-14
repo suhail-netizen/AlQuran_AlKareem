@@ -111,10 +111,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Prayer times on the welcome screen */
 .prayer-strip { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .prayer-strip[hidden] { display: none; }
-.prayer-next { font-size: clamp(1rem, 2.6vmin, 1.3rem); }
-.prayer-next b { color: var(--gold); }
-.prayer-end-now { font-size: clamp(1rem, 2.6vmin, 1.3rem); color: var(--end-on-dark); }   /* when the running prayer's time ends */
-.prayer-end-now:empty { display: none; }
 /* Today's times as a plain list: name on one side, time on the other, next prayer in gold */
 .prayer-cells {
   list-style: none;
@@ -143,9 +139,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc-time { font-size: clamp(0.95rem, 2.3vmin, 1.15rem); font-variant-numeric: tabular-nums; }
 
 /* Prayer clock (prototype): 24 hours on one dial */
-.prayer-cells[hidden], .prayer-clock[hidden] { display: none; }
 .prayer-clock { width: min(100%, 38vh, 520px); margin: 0 auto; }
-.prayer-view { align-self: center; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; background: rgba(255, 255, 255, 0.06); font-size: clamp(0.8rem, 1.9vmin, 0.95rem); }
 
 /* 0. Splash: the Waqf Mutasami logo fades in, then the welcome screen shows */
 .splash {
@@ -397,51 +391,54 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .bismillah { width: clamp(150px, min(40vmin, 28vh), 320px); }
   .start-btn { padding: 12px 30px; }
 }
-/* Welcome, clock view: the 24-hour dial is the centrepiece and gets the room. The prayer strip's children join
-   the welcome layout directly (display: contents) so they can be placed around the dial. */
+/* Welcome screen layout (#screen-welcome.clock-mode, set once prayer times are ready): the Bismillah, time and
+   dates, then one large slot where the 24-hour prayer clock and the list of today's times take turns (launcher.js:
+   showPrayerTurn), then "Tap to start". Both sit in the same grid cell, so the screen does not jump when they swap. */
 .welcome { overflow-x: hidden; }
 .start-btn { max-width: 100%; flex-wrap: wrap; justify-content: center; }
-.clock-mode .welcome-inner { gap: clamp(8px, 1.8vh, 24px); }
-.clock-mode .prayer-strip { display: contents; }
+.clock-mode .welcome-inner { gap: clamp(10px, 2.2vh, 28px); }
 .clock-mode .bismillah { width: clamp(140px, min(38vmin, 17vh), 300px); }
 .clock-mode .clock-time { font-size: clamp(2rem, min(7vmin, 6vh), 3.6rem); }
 .clock-mode .clock { gap: 2px; }
 .clock-mode .clock-date { font-size: clamp(0.9rem, 2.2vmin, 1.15rem); }
+.clock-mode .prayer-strip { display: grid; place-items: center; }
+.clock-mode .prayer-strip > * { grid-area: 1 / 1; transition: opacity 0.8s ease, visibility 0.8s; }
+.clock-mode .prayer-strip > .off { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .clock-mode .prayer-strip > * { transition: none; } }
 /* The dial: as large as the screen allows, with room for the prayer names around it */
-.clock-mode .prayer-clock { width: min(84vw, 48vh, 640px); margin: clamp(4px, 1.5vh, 16px) auto; }
-.clock-mode .prayer-clock { order: 3; }
-.clock-mode .prayer-end-now { order: 4; }
-.clock-mode .prayer-next { order: 5; }
-.clock-mode .prayer-view { order: 6; }
-.clock-mode .start-btn { order: 7; margin-top: 0; }
+.clock-mode .prayer-clock { width: min(84vw, 54vh, 680px); margin: clamp(4px, 1.5vh, 16px) auto; }
+/* The list in the same slot: larger type so it holds its own beside the dial's size */
+.clock-mode .prayer-cells .pc-name, .clock-mode .prayer-cells .pc-time { font-size: clamp(1.05rem, min(4.2vw, 3.2vh), 2rem); }
+.clock-mode .prayer-cells .pc-end { font-size: clamp(0.85rem, min(3.2vw, 2.4vh), 1.4rem); }
+.clock-mode .prayer-cells li > span { padding-block: clamp(6px, 1.6vh, 18px); }
 /* Narrow phones: keep the content below the language button, and a slightly smaller dial so it all fits */
 @media (max-width: 520px) {
   .welcome-inner { padding-top: 64px; }
-  .clock-mode .prayer-clock { width: min(78vw, 40vh); }
+  .clock-mode .prayer-clock { width: min(80vw, 46vh); }
 }
-/* Wide screens (landscape tablets, laptops, desktops): two columns, the dial on one side filling the height,
-   the Bismillah, time, dates, next prayer and "Tap to start" on the other */
+/* Wide screens (landscape tablets, laptops, desktops): two columns, the clock / list slot on one side filling the
+   height, the Bismillah, time, dates and "Tap to start" on the other */
 @media (min-aspect-ratio: 19/20) {
   .clock-mode .welcome-inner {
     width: min(96vw, 1400px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "bis dial" "time dial" "end dial" "next dial" "view dial" "start dial";
-    grid-template-rows: auto auto auto auto auto auto;
+    grid-template-areas: "bis slot" "time slot" "start slot";
     align-content: center;
     align-items: center;
     justify-items: center;
     column-gap: clamp(24px, 5vw, 96px);
-    row-gap: clamp(8px, 2vh, 22px);
+    row-gap: clamp(16px, 4vh, 44px);
   }
   .clock-mode .bismillah { grid-area: bis; width: clamp(160px, min(30vw, 26vh), 380px); }
   .clock-mode .clock { grid-area: time; }
   .clock-mode .clock-time { font-size: clamp(2.4rem, min(8vw, 11vh), 5.4rem); }
-  .clock-mode .prayer-end-now { grid-area: end; }
-  .clock-mode .prayer-next { grid-area: next; }
-  .clock-mode .prayer-view { grid-area: view; }
   .clock-mode .start-btn { grid-area: start; }
-  .clock-mode .prayer-clock { grid-area: dial; align-self: center; width: min(46vw, 74vh, 780px); margin: 0 clamp(20px, 3vw, 48px); }
+  .clock-mode .prayer-strip { grid-area: slot; width: min(46vw, 76vh, 800px); }
+  .clock-mode .prayer-clock { width: 100%; margin: 0; padding: 0 clamp(20px, 3vw, 48px); }
+  .clock-mode .prayer-cells .pc-name, .clock-mode .prayer-cells .pc-time { font-size: clamp(1.05rem, min(2.4vw, 4vh), 2rem); }
+  .clock-mode .prayer-cells .pc-end { font-size: clamp(0.85rem, min(1.8vw, 3vh), 1.4rem); }
+  .clock-mode .prayer-cells li > span { padding-block: clamp(6px, 2vh, 20px); }
 }
 /* Appearance: three-way choice */
 .seg { display: flex; width: 100%; padding: 4px; gap: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
