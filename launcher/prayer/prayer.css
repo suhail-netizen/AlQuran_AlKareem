@@ -37,6 +37,8 @@ button, select { font: inherit; color: inherit; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem;
 }
 .bar-btn:active, .bar-btn:hover { background: rgba(255, 255, 255, 0.12); }
+/* Phones: five buttons share the bar with the title (home, light/dark, language, alerts, settings) */
+@media (max-width: 520px) { .bar-btn { min-width: 54px; padding: 4px 2px; font-size: 0.72rem; } .bar-end { gap: 0; } }
 .bar-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Layout: one column on phones and upright tablets, side by side when wide */

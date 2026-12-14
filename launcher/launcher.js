@@ -631,6 +631,8 @@ document.querySelectorAll('#set-theme [data-theme-mode]').forEach((b) => b.addEv
   showTheme();
 }));
 $('set-delete-yes').addEventListener('click', deleteMyData);
+// The light/dark button in the bars (theme.js) changes the theme too: keep My account's choice in step.
+window.addEventListener('themechange', showTheme);
 $('email-lang').addEventListener('click', toggleLang);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('pageshow', (e) => {

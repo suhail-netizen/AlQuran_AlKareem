@@ -361,6 +361,21 @@ const PAGE_EXTRA_CSS = `
   .marker-fill-ramadan, .marker-label, .night-label { display: var(--ramadan-display, none); }
   /* Thematic colouring: the tinted layer under the text; --theme-display from its menu switch. */
   .text svg.theme-layer { display: var(--theme-display, block); }
+  /* Dark pages (style.css sets these on .page-host in dark mode; unset, the page keeps its own colours):
+     black paper, light text, deep shades of the thematic colours, labels inverted with their hue kept. */
+  .page { background: var(--mushaf-paper, #fff); }
+  .text svg:not(.theme-layer) [fill="#231f20"] { fill: var(--mushaf-ink, #231f20); }
+  .text svg:not(.theme-layer) path:not([fill]) { fill: var(--mushaf-ink); }
+  img { filter: var(--mushaf-img-filter, none); }
+  .text svg.theme-layer { mix-blend-mode: var(--mushaf-tint-blend, multiply); }
+  .text > svg:not(.theme-layer) { position: var(--mushaf-text-position, static); }   /* text above the tints */
+  .theme-layer path[fill="#def2f2"] { fill: var(--tint-teal, #def2f2); }
+  .theme-layer path[fill="#e5effb"] { fill: var(--tint-blue, #e5effb); }
+  .theme-layer path[fill="#e7f1e5"] { fill: var(--tint-green, #e7f1e5); }
+  .theme-layer path[fill="#f5ebf6"] { fill: var(--tint-purple, #f5ebf6); }
+  .theme-layer path[fill="#f6ece1"] { fill: var(--tint-brown, #f6ece1); }
+  .theme-layer path[fill="#fde9e9"] { fill: var(--tint-red, #fde9e9); }
+  .title-box { background: var(--mushaf-title-bg, linear-gradient(180deg, #fffdf5 0%, #f7ecc8 100%)); }
   .ayahPolygon.selected { fill: #d4ae62; fill-opacity: .35; }
   .ayahPolygon.pressing { fill: #d4ae62; fill-opacity: .2; }
   :host, svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

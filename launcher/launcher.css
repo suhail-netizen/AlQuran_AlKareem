@@ -207,6 +207,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 1.5px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff;
   font-size: 1rem; z-index: 2;
 }
+/* theme.js puts a light/dark button beside the floating language button: the row floats instead */
+.float-row {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  inset-inline-end: 12px;
+  display: flex; gap: 8px; z-index: 2;
+}
+.float-row .lang-float { position: static; }
 .lang-float:active, .lang-float:hover { border-color: var(--gold); background: var(--gold-soft); }
 .lang-float svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -475,3 +483,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .credits-link:active, .credits-link:hover { background: var(--gold-soft); }
 .brand-credit .brand-copy { display: block; margin-top: 10px; font-size: 0.85rem; }
 .brand-credit .brand-copy.small { margin-top: 4px; font-size: 0.75rem; opacity: 0.85; }
+
+/* Phones: the bars hold home, title, account, light/dark and language. These come after the .bar-btn and
+   .menu-bar rules so they win. */
+@media (max-width: 520px) {
+  .bar-btn { min-width: 56px; padding: 4px 4px; }
+  .menu-bar { gap: 4px; padding-inline: 8px; }
+}
