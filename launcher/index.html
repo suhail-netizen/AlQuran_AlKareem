@@ -48,8 +48,12 @@
       <div class="clock">
         <div class="clock-line"><span id="clock-time" class="clock-time" dir="ltr"></span></div>
         <div class="clock-line"><span id="clock-day" class="clock-day" lang="ar" dir="rtl"></span></div>
-        <div class="clock-line"><span id="clock-hijri" class="clock-date" lang="ar" dir="rtl"></span></div>
-        <div class="clock-line"><span id="clock-greg" class="clock-date" lang="ar" dir="rtl"></span></div>
+        <!-- Hijri and Gregorian dates as a small table: day | month | year. The month column is as wide as the longest
+             month name (launcher.js: sizeMonthColumn), so the columns line up and do not move when the month changes -->
+        <div id="clock-dates" class="clock-dates" lang="ar" dir="rtl">
+          <span id="clock-hijri-d" class="cd-d"></span><span id="clock-hijri-m" class="cd-m"></span><span id="clock-hijri-y" class="cd-y"></span>
+          <span id="clock-greg-d" class="cd-d"></span><span id="clock-greg-m" class="cd-m"></span><span id="clock-greg-y" class="cd-y"></span>
+        </div>
         <!-- Current weather for the prayer city, in gold (weather/weather-core.js, the weather app's saved forecast);
              hidden until there is a forecast -->
         <div class="clock-line" id="clock-weather-line" hidden><span id="clock-weather" class="clock-weather" lang="ar" dir="rtl"></span></div>
