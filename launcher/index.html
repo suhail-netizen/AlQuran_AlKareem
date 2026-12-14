@@ -43,10 +43,13 @@
     <div class="welcome-inner">
       <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
+      <!-- Time, day, Hijri date and Gregorian date, one per line. Each line's text is sized to fill the block's width, so
+           all four lines are equally wide (launcher.js: fitClock; the width is set in launcher.css on .clock) -->
       <div class="clock">
-        <div id="clock-time" class="clock-time" dir="ltr"></div>
-        <div id="clock-hijri" class="clock-date" lang="ar" dir="rtl"></div>
-        <div id="clock-greg" class="clock-date small" lang="ar" dir="rtl"></div>
+        <div class="clock-line"><span id="clock-time" class="clock-time" dir="ltr"></span></div>
+        <div class="clock-line"><span id="clock-day" class="clock-day" lang="ar" dir="rtl"></span></div>
+        <div class="clock-line"><span id="clock-hijri" class="clock-date" lang="ar" dir="rtl"></span></div>
+        <div class="clock-line"><span id="clock-greg" class="clock-date" lang="ar" dir="rtl"></span></div>
       </div>
       <!-- Today's prayer times (prayer/prayer-core.js), shown in turn as a list and as a 24-hour clock in the same
            place, every 7 seconds (?cycle=N sets the seconds; ?cycle=0 keeps the clock) -->

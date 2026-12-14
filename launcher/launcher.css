@@ -85,10 +85,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: auto;
   pointer-events: none;
 }
-.clock { display: flex; flex-direction: column; gap: 4px; }
-.clock-time { font-size: clamp(2.4rem, 8vmin, 4.6rem); font-weight: 300; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-.clock-date { font-size: clamp(1rem, 2.6vmin, 1.35rem); opacity: 0.9; }
-.clock-date.small { font-size: clamp(0.95rem, 2.4vmin, 1.25rem); opacity: 0.75; }
+/* Time, day, Hijri date, Gregorian date: one per line, all the same width. The width is set here; launcher.js
+   (fitClock) sizes each line's text to fill it, so a short line such as the day gets larger type. */
+.clock { display: flex; flex-direction: column; align-items: center; gap: 0; width: clamp(200px, min(62vw, 34vh), 380px); }
+.clock-line { width: 100%; white-space: nowrap; line-height: 1.12; overflow: visible; }
+.clock-line > span { display: inline-block; font-size: 1.4rem; }
+.clock-time { font-weight: 300; font-variant-numeric: tabular-nums; }
+.clock-day { font-weight: 600; }
+.clock-date { opacity: 0.88; }
 
 .start-btn {
   margin-top: 8px;
@@ -398,9 +402,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .start-btn { max-width: 100%; flex-wrap: wrap; justify-content: center; }
 .clock-mode .welcome-inner { gap: clamp(10px, 2.2vh, 28px); }
 .clock-mode .bismillah { width: clamp(140px, min(38vmin, 17vh), 300px); }
-.clock-mode .clock-time { font-size: clamp(2rem, min(7vmin, 6vh), 3.6rem); }
-.clock-mode .clock { gap: 2px; }
-.clock-mode .clock-date { font-size: clamp(0.9rem, 2.2vmin, 1.15rem); }
+.clock-mode .clock { width: clamp(160px, min(52vw, 20vh), 320px); }
 .clock-mode .prayer-strip { display: grid; place-items: center; }
 .clock-mode .prayer-strip > * { grid-area: 1 / 1; transition: opacity 0.8s ease, visibility 0.8s; }
 .clock-mode .prayer-strip > .off { opacity: 0; visibility: hidden; }
@@ -431,8 +433,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     row-gap: clamp(16px, 4vh, 44px);
   }
   .clock-mode .bismillah { grid-area: bis; width: clamp(160px, min(30vw, 26vh), 380px); }
-  .clock-mode .clock { grid-area: time; }
-  .clock-mode .clock-time { font-size: clamp(2.4rem, min(8vw, 11vh), 5.4rem); }
+  .clock-mode .clock { grid-area: time; width: clamp(200px, min(30vw, 40vh), 420px); }
   .clock-mode .start-btn { grid-area: start; }
   .clock-mode .prayer-strip { grid-area: slot; width: min(46vw, 76vh, 800px); }
   .clock-mode .prayer-clock { width: 100%; margin: 0; padding: 0 clamp(20px, 3vw, 48px); }
