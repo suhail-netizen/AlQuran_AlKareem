@@ -184,6 +184,7 @@ let current = 'welcome';
 function show(name) {
   current = name;
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
+  if (name === 'welcome') fitClock();   // the dates can only be measured while the screen shows
   if (name === 'lang') {
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('last', b.dataset.lang === lang));
   }
@@ -212,7 +213,7 @@ function setLang(l) {
     el.lang = l === 'ar' ? 'en' : 'ar';
   });
   // The welcome screen's dates and prayer list follow the language too.
-  for (const id of ['clock-hijri', 'clock-greg', 'prayer-strip']) {
+  for (const id of ['clock-day', 'clock-hijri', 'clock-greg', 'prayer-strip']) {
     const el = $(id);
     if (el) { el.lang = l; el.dir = l === 'ar' ? 'rtl' : 'ltr'; }
   }
@@ -458,13 +459,32 @@ async function sendStatus() {
 }
 
 // ---- Clock and dates on the welcome screen ----
+// Sizes the time, day and both dates so that each line exactly fills the width of the .clock block (launcher.css),
+// giving four lines of the same width. Measured at a reference size, then scaled; runs on every tick, on resize and
+// once the fonts have loaded.
+function fitClock() {
+  const box = document.querySelector('#screen-welcome .clock');
+  if (!box || !box.offsetParent) return;   // not on screen
+  const width = box.clientWidth;
+  for (const span of box.querySelectorAll('.clock-line > span')) {
+    if (!span.textContent) continue;
+    span.style.fontSize = '100px';
+    const w = span.getBoundingClientRect().width;
+    if (w > 0) span.style.fontSize = `${(100 * width / w).toFixed(2)}px`;
+  }
+}
+addEventListener('resize', fitClock);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitClock);
+
 function tick() {
   const now = new Date();
   const fmt = (loc, opts) => { try { return new Intl.DateTimeFormat(loc, opts).format(now); } catch (e) { return ''; } };
   $('clock-time').textContent = fmt(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
   if (!window.Prayer) {
-    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('clock-day').textContent = fmt('ar-SA', { weekday: 'long' });
+    $('clock-hijri').textContent = fmt('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
     $('clock-greg').textContent = fmt('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+    fitClock();
     return;
   }
   try {
@@ -475,7 +495,9 @@ function tick() {
     // Hijri date in the calendar chosen in the prayer times settings (Umm al-Qura by default).
     // Shown in the chosen language only.
     const L = lang;
-    $('clock-hijri').textContent = Prayer.hijriNow(now, L);
+    // The day is its own line. It follows the Hijri date, so with "day starts at Maghrib" it turns over at Maghrib too.
+    $('clock-day').textContent = Prayer.hijriNow(now, L, { weekday: 'long' }).replace(/[،,]\s*$/, '');
+    $('clock-hijri').textContent = Prayer.hijriNow(now, L, { day: 'numeric', month: 'long', year: 'numeric' });
     $('clock-greg').textContent = Prayer.gregText(now, L);
     const s = Prayer.getSettings();
     const n = Prayer.now(s, now);
@@ -511,6 +533,7 @@ function tick() {
     showPrayerTurn();
     $('prayer-strip').hidden = false;
   } catch (e) { $('prayer-strip').hidden = true; $('screen-welcome').classList.remove('clock-mode'); }
+  fitClock();
 }
 
 // Welcome screen: the prayer clock and the list of times take turns every PRAYER_CYCLE seconds
