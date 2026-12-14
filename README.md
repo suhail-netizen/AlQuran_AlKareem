@@ -19,7 +19,7 @@ Page generation uses only the Python standard library. Some tools in `tools/`, a
 
 Command line: `python build_pdf.py ramadan|standard|none out.pdf [juz,hizb,nisf,rub]`
 
-- `compose_page.py` draws one page: the vector page text, frame, surah banners, theme colours and markers.
+- `compose_page.py` draws one page: the vector page text, ornamental frame (waqf colours, our own design), surah banners, theme colours and markers.
 - `data/` holds everything page generation needs: page SVGs, ayah positions, markers, labels and tints.
 - `tools/` rebuilds the files in `data/`. The Python tools read `source_data/`.
 
