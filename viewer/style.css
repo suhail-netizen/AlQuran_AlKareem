@@ -28,12 +28,12 @@
   --mushaf-title-bg: #000;
   --mushaf-tint-blend: normal;
   --mushaf-text-position: relative;
-  --tint-teal: #214040;
-  --tint-blue: #212f40;
-  --tint-green: #264021;
-  --tint-purple: #3e2140;
-  --tint-brown: #403121;
-  --tint-red: #402121;
+  --tint-teal: #1b2828;
+  --tint-blue: #1b2128;
+  --tint-green: #1d281b;
+  --tint-purple: #271b28;
+  --tint-brown: #28211b;
+  --tint-red: #281b1b;
 }
 
 * {
