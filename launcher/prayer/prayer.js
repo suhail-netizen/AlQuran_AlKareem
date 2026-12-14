@@ -22,7 +22,7 @@
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
       ramadanNote: 'في طريقة أم القرى يُؤخَّر العشاء في رمضان إلى 120 دقيقة بعد المغرب تلقائيًا. المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.',
       note: (m, a) => `طريقة الحساب: ${m} · العصر: ${a}`,
-      alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة تختارها، مع نغمة قصيرة إن اخترت ذلك.',
+      alertsBtn: 'التنبيهات', tabLocation: 'الموقع', tabMethod: 'طريقة الحساب', tabAlerts: 'التنبيهات', alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة تختارها، مع نغمة قصيرة إن اخترت ذلك.',
       alertSound: 'تنبيه ونغمة', alertBanner: 'تنبيه بلا صوت', alertOff: 'بدون تنبيه', alertTry: 'تجربة التنبيه',
     },
     en: {
@@ -34,7 +34,7 @@
       noGps: 'Could not find the location. Choose a city from the list.',
       ramadanNote: 'With Umm al-Qura, Isha moves to 120 minutes after Maghrib during Ramadan automatically. Times are calculated astronomically and may differ by a minute or two from the official calendar.',
       note: (m, a) => `Method: ${m} · Asr: ${a}`,
-      alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when the time of each prayer you choose comes in, with a short chime if you choose it.',
+      alertsBtn: 'Alerts', tabLocation: 'Location', tabMethod: 'Method', tabAlerts: 'Alerts', alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when the time of each prayer you choose comes in, with a short chime if you choose it.',
       alertSound: 'Alert and chime', alertBanner: 'Alert, no sound', alertOff: 'No alert', alertTry: 'Try the alert',
     },
   }[lang];
@@ -286,7 +286,8 @@
     onCountry();
   }
 
-  async function openSettings() {
+  async function openSettings(tab) {
+    showTab(typeof tab === 'string' ? tab : setting('prayer.setTab', 'location'));
     const s = P.getSettings();
     fillSelect($('set-method'), P.METHODS.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.method);
     fillSelect($('set-asr'), [['shafi', T.shafi], ['hanafi', T.hanafi]], s.asr);
@@ -332,6 +333,16 @@
       box.append(row);
     });
   }
+  // The Alerts button (and prayer/#alerts): settings open at the alert choices, which come first.
+  function openAlerts() { openSettings('alerts'); }
+  // Settings tabs: Location, Method, Alerts. The last one used is remembered on the tablet.
+  function showTab(tab) {
+    if (!['location', 'method', 'alerts'].includes(tab)) tab = 'location';
+    document.querySelectorAll('.set-tabs .view-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    ['location', 'method', 'alerts'].forEach((t) => { $(`pane-${t}`).hidden = t !== tab; });
+    $('settings').scrollTop = 0;
+    try { localStorage.setItem('prayer.setTab', tab); } catch (e) { /* ignore */ }
+  }
   function closeSettings() {
     $('settings').hidden = true;
     $('scrim').hidden = true;
@@ -363,7 +374,9 @@
 
   // ---- Wiring ----
   $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
-  $('settings-btn').addEventListener('click', openSettings);
+  $('settings-btn').addEventListener('click', () => openSettings());
+  $('alerts-btn').addEventListener('click', openAlerts);
+  document.querySelectorAll('.set-tabs .view-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', lang === 'ar' ? 'en' : 'ar'); } catch (e) { /* ignore */ }
@@ -405,6 +418,7 @@
   // prayer/#qibla opens the Qibla page directly.
   showView(location.hash === '#qibla' ? 'qibla' : setting('prayer.view', 'day'));
   if (location.hash === '#settings') { openSettings(); history.replaceState(null, '', location.pathname); }
+  if (location.hash === '#alerts') { openAlerts(); history.replaceState(null, '', location.pathname); }
   setInterval(renderToday, 20000);
   // Redraw the month at midnight so "today" moves on.
   let lastDay = P.cityToday(P.location().tz).d;

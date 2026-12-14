@@ -25,6 +25,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
       <span id="lang-other"></span>
     </button>
+    <button id="alerts-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6"/><path d="M4 17h16"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+      <span data-t="alertsBtn"></span>
+    </button>
     <button id="settings-btn" class="bar-btn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       <span data-t="settings"></span>
@@ -105,38 +109,49 @@
   <div id="scrim" class="scrim" hidden></div>
   <aside id="settings" class="settings" hidden>
     <h2 data-t="settings"></h2>
-    <!-- Place: region, then country, then a city from that country (searchable), or the device's location -->
-    <div class="row"><span data-t="curPlace"></span><div id="cur-place" class="cur-place"></div></div>
-    <label class="row"><span data-t="region"></span><select id="set-region"></select></label>
-    <label class="row"><span data-t="country"></span><select id="set-country"></select></label>
-    <div class="row">
-      <span data-t="cityPick"></span>
-      <input id="city-search" class="city-search" type="search" autocomplete="off" enterkeyhint="search">
-      <ul id="city-list" class="city-list"></ul>
+    <!-- Three tabs: Location, Method, Alerts (the last tab used opens next time; the Alerts button opens Alerts) -->
+    <div class="views set-tabs" role="tablist">
+      <button id="tab-location" class="view-btn" type="button" role="tab" data-tab="location" data-t="tabLocation"></button>
+      <button id="tab-method" class="view-btn" type="button" role="tab" data-tab="method" data-t="tabMethod"></button>
+      <button id="tab-alerts" class="view-btn" type="button" role="tab" data-tab="alerts" data-t="tabAlerts"></button>
     </div>
-    <p id="city-hint" class="hint"></p>
-    <button id="set-gps" class="link" type="button" data-t="useLocation"></button>
-    <p id="gps-status" class="hint"></p>
-    <label class="row"><span data-t="method"></span><select id="set-method"></select></label>
-    <label class="row"><span data-t="asr"></span>
-      <select id="set-asr"><option value="shafi"></option><option value="hanafi"></option></select>
-    </label>
-    <label class="row"><span data-t="hijriCal"></span><select id="set-hijri"></select></label>
-    <label class="row"><span data-t="hijriAdjust"></span>
-      <select id="set-adjust"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
-    </label>
-    <label class="row"><span data-t="clock"></span>
-      <select id="set-clock"><option value="12"></option><option value="24"></option></select>
-    </label>
-    <label class="row"><span data-t="dayStart"></span><select id="set-daystart"></select></label>
-    <label class="row"><span data-t="shafaqCalc"></span><select id="set-shafaq"></select></label>
-    <label class="row"><span data-t="midnightCalc"></span><select id="set-midnight"></select></label>
-    <p class="hint" data-t="ramadanNote"></p>
+    <section id="pane-location" class="set-pane" role="tabpanel">
+      <!-- Place: region, then country, then a city from that country (searchable), or the device's location -->
+      <div class="row"><span data-t="curPlace"></span><div id="cur-place" class="cur-place"></div></div>
+      <label class="row"><span data-t="region"></span><select id="set-region"></select></label>
+      <label class="row"><span data-t="country"></span><select id="set-country"></select></label>
+      <div class="row">
+        <span data-t="cityPick"></span>
+        <input id="city-search" class="city-search" type="search" autocomplete="off" enterkeyhint="search">
+        <ul id="city-list" class="city-list"></ul>
+      </div>
+      <p id="city-hint" class="hint"></p>
+      <button id="set-gps" class="link" type="button" data-t="useLocation"></button>
+      <p id="gps-status" class="hint"></p>
+    </section>
+    <section id="pane-method" class="set-pane" role="tabpanel" hidden>
+      <label class="row"><span data-t="method"></span><select id="set-method"></select></label>
+      <label class="row"><span data-t="asr"></span>
+        <select id="set-asr"><option value="shafi"></option><option value="hanafi"></option></select>
+      </label>
+      <label class="row"><span data-t="hijriCal"></span><select id="set-hijri"></select></label>
+      <label class="row"><span data-t="hijriAdjust"></span>
+        <select id="set-adjust"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
+      </label>
+      <label class="row"><span data-t="clock"></span>
+        <select id="set-clock"><option value="12"></option><option value="24"></option></select>
+      </label>
+      <label class="row"><span data-t="dayStart"></span><select id="set-daystart"></select></label>
+      <label class="row"><span data-t="shafaqCalc"></span><select id="set-shafaq"></select></label>
+      <label class="row"><span data-t="midnightCalc"></span><select id="set-midnight"></select></label>
+      <p class="hint" data-t="ramadanNote"></p>
+    </section>
     <!-- Prayer-time alerts (athan-alert.js): one choice per prayer -->
-    <h3 class="set-head" data-t="alertsHead"></h3>
-    <p class="hint" data-t="alertsNote"></p>
-    <div id="alert-list" class="alert-list"></div>
-    <button id="alert-try" class="link" type="button" data-t="alertTry"></button>
+    <section id="pane-alerts" class="set-pane" role="tabpanel" hidden>
+      <p class="hint" data-t="alertsNote"></p>
+      <div id="alert-list" class="alert-list"></div>
+      <button id="alert-try" class="link" type="button" data-t="alertTry"></button>
+    </section>
     <button id="settings-close" class="primary" type="button" data-t="done"></button>
   </aside>
 
