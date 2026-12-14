@@ -76,3 +76,10 @@
 /* Titles in the brand fonts: Amiri in Arabic, Cormorant Garamond in English */
 h1, h2, h3, .app-name, .next-name, .brand-title { font-family: var(--font-title); }
 :lang(en) h1, :lang(en) h2, :lang(en) h3, :lang(en) .app-name, :lang(en) .next-name, :lang(en) .brand-title { font-family: var(--font-title-en); font-weight: 600; letter-spacing: 0.01em; }
+
+/* The light/dark button that theme.js adds beside each language button: icon only on phones,
+   so the top bars keep room for their titles. */
+@media (max-width: 520px) {
+  .bar-btn.theme-btn { min-width: 44px !important; padding-inline: 4px !important; }
+  .bar-btn.theme-btn span { display: none; }
+}

@@ -83,7 +83,7 @@ Tablets are configured through Fully Kiosk's Start URL. Parameters are read once
 | `shafaq=N` | Moonsighting Ahmer | Sun angle 12–18 for the end of Maghrib. |
 | `midnight=fajr` | sunset to sunrise | How Isha's end (midnight) is computed. |
 | `daystart=sunset` | midnight | Hijri date changes at Maghrib. |
-| `theme=light` / `dark` / `auto` | auto | Theme preset. |
+| `theme=light` / `dark` / `auto` | auto | Theme preset (until the user picks one in My account or with the light/dark button). |
 | `alerts=` | sound | Prayer-time alert preset, applied once: `sound`, `banner` or `off` for all five, or per prayer, e.g. `alerts=fajr:off,maghrib:banner`. |
 
 ## Data: sign-ups and the Tablets sheet
@@ -173,6 +173,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 14 Dec 2026 | Light/dark button beside the language button on every screen (welcome, sign-up, menu, My account, every app, the Quran reader). It shows what a tap switches to (moon “داكن / Dark” or sun “فاتح / Light”, icon only on phones) and sets the theme for all apps; Follow tablet stays in My account. Added by `theme.js` (`addButtons()`, after `#lang-btn`, `#menu-lang`, `#settings-lang`, `.lang-float`), so new screens get it automatically. Phone bars tightened so the titles keep room. Launcher service worker v61, reader v24. | #60 |
 | 14 Dec 2026 | Quran reader dark mode: pages turn black and white (black paper, light text, labels inverted) with the thematic colours as deep shades, instead of the dimmed white page. CSS only (`--mushaf-*` / `--tint-*` variables in `viewer/style.css`, used by `PAGE_EXTRA_CSS`); the page files and light mode are unchanged, so nothing new to download. Reader service worker v23. | #60 |
 | 14 Dec 2026 | Radio adds Egypt Holy Quran Radio from Cairo (National Media Authority, as on misrquran.gov.eg) after Sharjah; native HLS player. Fully whitelist adds `*.webvideocore.net`. Credits and menu description updated. Service worker v60. | #59 |
 | 14 Dec 2026 | Live TV: the second channel is now called **Sunnah TV** in English (was "Prophetic Sunnah TV"); Arabic stays قناة السنة النبوية. The player now shows the true 16:9 picture: the Globecast feeds squeeze SBA's whole 16:9 picture into 480×360 with thin black bars and mark it with the wrong pixel shape (15:16), so browsers showed it 5:4, about 30% too narrow. Measured against SBA's YouTube stream (clock box and reciter caption match within about 4%). Per-channel `aspect` and `crop` in `tv-core.js`; the box takes the 16:9 shape and cuts off the bars. Also moves the change-log rows for #40 to #44 out of the repo layout table. Service worker v58. | #45 |
