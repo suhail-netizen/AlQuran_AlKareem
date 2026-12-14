@@ -109,40 +109,49 @@
   <div id="scrim" class="scrim" hidden></div>
   <aside id="settings" class="settings" hidden>
     <h2 data-t="settings"></h2>
-    <!-- Prayer-time alerts (athan-alert.js): one choice per prayer; first, so it is easy to find -->
-    <section id="alerts" class="alerts-box">
-      <h3 class="set-head" data-t="alertsHead"></h3>
+    <!-- Three tabs: Location, Method, Alerts (the last tab used opens next time; the Alerts button opens Alerts) -->
+    <div class="views set-tabs" role="tablist">
+      <button id="tab-location" class="view-btn" type="button" role="tab" data-tab="location" data-t="tabLocation"></button>
+      <button id="tab-method" class="view-btn" type="button" role="tab" data-tab="method" data-t="tabMethod"></button>
+      <button id="tab-alerts" class="view-btn" type="button" role="tab" data-tab="alerts" data-t="tabAlerts"></button>
+    </div>
+    <section id="pane-location" class="set-pane" role="tabpanel">
+      <!-- Place: region, then country, then a city from that country (searchable), or the device's location -->
+      <div class="row"><span data-t="curPlace"></span><div id="cur-place" class="cur-place"></div></div>
+      <label class="row"><span data-t="region"></span><select id="set-region"></select></label>
+      <label class="row"><span data-t="country"></span><select id="set-country"></select></label>
+      <div class="row">
+        <span data-t="cityPick"></span>
+        <input id="city-search" class="city-search" type="search" autocomplete="off" enterkeyhint="search">
+        <ul id="city-list" class="city-list"></ul>
+      </div>
+      <p id="city-hint" class="hint"></p>
+      <button id="set-gps" class="link" type="button" data-t="useLocation"></button>
+      <p id="gps-status" class="hint"></p>
+    </section>
+    <section id="pane-method" class="set-pane" role="tabpanel" hidden>
+      <label class="row"><span data-t="method"></span><select id="set-method"></select></label>
+      <label class="row"><span data-t="asr"></span>
+        <select id="set-asr"><option value="shafi"></option><option value="hanafi"></option></select>
+      </label>
+      <label class="row"><span data-t="hijriCal"></span><select id="set-hijri"></select></label>
+      <label class="row"><span data-t="hijriAdjust"></span>
+        <select id="set-adjust"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
+      </label>
+      <label class="row"><span data-t="clock"></span>
+        <select id="set-clock"><option value="12"></option><option value="24"></option></select>
+      </label>
+      <label class="row"><span data-t="dayStart"></span><select id="set-daystart"></select></label>
+      <label class="row"><span data-t="shafaqCalc"></span><select id="set-shafaq"></select></label>
+      <label class="row"><span data-t="midnightCalc"></span><select id="set-midnight"></select></label>
+      <p class="hint" data-t="ramadanNote"></p>
+    </section>
+    <!-- Prayer-time alerts (athan-alert.js): one choice per prayer -->
+    <section id="pane-alerts" class="set-pane" role="tabpanel" hidden>
       <p class="hint" data-t="alertsNote"></p>
       <div id="alert-list" class="alert-list"></div>
       <button id="alert-try" class="link" type="button" data-t="alertTry"></button>
     </section>
-    <!-- Place: region, then country, then a city from that country (searchable), or the device's location -->
-    <div class="row"><span data-t="curPlace"></span><div id="cur-place" class="cur-place"></div></div>
-    <label class="row"><span data-t="region"></span><select id="set-region"></select></label>
-    <label class="row"><span data-t="country"></span><select id="set-country"></select></label>
-    <div class="row">
-      <span data-t="cityPick"></span>
-      <input id="city-search" class="city-search" type="search" autocomplete="off" enterkeyhint="search">
-      <ul id="city-list" class="city-list"></ul>
-    </div>
-    <p id="city-hint" class="hint"></p>
-    <button id="set-gps" class="link" type="button" data-t="useLocation"></button>
-    <p id="gps-status" class="hint"></p>
-    <label class="row"><span data-t="method"></span><select id="set-method"></select></label>
-    <label class="row"><span data-t="asr"></span>
-      <select id="set-asr"><option value="shafi"></option><option value="hanafi"></option></select>
-    </label>
-    <label class="row"><span data-t="hijriCal"></span><select id="set-hijri"></select></label>
-    <label class="row"><span data-t="hijriAdjust"></span>
-      <select id="set-adjust"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
-    </label>
-    <label class="row"><span data-t="clock"></span>
-      <select id="set-clock"><option value="12"></option><option value="24"></option></select>
-    </label>
-    <label class="row"><span data-t="dayStart"></span><select id="set-daystart"></select></label>
-    <label class="row"><span data-t="shafaqCalc"></span><select id="set-shafaq"></select></label>
-    <label class="row"><span data-t="midnightCalc"></span><select id="set-midnight"></select></label>
-    <p class="hint" data-t="ramadanNote"></p>
     <button id="settings-close" class="primary" type="button" data-t="done"></button>
   </aside>
 

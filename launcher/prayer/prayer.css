@@ -148,8 +148,13 @@ body[data-view="month"] .content { overflow: hidden; }
 .row { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
 .row select { font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; }
 /* Prayer-time alerts in settings */
-.alerts-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1.5px solid var(--gold); border-radius: 14px; background: var(--gold-soft); }
-.set-head { font-size: 1.05rem; color: var(--title); }
+/* Settings tabs (Location, Method, Alerts) */
+.settings { min-height: min(640px, 88dvh); }
+.set-tabs { width: 100%; position: sticky; top: -20px; z-index: 1; box-shadow: 0 0 0 8px var(--surface); }
+.set-tabs .view-btn { min-height: 44px; font-size: 0.98rem; }
+.set-pane { display: flex; flex-direction: column; gap: 12px; }
+.set-pane[hidden] { display: none; }
+.settings #settings-close { margin-top: auto; }
 .alert-list { display: flex; flex-direction: column; gap: 8px; }
 .alert-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; font-weight: 600; }
 .alert-row .name { display: inline-flex; align-items: center; gap: 8px; }
