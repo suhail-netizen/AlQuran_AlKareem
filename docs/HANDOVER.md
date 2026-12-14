@@ -1,4 +1,4 @@
-# Quran kiosk tablet app: engineer handover
+# تسامى (Tasāmā) Quran tablet app: development document
 
 As of 13 December 2026. Shared copy: https://claude.ai/artifact/3yuVdDxTtCnVPjDcMGrjrS (the repo copy is the one to keep current).
 
@@ -170,6 +170,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 14 Dec 2026 | Document title names تسامى. Branded Word copies of this document and of the application description, and the online Development document, brought up to date through #52. | #48 |
 | 14 Dec 2026 | Welcome screen: the prayer clock and the list of times now take turns in one slot every 7 s (`cycle` URL parameter, 0 = clock only), with a cross-fade; the Show list/clock button and the next-prayer / time-ends lines above the clock are gone (the dial and list mark the next prayer, the list counts down the running one). Launcher service worker v52. | #52 |
 | 13 Dec 2026 | Welcome screen, clock view (`.clock-mode` on `#screen-welcome`): the 24-hour dial is the centrepiece. Portrait: Bismillah, time and dates compact at the top, a much larger dial, next prayer and “Tap to start” below. Wide screens (aspect ≥ 19:20): two columns, the dial filling the height on one side. Narrow phones keep content under the language button; the start button can wrap instead of being cut off. List view unchanged. Launcher service worker v51. | #51 |
 | 13 Dec 2026 | Welcome screen fits short and desktop windows: space under the brand band so the Bismillah no longer touches it, the prayer clock and Bismillah scale with the window height (smaller below 820 px), and the screen scrolls as a last resort so “Tap to start” is never cut off. Checked from 375×740 to 1920×969, clock and list views. Launcher service worker v50. | #50 |
