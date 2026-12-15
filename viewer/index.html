@@ -136,11 +136,11 @@
       </section>
       <section id="tab-bookmarks" class="tab-panel">
         <ul id="bookmark-list" class="list"></ul>
-        <p id="bookmark-empty" class="empty" data-en="No bookmarks yet. Tap the bookmark button at the top, or press and hold an ayah and then «Bookmark ayah».">لا توجد محفوظات بعد. اضغط على زر الحفظ أعلى الصفحة، أو اضغط مطوّلًا على آية ثم «حفظ الآية».</p>
+        <p id="bookmark-empty" class="empty" data-en="No bookmarks yet. Tap the bookmark button at the top, or press and hold an ayah and then its bookmark button.">لا توجد محفوظات بعد. اضغط على زر الحفظ أعلى الصفحة، أو اضغط مطوّلًا على آية ثم زر الحفظ.</p>
       </section>
       <!-- Tafsir and translations: optional downloads, kept on the tablet for offline reading -->
       <section id="tab-tafsir" class="tab-panel">
-        <p class="tafsir-intro" data-en="Choose a tafsir or translation to download. It is saved on this device and shows when you press and hold an ayah, even offline.">اختر تفسيرًا أو ترجمة لتنزيلها. تُحفظ على الجهاز وتظهر عند الضغط مطوّلًا على أي آية، حتى دون اتصال.</p>
+        <p class="tafsir-intro" data-en="Press and hold any ayah to read its tafsir: it loads as you read, so nothing big is downloaded. To read a work without internet, save it on this device here.">اضغط مطوّلًا على أي آية لقراءة تفسيرها؛ يُحمَّل تفسير الآية وحدها عند الطلب دون تنزيل كبير. ولقراءة تفسير دون اتصال، احفظه على الجهاز من هنا.</p>
         <ul id="tafsir-list" class="tafsir-list"></ul>
       </section>
     </div>
@@ -192,25 +192,44 @@
     </div>
   </aside>
 
-  <!-- Ayah details sheet -->
+  <!-- Ayah details sheet (opens on a long press on an ayah). One compact head row: previous/next ayah,
+       the reference, and small icon buttons for copy, bookmark and close, so the tafsir has the room. -->
   <div id="ayah-sheet" class="sheet" aria-hidden="true">
     <div class="sheet-head">
-      <strong id="ayah-ref"></strong>
-      <button id="sheet-close" class="icon-btn small" aria-label="إغلاق" data-en-aria="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <button id="ayah-prev" class="icon-btn small" aria-label="الآية السابقة" data-en-aria="Previous ayah" title="الآية السابقة" data-en-title="Previous ayah">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
+      <strong id="ayah-ref"></strong>
+      <button id="ayah-next" class="icon-btn small" aria-label="الآية التالية" data-en-aria="Next ayah" title="الآية التالية" data-en-title="Next ayah">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="sheet-tools">
+        <button id="ayah-copy" class="icon-btn small" aria-label="نسخ الآية" data-en-aria="Copy ayah" title="نسخ الآية" data-en-title="Copy ayah">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+        </button>
+        <button id="ayah-bookmark" class="icon-btn small" aria-label="حفظ الآية" data-en-aria="Bookmark ayah" title="حفظ الآية" data-en-title="Bookmark ayah">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>
+        </button>
+        <button id="sheet-close" class="icon-btn small" aria-label="إغلاق" data-en-aria="Close" title="إغلاق" data-en-title="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </span>
     </div>
     <p id="ayah-text" class="ayah-text" lang="ar" dir="rtl"></p>
     <p id="ayah-theme" class="ayah-theme" lang="ar" dir="rtl"></p>
-    <!-- Tafsir of the ayah, from a downloaded tafsir or translation (chips choose which) -->
+    <!-- Tafsir of the ayah. Chips choose the work; "Compare" shows several side by side; "Choose" picks which
+         works have chips. Each ayah's text is fetched on demand (one small file per Mushaf page). -->
     <section id="ayah-tafsir" class="ayah-tafsir">
-      <div id="tafsir-chips" class="tafsir-chips" role="tablist"></div>
+      <div class="tafsir-bar">
+        <div id="tafsir-chips" class="tafsir-chips" role="tablist"></div>
+        <div class="tafsir-modes">
+          <button id="tafsir-compare" type="button" class="mode-btn" aria-pressed="false" data-en="Compare">مقارنة</button>
+          <button id="tafsir-choose" type="button" class="mode-btn" aria-expanded="false" data-en="Choose">اختيار</button>
+        </div>
+      </div>
+      <div id="tafsir-picker" class="tafsir-picker" hidden></div>
       <div id="tafsir-body" class="tafsir-body"></div>
     </section>
-    <div class="sheet-actions">
-      <button id="ayah-copy" data-en="Copy ayah">نسخ الآية</button>
-      <button id="ayah-bookmark">حفظ الآية</button>
-    </div>
   </div>
 
   <div id="toast" class="toast" role="status"></div>
@@ -223,7 +242,7 @@
         <li><b>تقليب الصفحات:</b> اسحب الصفحة يمينًا أو يسارًا، أو استخدم زرَّي «التالية» و«السابقة» في الأسفل.</li>
         <li><b>الفهرس:</b> زر «الفهرس» أعلى الشاشة يفتح قائمة السور والأجزاء والمحفوظات، ومنه تنتقل إلى أي صفحة.</li>
         <li><b>حفظ الصفحة:</b> زر «حفظ الصفحة» يضعها في المحفوظات لتعود إليها لاحقًا.</li>
-        <li><b>الآية:</b> اضغط مطوّلًا على أي آية لتظهر لك نصّها وموضوعها، مع زرَّي النسخ والحفظ.</li>
+        <li><b>الآية والتفسير:</b> اضغط مطوّلًا على أي آية لتظهر لك نصّها وموضوعها وتفسيرها. اختر التفسير من الأزرار، أو «مقارنة» لعرض أكثر من تفسير جنبًا إلى جنب، و«اختيار» لتحديد التفاسير الظاهرة. وفي الأعلى أزرار صغيرة للآية السابقة والتالية والنسخ والحفظ.</li>
         <li><b>البحث:</b> زر «بحث» أعلى الشاشة يبحث في القرآن بكلمة أو بجذر أو باسم السورة ورقمها، ويعمل دون اتصال. اضغط على أي نتيجة للانتقال إلى صفحتها وآيتها.</li>
         <li><b>علامات الركوع وختم القرآن:</b> اختر من «الفهرس» بين لا شيء، أو علامات الركوع القياسية، أو علامات نهاية الصفحة (تجريبية)، أو علامات ختمة رمضان («الليلة» و«تراويح» و«تهجد»).</li>
         <li><b>التلوين الموضوعي:</b> ألوان الخلفية تميّز موضوعات الآيات، ويمكن إطفاؤها من مفتاح في «الفهرس» لقراءة صفحة بيضاء.</li>
@@ -234,7 +253,7 @@
         <li><b>Turning pages:</b> swipe the page left or right, or use the «Next» and «Previous» buttons at the bottom. The Mushaf reads right to left, so the next page is to the left.</li>
         <li><b>Index:</b> the «Index» button at the top opens the list of surahs, juz and bookmarks. Tap any of them to go to its page.</li>
         <li><b>Bookmarks:</b> the «Bookmark» button saves the page so you can come back to it later.</li>
-        <li><b>Ayah:</b> press and hold any ayah to see its text and theme, with buttons to copy or bookmark it.</li>
+        <li><b>Ayah and tafsir:</b> press and hold any ayah to see its text, theme and tafsir. Pick a tafsir from the buttons, «Compare» to see several side by side, or «Choose» to set which ones show. Small buttons at the top go to the previous or next ayah, copy it or bookmark it.</li>
         <li><b>Search:</b> the «Search» button at the top searches the Quran by word, by root, or by surah name or number, even offline. Tap a result to go to its page and ayah.</li>
         <li><b>Ruku and khatm markers:</b> choose in the «Index» between none, the standard ruku markers, the page-end markers (experimental), or the Ramadan khatm markers (night, Taraweeh and Tahajjud).</li>
         <li><b>Thematic colours:</b> the background colours mark the themes of the ayahs. Turn them off with the switch in the «Index» for a plain white page.</li>

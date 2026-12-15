@@ -342,6 +342,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupLayerSwitch('theme-toggle', 'quran.showThemes', '--theme-display', tx('التلوين الموضوعي', 'Thematic colours'));
   setupOffline();
   setupTafsir();
+  setupTafsirSheet();
   setupIdle();
   setupFullScreen();
   $('lang-btn').addEventListener('click', () => {
@@ -506,16 +507,48 @@ function themeFor(surah, ayah) {
 function selectAyah(surah, ayah, page) {
   selected = { surah, ayah, page };
   highlight(selected);
-  $('ayah-ref').textContent = `${surahTitle(surah)} – ${tx('الآية', 'Ayah')} ${num(ayah)}`;
+  $('ayah-ref').textContent = `${surahName(surah)} · ${tx('الآية', 'Ayah')} ${num(ayah)}`;
+  $('ayah-ref').title = `${surahTitle(surah)} – ${tx('الآية', 'Ayah')} ${num(ayah)}`;
   const text = window.QURAN_TEXT ? window.QURAN_TEXT[surah - 1][ayah - 1] : '';
   $('ayah-text').textContent = text ? `${text} ﴿${ayahDigits(ayah)}﴾` : '';
   $('ayah-theme').textContent = themeFor(surah, ayah);
+  $('ayah-prev').disabled = surah === 1 && ayah === 1;
+  $('ayah-next').disabled = surah === 114 && ayah === INDEX.surahs[113].verses;
   showTafsir();
-  getBookmark(`a:${surah}:${ayah}`).then((bm) => {
-    $('ayah-bookmark').textContent = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
-  });
+  refreshAyahBookmark();
   $('ayah-sheet').classList.add('open');
   $('ayah-sheet').setAttribute('aria-hidden', 'false');
+}
+
+async function refreshAyahBookmark() {
+  if (!selected) return;
+  const bm = await getBookmark(`a:${selected.surah}:${selected.ayah}`);
+  const b = $('ayah-bookmark');
+  const label = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
+  b.classList.toggle('on', !!bm);
+  b.setAttribute('aria-pressed', String(!!bm));
+  b.setAttribute('aria-label', label);
+  b.title = label;
+}
+
+// The page an ayah is on (the first, if it runs over two pages).
+function ayahPage(surah, ayah) {
+  const k = surah * 1000 + ayah;
+  const i = INDEX.pages.findIndex((pg) => pg.first[0] * 1000 + pg.first[1] <= k && k <= pg.last[0] * 1000 + pg.last[1]);
+  return i + 1;
+}
+
+// Previous / next ayah from the sheet; the Mushaf turns with it when the ayah is on another page.
+function stepAyah(dir) {
+  if (!selected) return;
+  let { surah, ayah } = selected;
+  ayah += dir;
+  if (ayah < 1) { if (surah === 1) return; surah -= 1; ayah = INDEX.surahs[surah - 1].verses; }
+  if (ayah > INDEX.surahs[surah - 1].verses) { if (surah === 114) return; surah += 1; ayah = 1; }
+  const k = surah * 1000 + ayah, cur = INDEX.pages[selected.page - 1];
+  const page = (cur.first[0] * 1000 + cur.first[1] <= k && k <= cur.last[0] * 1000 + cur.last[1]) ? selected.page : ayahPage(surah, ayah);
+  if (!visiblePages().includes(page)) goToPage(page);
+  selectAyah(surah, ayah, page);
 }
 
 function closeSheet() {
@@ -529,18 +562,19 @@ function setupSheet() {
   $('sheet-close').addEventListener('click', closeSheet);
   // A tap on the page closes the ayah sheet; with no sheet open, in full screen it shows or hides the bars.
   $('reader').addEventListener('click', () => { if (selected) closeSheet(); else if (fullOn) toggleBars(); });
+  $('ayah-prev').addEventListener('click', () => stepAyah(-1));
+  $('ayah-next').addEventListener('click', () => stepAyah(1));
   $('ayah-copy').addEventListener('click', async () => {
     if (!selected) return;
     const { surah, ayah } = selected;
     const text = `${window.QURAN_TEXT[surah - 1][ayah - 1]} ﴿${ayahDigits(ayah)}﴾\n[سورة ${surahNameAr(surah)}: ${ar(ayah)}]`;
-    try { await navigator.clipboard.writeText(text); toast(tx('تم النسخ', 'Copied')); } catch (e) { toast(tx('تعذّر النسخ', 'Could not copy')); }
+    try { await navigator.clipboard.writeText(text); toast(tx('تم نسخ الآية', 'Ayah copied')); } catch (e) { toast(tx('تعذّر النسخ', 'Could not copy')); }
   });
   $('ayah-bookmark').addEventListener('click', async () => {
     if (!selected) return;
     const { surah, ayah, page } = selected;
     await toggleBookmark({ id: `a:${surah}:${ayah}`, page, surah, ayah, type: 'ayah' });
-    const bm = await getBookmark(`a:${surah}:${ayah}`);
-    $('ayah-bookmark').textContent = bm ? tx('إزالة الحفظ', 'Remove bookmark') : tx('حفظ الآية', 'Bookmark ayah');
+    refreshAyahBookmark();
   });
 }
 
@@ -835,18 +869,24 @@ function toast(msg) {
 }
 
 // ------------------------------------------------------------------
-// 9. Tafsir and translations (optional downloads)
+// 9. Tafsir and translations (loaded per ayah, or saved whole for offline reading)
 // ------------------------------------------------------------------
-// tafsir/catalog.json lists the works (built and cross-checked by tools/build_tafsir.py). Nothing is
-// downloaded until the user chooses it; a download is checked against the catalog's SHA-256, kept in
-// the "quran-tafsir" cache for offline reading, and can be removed again from the Tafsir tab.
+// tafsir/catalog.json lists the works (built and cross-checked by tools/build_tafsir.py).
+// Reading: a long press on an ayah opens the sheet, and only the chosen works' text for that Mushaf
+// page is fetched (tafsir/<id>/NNN.json, a few KB). Pages already read are kept in the
+// "quran-tafsir-pages" cache, so they open instantly and offline next time.
+// Offline: from the Tafsir tab a whole work can be saved on the device; the download is checked
+// against the catalog's SHA-256, kept in the "quran-tafsir" cache, and can be removed again there.
 const TAFSIR_CACHE = 'quran-tafsir';
+const TAFSIR_PAGES_CACHE = 'quran-tafsir-pages';   // must match sw.js
 let tafsirCatalog = [];
 const tafsirData = new Map();        // id -> 114 arrays of ayah texts
+const tafsirPages = new Map();       // "id:page" -> { "surah:ayah": text }
 const tafsirBusy = new Set();         // ids downloading now
 let tafsirSaved = new Set();          // ids stored on the device
 
 const tafsirUrl = (w) => new URL(`${w.file}?v=${w.v}`, location.href).href;
+const tafsirPageUrl = (w, p) => new URL(`${w.pages}/${String(p).padStart(3, '0')}.json?v=${w.v}`, location.href).href;
 
 async function setupTafsir() {
   try {
@@ -920,6 +960,37 @@ async function loadTafsir(id) {
   return data;
 }
 
+// One Mushaf page of a work: from the saved whole work, the page cache, or the network.
+async function tafsirText(w, surah, ayah, page) {
+  if (tafsirSaved.has(w.id)) {
+    const data = await loadTafsir(w.id);
+    if (data) return data[surah - 1][ayah - 1];
+  }
+  const key = `${w.id}:${page}`;
+  if (!tafsirPages.has(key)) {
+    const url = tafsirPageUrl(w, page);
+    let res = window.caches ? await caches.match(url, { cacheName: TAFSIR_PAGES_CACHE }) : null;
+    if (!res) {
+      res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      if (window.caches) {
+        try {
+          const cache = await caches.open(TAFSIR_PAGES_CACHE);
+          // An older version of this page is dropped when the work is updated.
+          const base = url.split('?')[0];
+          for (const r of await cache.keys()) if (r.url.split('?')[0] === base) await cache.delete(r);
+          await cache.put(url, res.clone());
+        } catch (e) { /* storage full: still show it */ }
+      }
+    }
+    const map = {};
+    for (const [s2, a2, t] of (await res.json()).t) map[`${s2}:${a2}`] = t;
+    tafsirPages.set(key, map);
+  }
+  const t = tafsirPages.get(key)[`${surah}:${ayah}`];
+  return t === undefined ? null : t;
+}
+
 function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
 
 const sizeMB = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
@@ -936,56 +1007,171 @@ function renderTafsirList() {
     // Its source and licence are on the Credits and sources page (../credits/).
     li.querySelector('.t-by').textContent = w.by[EN ? 'en' : 'ar'];
     const b = li.querySelector('button');
-    b.textContent = busy ? tx('جارٍ التنزيل…', 'Downloading…') : saved ? tx('حذف من الجهاز', 'Remove from device') : `${tx('تنزيل', 'Download')} (${sizeMB(w.bytes)})`;
+    b.textContent = busy ? tx('جارٍ التنزيل…', 'Downloading…') : saved ? tx('حذف من الجهاز', 'Remove from device') : `${tx('حفظ للقراءة دون اتصال', 'Save for offline reading')} (${sizeMB(w.bytes)})`;
     b.disabled = busy;
     if (saved) b.classList.add('ghost');
     b.addEventListener('click', () => (saved ? removeTafsir(w.id) : downloadTafsir(w.id)));
-    li.querySelector('.t-status').textContent = saved ? `✓ ${tx('محفوظ على الجهاز', 'Saved on this device')}` : '';
+    li.querySelector('.t-status').textContent = saved ? `✓ ${tx('محفوظ على الجهاز', 'Saved on this device')}` : tx('يُقرأ بالاتصال', 'Reads online');
     list.appendChild(li);
   }
 }
 
-// The ayah sheet: chips for the downloaded works and the chosen one's text (credits: ../credits/).
+// The ayah sheet's tafsir. Chips show the works the user chose ("Choose"; all by default). One chip is
+// active at a time; with "Compare" on, chips toggle and every chosen work is shown side by side (stacked
+// on narrow screens). Choices are remembered on the device: quran.tafsir (single), quran.tafsir.compare
+// (list), quran.tafsir.shown (list), quran.tafsir.mode ('one' or 'compare').
+const readList = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+const workName = (w) => w.name[EN ? 'en' : 'ar'].replace(/\s*\(.*\)$/, '');
+const workShort = (w) => (w.short ? w.short[EN ? 'en' : 'ar'] : workName(w));
+
+function shownWorks() {
+  const ids = readList('quran.tafsir.shown');
+  const list = ids ? tafsirCatalog.filter((w) => ids.includes(w.id)) : tafsirCatalog;
+  return list.length ? list : tafsirCatalog;
+}
+function singleWork(shown) {
+  let id = localStorage.getItem('quran.tafsir');
+  if (!shown.some((w) => w.id === id)) id = (shown.find((w) => w.lang === (EN ? 'en' : 'ar')) || shown[0]).id;
+  return id;
+}
+function compareWorks(shown) {
+  const ids = (readList('quran.tafsir.compare') || []).filter((id) => shown.some((w) => w.id === id));
+  if (ids.length) return ids;
+  const first = singleWork(shown);
+  const second = shown.find((w) => w.id !== first && w.lang === 'ar') || shown.find((w) => w.id !== first);
+  return second ? [first, second.id] : [first];
+}
+const compareOn = () => localStorage.getItem('quran.tafsir.mode') === 'compare';
+
+function setupTafsirSheet() {
+  $('tafsir-compare').addEventListener('click', () => {
+    store('quran.tafsir.mode', compareOn() ? 'one' : 'compare');
+    showTafsir();
+  });
+  $('tafsir-choose').addEventListener('click', () => {
+    const picker = $('tafsir-picker');
+    picker.hidden = !picker.hidden;
+    $('tafsir-choose').setAttribute('aria-expanded', String(!picker.hidden));
+    if (!picker.hidden) { renderTafsirPicker(); picker.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  });
+}
+
+function renderTafsirPicker() {
+  const picker = $('tafsir-picker');
+  picker.replaceChildren();
+  const p = document.createElement('p');
+  p.className = 'muted';
+  p.textContent = tx('اختر التفاسير التي تظهر أزرارها هنا:', 'Choose which works have a button here:');
+  picker.appendChild(p);
+  const shown = new Set(shownWorks().map((w) => w.id));
+  for (const w of tafsirCatalog) {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = shown.has(w.id);
+    box.addEventListener('change', () => {
+      if (box.checked) shown.add(w.id); else shown.delete(w.id);
+      if (!shown.size) { shown.add(w.id); box.checked = true; return; }   // keep at least one
+      store('quran.tafsir.shown', JSON.stringify(tafsirCatalog.filter((x) => shown.has(x.id)).map((x) => x.id)));
+      showTafsir();
+    });
+    const name = document.createElement('span');
+    name.innerHTML = '<b></b><small></small>';
+    name.querySelector('b').textContent = workName(w);
+    name.querySelector('small').textContent = w.by[EN ? 'en' : 'ar'];
+    label.append(box, name);
+    picker.appendChild(label);
+  }
+  const done = document.createElement('button');
+  done.type = 'button';
+  done.textContent = tx('تم', 'Done');
+  done.addEventListener('click', () => { picker.hidden = true; $('tafsir-choose').setAttribute('aria-expanded', 'false'); });
+  picker.appendChild(done);
+}
+
 async function showTafsir() {
   const box = $('ayah-tafsir');
   if (!box || !selected) return;
   const chips = $('tafsir-chips'), body = $('tafsir-body');
-  chips.replaceChildren(); body.replaceChildren();
-  const saved = tafsirCatalog.filter((w) => tafsirSaved.has(w.id));
-  if (!saved.length) {
-    if (!tafsirCatalog.length) return;
-    const p = document.createElement('p');
-    p.className = 'muted';
-    p.textContent = tx('نزّل تفسيرًا أو ترجمة لتظهر هنا، حتى دون اتصال:', 'Download a tafsir or translation to read it here, even offline:');
-    body.appendChild(p);
-    for (const w of tafsirCatalog) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.disabled = tafsirBusy.has(w.id);
-      b.textContent = tafsirBusy.has(w.id) ? tx('جارٍ التنزيل…', 'Downloading…') : `${w.name[EN ? 'en' : 'ar']} (${sizeMB(w.bytes)})`;
-      b.addEventListener('click', () => downloadTafsir(w.id));
-      body.appendChild(b);
-    }
-    return;
-  }
-  let id = localStorage.getItem('quran.tafsir');
-  if (!saved.some((w) => w.id === id)) id = (saved.find((w) => w.lang === (EN ? 'en' : 'ar')) || saved[0]).id;
-  for (const w of saved) {
+  chips.replaceChildren();
+  if (!tafsirCatalog.length) { body.replaceChildren(); box.hidden = true; return; }
+  box.hidden = false;
+  const shown = shownWorks();
+  const compare = compareOn() && shown.length > 1;
+  const active = compare ? compareWorks(shown) : [singleWork(shown)];
+  $('tafsir-compare').setAttribute('aria-pressed', String(compare));
+  $('tafsir-compare').hidden = shown.length < 2;
+  $('ayah-sheet').classList.toggle('comparing', compare && active.length > 1);
+  for (const w of shown) {
     const c = document.createElement('button');
     c.type = 'button';
-    c.setAttribute('role', 'tab');
-    c.setAttribute('aria-selected', String(w.id === id));
-    c.textContent = w.name[EN ? 'en' : 'ar'].replace(/\s*\(.*\)$/, '');
-    c.addEventListener('click', () => { store('quran.tafsir', w.id); showTafsir(); });
+    c.setAttribute(compare ? 'aria-pressed' : 'aria-selected', String(active.includes(w.id)));
+    if (!compare) c.setAttribute('role', 'tab');
+    c.textContent = workShort(w);
+    c.title = workName(w);
+    c.addEventListener('click', () => {
+      if (compare) {
+        let ids = compareWorks(shown);
+        ids = ids.includes(w.id) ? ids.filter((x) => x !== w.id) : [...ids, w.id];
+        if (!ids.length) return;
+        store('quran.tafsir.compare', JSON.stringify(ids));
+      } else {
+        store('quran.tafsir', w.id);
+      }
+      showTafsir();
+    });
     chips.appendChild(c);
   }
-  const w = saved.find((x) => x.id === id);
-  const { surah, ayah } = selected;
-  const data = await loadTafsir(id);
-  if (!selected || selected.surah !== surah || selected.ayah !== ayah) return;   // another ayah was chosen meanwhile
-  body.lang = w.lang;
-  body.dir = w.lang === 'ar' ? 'rtl' : 'ltr';
-  body.textContent = data ? data[surah - 1][ayah - 1] : tx('تعذّرت قراءة الملف المحفوظ. احذفه ونزّله من جديد.', 'The saved file could not be read. Remove it and download it again.');
+
+  // One column per active work; filled as each arrives.
+  const { surah, ayah, page } = selected;
+  const works = active.map((id) => tafsirCatalog.find((w) => w.id === id)).filter(Boolean);
+  const cols = works.map((w) => {
+    const col = document.createElement('article');
+    col.className = 'tafsir-col';
+    col.lang = w.lang;
+    col.dir = w.lang === 'ar' ? 'rtl' : 'ltr';
+    if (compare) {
+      const h = document.createElement('h4');
+      h.textContent = workName(w);
+      col.appendChild(h);
+    }
+    const t = document.createElement('div');
+    t.className = 'tafsir-text loading';
+    t.textContent = tx('جارٍ التحميل…', 'Loading…');
+    const src = document.createElement('p');
+    src.className = 'tafsir-src';
+    src.textContent = w.shown[EN ? 'en' : 'ar'];
+    col.append(t, src);
+    return col;
+  });
+  body.replaceChildren(...cols);
+  body.classList.toggle('compare', works.length > 1);
+  await Promise.all(works.map(async (w, i) => {
+    const t = cols[i].querySelector('.tafsir-text');
+    let text;
+    try {
+      text = await tafsirText(w, surah, ayah, page);
+    } catch (e) {
+      text = undefined;
+    }
+    if (!selected || selected.surah !== surah || selected.ayah !== ayah) return;   // another ayah meanwhile
+    t.classList.remove('loading');
+    if (text === undefined) {
+      t.classList.add('muted');
+      t.textContent = navigator.onLine === false
+        ? tx('يحتاج هذا التفسير إلى اتصال بالإنترنت. لقراءته دون اتصال احفظه من تبويب «التفسير» في الفهرس.',
+          'This tafsir needs an internet connection. To read it offline, save it from the Tafsir tab in the index.')
+        : tx('تعذّر تحميل التفسير. حاول مرة أخرى.', 'The tafsir could not be loaded. Please try again.');
+    } else if (!text) {
+      t.classList.add('muted');
+      t.textContent = w.kind === 'words'
+        ? tx('لا كلمات غريبة مشروحة في هذه الآية.', 'No difficult words are explained for this ayah.')
+        : tx('شُرحت هذه الآية مع ما قبلها.', 'This ayah is explained together with the one before it.');
+    } else {
+      t.textContent = text;
+    }
+  }));
 }
 
 // ------------------------------------------------------------------

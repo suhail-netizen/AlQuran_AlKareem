@@ -240,7 +240,7 @@ button { font: inherit; color: inherit; }
   color: var(--ink);
   font: inherit;
 }
-.goto button, .sheet-actions button {
+.goto button {
   padding: 9px 16px;
   border: none;
   border-radius: 8px;
@@ -362,7 +362,22 @@ button { font: inherit; color: inherit; }
   z-index: 15;
 }
 .sheet.open { transform: translate(-50%, 0); }
-.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+/* Comparing several works: a wider, taller sheet so the columns sit side by side on a tablet */
+.sheet.comparing { width: min(1100px, 100%); max-height: 82dvh; }
+/* One compact head row: ‹ reference › … copy, bookmark, close (icons only, labels in title/aria) */
+.sheet-head { display: flex; align-items: center; gap: 2px; }
+.sheet-head #ayah-ref { font-size: 0.95rem; text-align: center; padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-tools { display: flex; gap: 2px; margin-inline-start: auto; }
+.sheet-head .icon-btn:disabled { opacity: 0.3; cursor: default; }
+:root[dir="ltr"] #ayah-prev svg, :root[dir="ltr"] #ayah-next svg { transform: scaleX(-1); }
+#ayah-bookmark.on svg { fill: var(--gold); stroke: var(--gold); }
+/* Phones: a taller sheet, a smaller ayah, and the Compare / Choose switches on their own line */
+@media (max-width: 560px) {
+  .sheet { max-height: 78dvh; padding-inline: 12px; }
+  .sheet .ayah-text { font-size: 1.3rem; line-height: 2; margin: 6px 0; }
+  .tafsir-bar { flex-direction: column; gap: 6px; }
+  .tafsir-modes { align-self: flex-end; }
+}
 .ayah-text {
   font-family: "KFGQPC HAFS Uthmanic Script", "Amiri Quran", "Amiri", "Traditional Arabic", serif;
   font-size: 1.6rem;
@@ -377,7 +392,6 @@ button { font: inherit; color: inherit; }
   margin-bottom: 12px;
 }
 .ayah-theme:empty { display: none; }
-.sheet-actions { display: flex; gap: 8px; }
 
 /* First-launch guide */
 .help {
@@ -574,16 +588,39 @@ body.kiosk #install-btn { display: none !important; }
 body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 
 /* Tafsir: in the ayah sheet and the drawer's Tafsir tab */
-.ayah-tafsir { border-top: 1px solid var(--line, rgba(0,0,0,.1)); margin: 6px 0 12px; padding-top: 10px; }
-.ayah-tafsir:empty { display: none; }
-.tafsir-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.tafsir-chips:empty { display: none; }
-.tafsir-chips button {
+.ayah-tafsir { border-top: 1px solid var(--line, rgba(0,0,0,.1)); margin: 6px 0 4px; padding-top: 10px; }
+.ayah-tafsir[hidden] { display: none; }
+/* Chips (one per chosen work) and, at the end, the Compare / Choose switches */
+.tafsir-bar { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.tafsir-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.tafsir-modes { display: flex; gap: 6px; flex: none; }
+.tafsir-chips button, .tafsir-modes button {
   padding: 6px 12px; border-radius: 16px; border: 1px solid var(--line, rgba(0,0,0,.15));
-  background: none; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
+  background: none; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
 }
-.tafsir-chips button[aria-selected="true"] { background: var(--bar); color: #fff; border-color: var(--bar); }
-.tafsir-body { font-size: 1.05rem; line-height: 1.9; white-space: pre-line; }
+.tafsir-modes button { border-style: dashed; color: var(--muted); }
+.tafsir-modes button[hidden] { display: none; }
+.tafsir-chips button[aria-selected="true"], .tafsir-chips button[aria-pressed="true"] { background: var(--bar); color: #fff; border-color: var(--bar); }
+.tafsir-modes button[aria-pressed="true"], .tafsir-modes button[aria-expanded="true"] { border-style: solid; border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+/* Choose: which works get a chip */
+.tafsir-picker { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.tafsir-picker[hidden] { display: none; }
+.tafsir-picker .muted { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.tafsir-picker label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.tafsir-picker input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--bar); flex: none; }
+.tafsir-picker span { display: flex; flex-direction: column; }
+.tafsir-picker small { color: var(--muted); font-size: 0.78rem; }
+.tafsir-picker button { align-self: flex-end; padding: 6px 18px; border: none; border-radius: 8px; background: var(--bar); color: #fff; font: inherit; cursor: pointer; }
+/* The text: one column, or several side by side when comparing (stacked when the screen is narrow) */
+.tafsir-body { font-size: 1.05rem; line-height: 1.9; }
+.tafsir-body.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tafsir-col { min-width: 0; }
+.tafsir-body.compare .tafsir-col { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 12px; padding: 10px 12px; }
+.tafsir-col h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--accent); }
+.tafsir-text { white-space: pre-line; }
+.tafsir-text.loading { color: var(--muted); font-size: 0.85rem; }
+.tafsir-text.muted { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+.tafsir-src { color: var(--muted); font-size: 0.72rem; margin: 6px 0 0; }
 .tafsir-body .muted { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
 .tafsir-body button, .tafsir-list button {
   padding: 8px 14px; border: none; border-radius: 8px; background: var(--bar); color: #fff;

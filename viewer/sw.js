@@ -4,12 +4,14 @@
 //    from the cache and refreshed in the background, so an update shows on the next launch.
 //    Bump SHELL_VERSION when you change which files make up the shell.
 //  - tafsir/*.json: never stored here; app.js saves the ones the user chooses to download.
+//  - tafsir/<id>/NNN.json (one Mushaf page of a work): app.js stores each page it reads in
+//    "quran-tafsir-pages"; here they are served from that cache first, so read pages work offline.
 //  - Pages/NNN.html: stored the first time each is read (or all at once by the app's
 //    "download for offline" button) and served from the cache from then on. app.js clears this
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v26';
+const SHELL_VERSION = 'v27';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
@@ -49,6 +51,8 @@ self.addEventListener('activate', (event) => {
 const isPage = (url) => /\/Pages\/\d{3}\.html$/.test(url.pathname);
 // Tafsir files are stored only when the user downloads one (app.js keeps them in "quran-tafsir").
 const isTafsir = (url) => /\/tafsir\/[\w-]+\.json$/.test(url.pathname) && !url.pathname.endsWith('/catalog.json');
+const isTafsirPage = (url) => /\/tafsir\/[\w-]+\/\d{3}\.json$/.test(url.pathname);
+const TAFSIR_PAGES_CACHE = 'quran-tafsir-pages';   // must match app.js
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -57,6 +61,10 @@ self.addEventListener('fetch', (event) => {
 
   if (isPage(url)) {
     event.respondWith(cacheFirst(req, PAGES_CACHE));
+    return;
+  }
+  if (isTafsirPage(url)) {
+    event.respondWith(caches.match(req, { cacheName: TAFSIR_PAGES_CACHE }).then((hit) => hit || fetch(req)));
     return;
   }
   if (isTafsir(url)) {
