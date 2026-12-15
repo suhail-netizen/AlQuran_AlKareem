@@ -102,3 +102,16 @@ button { font: inherit; color: inherit; }
 /* Dark mode: the title colour and gold-ink are both gold there, so the narration takes a soft sage green
    to stay apart from the hadith's words (gold) and the source line (grey). */
 :root[data-theme="dark"] .narr { color: #8fbf9f; }
+/* The section's introduction: short points under the author */
+.about {
+  list-style: none; text-align: start; margin: 14px auto 4px; max-width: 700px; display: grid; gap: 10px;
+  font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1.05rem, 2.7vmin, 1.2rem); line-height: 1.9;
+}
+:lang(en) .about, .about:lang(en) { font-family: inherit; font-size: 0.95rem; line-height: 1.7; }
+.about li { position: relative; padding-inline-start: 22px; }
+.about li::before {
+  content: ""; position: absolute; inset-inline-start: 2px; top: 0.75em; width: 9px; height: 9px;
+  background: var(--gold); transform: rotate(45deg);
+}
+.about b { color: var(--title); }
+.intro .count { margin-top: 12px; }

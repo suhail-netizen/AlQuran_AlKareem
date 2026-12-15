@@ -57,7 +57,17 @@
     const intro = $('intro');
     intro.replaceChildren();
     const h2 = el('h2', null, data.name.ar); h2.lang = 'ar';
-    intro.append(h2, el('p', 'by', data.author[lang]), el('p', 'count', T.count(list.length, extras)));
+    intro.append(h2, el('p', 'by', data.author[lang]));
+    if (data.intro && data.intro.length) {
+      const ul = el('ul', 'about');
+      data.intro.forEach((i) => {
+        const li = el('li');
+        li.append(el('b', null, i.head[lang]), document.createTextNode(lang === 'ar' ? ': ' : ': '), i.text[lang]);
+        ul.append(li);
+      });
+      intro.append(ul);
+    }
+    intro.append(el('p', 'count', T.count(list.length, extras)));
 
     const jump = $('jump');
     jump.replaceChildren();

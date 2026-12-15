@@ -71,6 +71,18 @@ data = {
     'id': 'nawawi',
     'name': {'ar': 'الأربعون النووية', 'en': "An-Nawawi's Forty Hadith"},
     'author': {'ar': 'الإمام يحيى بن شرف النووي', 'en': 'Imam Yahya ibn Sharaf an-Nawawi'},
+    # Introduction shown at the top of the section, as Suhail wrote it (Dec 15 2026).
+    'intro': [
+        {'head': {'ar': 'جمع قواعد الدين الكبرى', 'en': "Gathering the religion's great principles"},
+         'text': {'ar': 'اختار أحاديث تعدّ ركائز في العقيدة، والفقه، والأخلاق، والزهد، والعمل (مثل النية، والحلال والحرام، والنصيحة، وحسن الخلق).',
+                  'en': 'He chose hadith that are pillars of belief, law, character, renunciation and deeds (such as intention, the lawful and the unlawful, sincere counsel and good character).'}},
+        {'head': {'ar': 'تسهيل الحفظ والانتفاع', 'en': 'Easy to memorise and benefit from'},
+         'text': {'ar': 'حذف الأسانيد حتى يسهل حفظ المتون واستحضارها وتبليغها للناس.',
+                  'en': 'He left out the chains of narrators so the texts are easy to memorise, recall and pass on to people.'}},
+        {'head': {'ar': 'الاقتداء وتبليغ العلم', 'en': 'Following the scholars and spreading knowledge'},
+         'text': {'ar': 'سار على نهج من سبقه من العلماء في جمع «الأربعينات»، مستنداً إلى الحث على تبليغ العلم وحفظه ونشره.',
+                  'en': 'He followed the scholars before him who gathered collections of forty, drawing on the call to convey, preserve and spread knowledge.'}},
+    ],
     'source': {'name': {'ar': 'تكوين الراسخين', 'en': 'Takwin Al-Rasikhin'}, 'url': URL},
     'hadith': hadith,
 }
