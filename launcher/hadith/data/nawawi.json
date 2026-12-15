@@ -1,0 +1,1294 @@
+{
+ "id": "nawawi",
+ "name": {
+  "ar": "الأربعون النووية",
+  "en": "An-Nawawi's Forty Hadith"
+ },
+ "author": {
+  "ar": "الإمام يحيى بن شرف النووي",
+  "en": "Imam Yahya ibn Sharaf an-Nawawi"
+ },
+ "intro": [
+  {
+   "head": {
+    "ar": "جمع قواعد الدين الكبرى",
+    "en": "Gathering the religion's great principles"
+   },
+   "text": {
+    "ar": "اختار أحاديث تعدّ ركائز في العقيدة، والفقه، والأخلاق، والزهد، والعمل (مثل النية، والحلال والحرام، والنصيحة، وحسن الخلق).",
+    "en": "He chose hadith that are pillars of belief, law, character, renunciation and deeds (such as intention, the lawful and the unlawful, sincere counsel and good character)."
+   }
+  },
+  {
+   "head": {
+    "ar": "تسهيل الحفظ والانتفاع",
+    "en": "Easy to memorise and benefit from"
+   },
+   "text": {
+    "ar": "حذف الأسانيد حتى يسهل حفظ المتون واستحضارها وتبليغها للناس.",
+    "en": "He left out the chains of narrators so the texts are easy to memorise, recall and pass on to people."
+   }
+  },
+  {
+   "head": {
+    "ar": "الاقتداء وتبليغ العلم",
+    "en": "Following the scholars and spreading knowledge"
+   },
+   "text": {
+    "ar": "سار على نهج من سبقه من العلماء في جمع «الأربعينات»، مستنداً إلى الحث على تبليغ العلم وحفظه ونشره.",
+    "en": "He followed the scholars before him who gathered collections of forty, drawing on the call to convey, preserve and spread knowledge."
+   }
+  }
+ ],
+ "source": {
+  "name": {
+   "ar": "تكوين الراسخين",
+   "en": "Takwin Al-Rasikhin"
+  },
+  "url": "https://takw.in/reader.php?matn=%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D9%8A%D9%86-%D8%A7%D9%84%D9%86%D9%88%D9%88%D9%8A%D8%A9"
+ },
+ "translation": {
+  "name": "Nawawi's Forty Hadith (nawawis40hadith.com)",
+  "by": "Salaf.Com",
+  "url": "https://www.nawawis40hadith.com/nw/"
+ },
+ "hadith": [
+  {
+   "n": 1,
+   "title": "الحديث الأول",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَمِيرِ المُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الخَطّابِ (رضي الله عنه) قالَ: سَمِعْت رَسُولَ اللَّهِ ﷺ يَقُولُ: «إنَّما الأَعْمالُ بِالنِّيّاتِ، وَإِنَّما لِكُلِّ امْرِئٍ ما نَوَى، فَمَنْ كانَتْ هِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كانَتْ هِجْرَتُهُ لِدُنْيا يُصِيبُها أَوْ امْرَأَةٍ يَنْكِحُها فَهِجْرَتُهُ إلَى ما هاجَرَ إلَيْهِ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ إِماما المُحَدِّثِينَ أَبُو عَبْدِ اللهِ مُحَمَّدُ بنُ إِسْماعِيل بن إِبْراهِيم بن المُغِيرَة بن بَرْدِزبَه البُخارِيُّ الجُعْفِيُّ، وَأَبُو الحُسَيْنِ مُسْلِمٌ بنُ الحَجّاج بن مُسْلِم القُشَيْرِيُّ النَّيْسابُورِيُّرَضِيَ اللهُ عَنْهُما فِي «صَحِيحَيْهِما» اللذِينِ هُما أَصَحُّ الكُتُبِ المُصَنَّفَةِ."
+    }
+   ],
+   "en": {
+    "title": "Actions Are By Intention",
+    "rel": "Related by Muslim, al-Bukhārī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From the Chief of the Believers, Abī Hafṣ ʿUmar bin al-Khaṭṭāb (raḍiyallāhu anhu) who said: I heard the Messenger of Allaah (ṣallallāhu ʿalayhi wasallam) saying:"
+     },
+     {
+      "k": "text",
+      "t": "\"⟦Verily actions are based upon the intentions (behind them) and every man shall have (in accordance) with what he intended. Thus, he whose migration was (for the sake of) Allāh and His Messenger, then his migration was indeed for Allāh and His Messenger. And he whose migration was to attain a portion of the world or to take some woman in marriage, then his migration was for that for which he migrated⟧.\""
+     },
+     {
+      "k": "src",
+      "t": "It was related by the two Imāms of the Muḥaddithīn, Abū ʿAbdillāh Muḥammad bin Ismāʿīl bin ʾIbrāhīm bin al-Mughīrah ibn Bardizbah al-Bukhārī and Abū al-Ḥusayn Muslim bin al-Ḥajjāj bin Muslim al-Qushayrī al-Naysabūrī in their two Ṣaḥīḥ compilations which are the most authentic of compiled books."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "title": "الحديث الثاني",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ عُمَرَ (رضي الله عنه) أَيْضًا قالَ: «بَيْنَما نَحْنُ جُلُوسٌ عِنْدَ رَسُولِ اللَّهِ ﷺ ذاتَ يَوْمٍ، إذْ طَلَعَ عَلَيْنا رَجُلٌ شَدِيدُ بَياضِ الثِّيابِ، شَدِيدُ سَوادِ الشَّعْرِ، لا يُرَى عَلَيْهِ أَثَرُ السَّفَرِ، وَلا يَعْرِفُهُ مِنّا أَحَدٌ. حَتَّى جَلَسَ إلَى النَّبِيِّ ﷺ. فَأَسْنَدَ رُكْبَتَيْهِ إلَى رُكْبَتَيْهِ، وَوَضَعَ كَفَّيْهِ عَلَى فَخْذَيْهِ، وَقالَ: يا مُحَمَّدُ أَخْبِرْنِي عَنْ الإِسْلامِ. فَقالَ رَسُولُ اللَّهِ ﷺ الإِسْلامُ أَنْ تَشْهَدَ أَنْ لا إلَهَ إلّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَتُقِيمَ الصَّلاةَ، وَتُؤْتِيَ الزَّكاةَ، وَتَصُومَ رَمَضانَ، وَتَحُجَّ البَيْتَ إنْ اسْتَطَعْت إلَيْهِ سَبِيلًا. قالَ: صَدَقْت. فَعَجِبْنا لَهُ يَسْأَلُهُ وَيُصَدِّقُهُ! قالَ: فَأَخْبِرْنِي عَنْ الإِيمانِ. قالَ: أَنْ تُؤْمِنَ بِاَللَّهِ وَمَلائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ والْيَوْمِ الآخِرِ، وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ. قالَ: صَدَقْت. قالَ: فَأَخْبِرْنِي عَنْ الإِحْسانِ. قالَ: أَنْ تَعْبُدَ اللَّهَ كَأَنَّك تَراهُ، فَإِنْ لَمْ تَكُنْ تَراهُ فَإِنَّهُ يَراك. قالَ: فَأَخْبِرْنِي عَنْ السّاعَةِ. قالَ: ما المَسْئُولُ عَنْها بِأَعْلَمَ مِنْ السّائِلِ. قالَ: فَأَخْبِرْنِي عَنْ أَماراتِها؟ قالَ: أَنْ تَلِدَ الأَمَةُ رَبَّتَها، وَأَنْ تَرَى الحُفاةَ العُراةَ العالَةَ رِعاءَ الشّاءِ يَتَطاوَلُونَ فِي البُنْيانِ. ثُمَّ انْطَلَقَ، فَلَبِثْنا مَلِيًّا، ثُمَّ قالَ: يا عُمَرُ أَتَدْرِي مَنْ السّائِلُ؟. قَلَتْ: اللَّهُ وَرَسُولُهُ أَعْلَمُ. قالَ: فَإِنَّهُ جِبْرِيلُ أَتاكُمْ يُعَلِّمُكُمْ دِينَكُمْ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Levels of the Religion",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "Also from ʿUmar (raḍiyallāhu anhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "\"Whilst we were sitting with the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) one day, there came upon us a man whose clothes were intensely white and whose hair was intensely black. No sign of journey was visible on him and none of us knew him. He came and sat down by the Prophet (ṣallAllāhu ʿalayhi wasallam) (ṣallallāhu ʿalayhi wasallam), placing his knees by his (the Prophet's) knees and placed his hands on his thighs. He said, \"O Muḥammad, inform me about Islām.\" The Messenger of Allāh said, ⟦\"Islām is to bear witness that none has the right to be worshipped but Allāh and Muḥammad is the Messenger of Allāh, to establish the prayer, to pay the zakāh, to fast in Ramaḍān and to make pilgrimage to the House if you are able to do so⟧.\" He (the man) said, \"You have spoken truthfully,\" and we were amazed at his asking him and confirming he spoke truthfully. He said, \"Then inform me about īmān.\" He said, \"⟦Īmān is to believe in Allāh, His Angels, His Books, His Messengers, the Last Day, and to believe in the Divine Decree (and foreknowledge)⟧.\" He said, \"You have spoken truthfully.\" He said, \"Then tell me about īḥsān.\" He said, \"⟦It is to worship Allāh as if you can see Him, and even though you cannot see Him, He most certainly sees you⟧.\" He said, \"Then inform me of the Hour.\" He said, \"⟦The one being questioned about it is no more knowledgeable of it than the questioner⟧.\" He said, \"Then inform me of its signs.\" He said, \"⟦That the slave-girl will give birth to her own mistress and that you will see the barefooted, naked, destitute herdsmen competing in constucting lofty buildings⟧.\" Then the man left and I stayed for a while. Then he (the Messenger) said, \"⟦O ʿUmar, do you know who the questioner was?⟧\" I said, \"Allāh and His Messenger know best.\" He said, \"⟦That was Jibrīl, he came to teach you your religion⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "title": "الحديث الثالث",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي عَبْدِ الرَّحْمَنِ عَبْدِ اللَّهِ بْنِ عُمَرَ بْنِ الخَطّابِ رَضِيَ اللَّهُ عَنْهُما قالَ: سَمِعْت رَسُولَ اللَّهِ ﷺ يَقُولُ: «بُنِيَ الإِسْلامُ عَلَى خَمْسٍ: شَهادَةِ أَنْ لا إلَهَ إلّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقامِ الصَّلاةِ، وَإِيتاءِ الزَّكاةِ، وَحَجِّ البَيْتِ، وَصَوْمِ رَمَضانَ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Five Pillars of Islām",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū ʿAbd al-Raḥmān ʿAbd Allāh bin ʿUmar bin al-Khaṭṭāb (raḍiyallāhu anhumā) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I heard the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) saying, \"⟦Islām is built upon five (pillars): The testimony that none has the right to be worshipped (in truth) but Allāh and that Muḥammad is the Messenger of Allāh, establishing the (daily) prayer(s), giving the zakāh, pilgrimage to the house and fasting in Ramaḍān⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "title": "الحديث الرابع",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي عَبْدِ الرَّحْمَنِ عَبْدِ اللَّهِ بْنِ مَسْعُودٍ (رضي الله عنه) قالَ: حَدَّثَنا رَسُولُ اللَّهِ ﷺ -وَهُوَ الصّادِقُ المَصْدُوقُ-: «إنَّ أَحَدَكُمْ يُجْمَعُ خَلْقُهُ فِي بَطْنِ أُمِّهِ أَرْبَعِينَ يَوْمًا نُطْفَةً، ثُمَّ يَكُونُ عَلَقَةً مِثْلَ ذَلِكَ، ثُمَّ يَكُونُ مُضْغَةً مِثْلَ ذَلِكَ، ثُمَّ يُرْسَلُ إلَيْهِ المَلَكُ فَيَنْفُخُ فِيهِ الرُّوحَ، وَيُؤْمَرُ بِأَرْبَعِ كَلِماتٍ: بِكَتْبِ رِزْقِهِ، وَأَجَلِهِ، وَعَمَلِهِ، وَشَقِيٍّ أَمْ سَعِيدٍ؛ فَواَللَّهِ الَّذِي لا إلَهَ غَيْرُهُ إنَّ أَحَدَكُمْ لَيَعْمَلُ بِعَمَلِ أَهْلِ الجَنَّةِ حَتَّى ما يَكُونُ بَيْنَهُ وَبَيْنَها إلّا ذِراعٌ فَيَسْبِقُ عَلَيْهِ الكِتابُ فَيَعْمَلُ بِعَمَلِ أَهْلِ النّارِ فَيَدْخُلُها. وَإِنَّ أَحَدَكُمْ لَيَعْمَلُ بِعَمَلِ أَهْلِ النّارِ حَتَّى ما يَكُونُ بَيْنَهُ وَبَيْنَها إلّا ذِراعٌ فَيَسْبِقُ عَلَيْهِ الكِتابُ فَيَعْمَلُ بِعَمَلِ أَهْلِ الجَنَّةِ فَيَدْخُلُها»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Stages of Creation",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū ʿAbd al-Raḥmān, ʿAbd Allāh bin Masʿūd (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu alayhi wasallam) narrated to us, and he is the truthful, the believed, \"⟦Verily, the creation of one of you is brought together in his mother's womb over forty days as a nuṭfah, then he is an ʿalaqah for a like period. Then he is a muḍghah for a like period. Then an angel is sent to it and it breathes the spirit into it and is commanded with four words: the writing of its sustenance, its lifespan, its deeds, and whether happy or wretched (in the Hereafter). By Allāh besides whom there is none worthy of worship, one of you works the deeds of the people of Paradise until there does not remain between him and it but an arm's length and then (what is written in) the Book overtakes him and he does the deeds of the people of the Fire and thus enters it. And one of you works the deeds of the people of Hellfire until there does not remain between him and it but an arm's length and then (what is written in) the Book overtakes him and he does the deeds of the people of Paradise and thus enters it⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "title": "الحديث الخامس",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أُمِّ المُؤْمِنِينَ أُمِّ عَبْدِ اللَّهِ عائِشَةَ رَضِيَ اللَّهُ عَنْها، قالَتْ: قالَ: رَسُولُ اللَّهِ ﷺ «مَنْ أَحْدَثَ فِي أَمْرِنا هَذا ما لَيْسَ مِنْهُ فَهُوَ رَدٌّ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    },
+    {
+     "k": "matn",
+     "t": "وَفِي رِوايَةٍ لِمُسْلِمٍ:«مَنْ عَمِلَ عَمَلًا لَيْسَ عَلَيْهِ أَمْرُنا فَهُوَ رَدٌّ»."
+    }
+   ],
+   "en": {
+    "title": "Censure of Innovation",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From the Mother of the Believers, Umm ʿAbd Allāh ʿĀʾishah (raḍiyallāhu ʿanhā) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu alayhi wasallam) said, ⟦\"Whoever introduces something into this affair of ours that is not from it will have it rejected⟧.\" And in the narration of Muslim, \"⟦Whoever does an action that is not from our affair will have it rejected⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "title": "الحديث السادس",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي عَبْدِ اللَّهِ النُّعْمانِ بْنِ بَشِيرٍ رَضِيَ اللَّهُ عَنْهُما، قالَ: سَمِعْت رَسُولَ اللَّهِ ﷺ يَقُولُ: «إنَّ الحَلالَ بَيِّنٌ، وَإِنَّ الحَرامَ بَيِّنٌ، وَبَيْنَهُما أُمُورٌ مُشْتَبِهاتٌ لا يَعْلَمُهُنَّ كَثِيرٌ مِنْ النّاسِ، فَمَنْ اتَّقَى الشُّبُهاتِ فَقْد اسْتَبْرَأَ لِدِينِهِ وَعِرْضِهِ، وَمَنْ وَقَعَ فِي الشُّبُهاتِ وَقَعَ فِي الحَرامِ، كالرّاعِي يَرْعَى حَوْلَ الحِمَى يُوشِكُ أَنْ يَرْتَعَ فِيهِ، أَلا وَإِنَّ لِكُلِّ مَلِكٍ حِمًى، أَلّا وَإِنَّ حِمَى اللَّهِ مَحارِمُهُ، أَلّا وَإِنَّ فِي الجَسَدِ مُضْغَةً إذا صَلَحَتْ صَلَحَ الجَسَدُ كُلُّهُ، وَإذا فَسَدَتْ فَسَدَ الجَسَدُ كُلُّهُ، أَلا وَهِيَ القَلْبُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Doubtful Matters",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū ʿAbd Allāh al-Nuʿmān bin Bashīr (raḍiyallāhu ʿanhumā) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I heard the Messenger of Allāh (ṣallallāhu alayhi wasallam) saying, \"⟦That which is lawful is clear and that which is unlawful is clear and between the two are ambiguous matters which many people do not know of. So whoever took caution regarding the ambiguous matters has absolved himself regarding his religion and his honour. And whoever fell into the doubtful matters has fallen into the unlawful, just like the shepherd who grazes his flock around the sanctuary (of a king), all but grazing therein. Indeed, every king has a sanctuary (that cannot be violated) and indeed the sanctuary of Allāh is his prohibitions. Indeed, there is a morsel of flesh in the body which if it is sound the whole body is sound and which if itis corrupt the whole body is corrupt. Indeed, it is the heart⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "title": "الحديث السابع",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي رُقَيَّةَ تَمِيمِ بْنِ أَوْسٍ الدّارِيِّ (رضي الله عنه) أَنَّ النَّبِيَّ ﷺ قالَ: «الدِّينُ النَّصِيحَةُ. قُلْنا: لِمَنْ؟ قالَ لِلَّهِ، وَلِكِتابِهِ، وَلِرَسُولِهِ، وَلِأَئِمَّةِ المُسْلِمِينَ وَعامَّتِهِمْ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Sincerity of Purpose",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Ruqayyah Tamīm bin Aws al-Dārī (raḍiyallāhu ʿanhum) who said that the Prophet (ṣallallāhu ʿalayhi wasallam) said, \"⟦The religion is sincerity of purpose⟧.\" We said, \"To whom?\" He said, \"⟦To Allāh, His Book, His Messenger, the leaders of the Muslims and their general folk⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "title": "الحديث الثامن",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ عُمَرَ رَضِيَ اللَّهُ عَنْهُما، أَنَّ رَسُولَ اللَّهِ ﷺ قالَ: «أُمِرْت أَنْ أُقاتِلَ النّاسَ حَتَّى يَشْهَدُوا أَنْ لا إلَهَ إلّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَيُقِيمُوا الصَّلاةَ، وَيُؤْتُوا الزَّكاةَ؛ فَإِذا فَعَلُوا ذَلِكَ عَصَمُوا مِنِّي دِماءَهُمْ وَأَمْوالَهُمْ إلّا بِحَقِّ الإِسْلامِ، وَحِسابُهُمْ عَلَى اللَّهِ تَعالَى»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Inviolabilty of a Muslim",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Ibn ʿUmar (raḍiyallāhu ʿanhumā) who said that the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦I have been ordered to fight the people until they testify tha none has the right to be worshipped (in truth) but Allāh and that Muḥammad is the Messenger of Allāh, and (until) they establish the prayer and give the zakāh. So if they do that, their blood and wealth is safeguarded from me, unless it pertains to a right of Islām, and their reckoning is with Allāh⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "title": "الحديث التاسع",
+   "subtitle": "«ما نهيتكم عنه فاجتنبوه»",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ عَبْدِ الرَّحْمَنِ بْنِ صَخْرٍ (رضي الله عنه) قالَ: سَمِعْت رَسُولَ اللَّهِ ﷺ يَقُولُ: «ما نَهَيْتُكُمْ عَنْهُ فاجْتَنِبُوهُ، وَما أَمَرْتُكُمْ بِهِ فَأْتُوا مِنْهُ ما اسْتَطَعْتُمْ، فَإِنَّما أَهْلَكَ الَّذِينَ مِنْ قَبْلِكُمْ كَثْرَةُ مَسائِلِهِمْ واخْتِلافُهُمْ عَلَى أَنْبِيائِهِمْ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Too Much Questioning",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Hurayrah ʿAbd al-Raḥmān bin Ṣakhr (raḍiyallāhu ʿanhu) who said: I heard the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) saying, \"⟦What I have forbidden you from then avoid it all, and whatever I have ordered you with then act upon as much of it as you are able, for verily, that which destroyed those who came before you was their abundant questioning and differing with their Prophets⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "title": "الحديث العاشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «إنَّ اللَّهَ طَيِّبٌ لا يَقْبَلُ إلّا طَيِّبًا، وَإِنَّ اللَّهَ أَمَرَ المُؤْمِنِينَ بِما أَمَرَ بِهِ المُرْسَلِينَ فَقالَ تَعالَى:»يا أَيُّها الرُّسُلُ كُلُوا مِنْ الطَّيِّباتِ واعْمَلُوا صالِحًا«، وَقالَ تَعالَى:»يا أَيُّها الَّذِينَ آمَنُوا كُلُوا مِنْ طَيِّباتِ ما رَزَقْناكُمْ«ثُمَّ ذَكَرَ الرَّجُلَ يُطِيلُ السَّفَرَ أَشْعَثَ أَغْبَرَ يَمُدُّ يَدَيْهِ إلَى السَّماءِ: يا رَبِّ! يا رَبِّ! وَمَطْعَمُهُ حَرامٌ، وَمَشْرَبُهُ حَرامٌ، وَمَلْبَسُهُ حَرامٌ، وَغُذِّيَ بِالْحَرامِ، فَأَنَّى يُسْتَجابُ لَهُ؟»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Answered Supplication",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu) who said: The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦Verily Allāh is tayyib (good, pure) and does not accept but that which is ṭayyib, and Allāh commanded the Believers that which He commanded the Messengers, so He, the Exalted said, \"O Messengers, eat of the good and wholesome and work righteous deeds\", and the Exalted said, \"O you who believe, eat of the good and wholesome things we have provided you with.\" Then he mentioned (the case) of a man on a long journey with dishevelled hair, covered with dust, raising his hands to the sky, (saying), 'O Lord, O Lord...' yet his food is (from and with the) unlawful, his drink is (from and with the) unlawful, his clothing is (from and with) the unlawful and his nourishment is (from and with the) unlawful, so how will he be answered?⟧\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "title": "الحديث الحادي عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي مُحَمَّدٍ الحَسَنِ بْنِ عَلِيِّ بْنِ أَبِي طالِبٍ سِبْطِ رَسُولِ اللَّهِ ﷺ وَرَيْحانَتِهِ رَضِيَ اللَّهُ عَنْهُما، قالَ: حَفِظْت مِنْ رَسُولِ اللَّهِ ﷺ «دَعْ ما يُرِيبُك إلَى ما لا يُرِيبُك»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ التِّرْمِذِيُّ، والنَّسائِيّ، وَقالَ التِّرْمِذِيُّ: حَدِيثٌ حَسَنٌ صَحِيحٌ."
+    }
+   ],
+   "en": {
+    "title": "Leaving Doubt",
+    "rel": "Related by Tirmidhī, al-Nasāʾī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Muḥammad al-Ḥasan bin ʿAlī bin Abī Ṭālib, the grandsom of the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) and his sweet fragrance (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I memorized from the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam), \"⟦Leave that which makes you doubt for that which does not make you doubt⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "title": "الحديث الثاني عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «مِنْ حُسْنِ إسْلامِ المَرْءِ تَرْكُهُ ما لا يَعْنِيهِ»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ، رَواهُ التِّرْمِذِيُّ، ابن ماجه."
+    }
+   ],
+   "en": {
+    "title": "Interest in the Beneficial",
+    "rel": "Related by Tirmidhī and others",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abūī Hurayrah (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦From the excellence of a man's Islām is his abandonment of that which does not concern him⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 13,
+   "title": "الحديث الثالث عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي حَمْزَةَ أَنَسِ بْنِ مالِكٍ (رضي الله عنه) خادِمِ رَسُولِ اللَّهِ ﷺ عَنْ النَّبِيِّ ﷺ قالَ: «لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ ما يُحِبُّ لِنَفْسِهِ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "From the Perfection of Īmān",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Ḥamzah Anas bin Mālik (raḍiyallāhu ʿanhu), the servant of the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam), from the Prophet (ṣallallāhu ʿalayhi wasallam), that he said, \"⟦None of you truly believes until he loves for his brother what he loves for himself⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 14,
+   "title": "الحديث الرابع عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ مَسْعُودٍ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «لا يَحِلُّ دَمُ امْرِئٍ مُسْلِمٍ [يشهد أن لا إله إلا الله، وأني رسول الله] إلّا بِإِحْدَى ثَلاثٍ: الثَّيِّبُ الزّانِي، والنَّفْسُ بِالنَّفْسِ، والتّارِكُ لِدِينِهِ المُفارِقُ لِلْجَماعَةِ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Sanctity of a Muslim's Life",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Ibn Masʿūd (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦The blood of a Muslim who testifies none has the right to be worshipped (in truth) but Allāh and that I am the Messenger of Allāh is not taken lawfully except in one of three: The adulterer, a life for life and the one who abandons his religion and separates from the jamāʿah (of the Muslims)⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 15,
+   "title": "الحديث الخامس عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) أَنَّ رَسُولَ اللَّهِ ﷺ قالَ: «مَنْ كانَ يُؤْمِنُ بِاَللَّهِ والْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ، وَمَنْ كانَ يُؤْمِنُ بِاَللَّهِ والْيَوْمِ الآخِرِ فَلْيُكْرِمْ جارَهُ، وَمَنْ كانَ يُؤْمِنُ بِاَللَّهِ والْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Honouring the Guest",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu) who said that The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦Whoever believes in Allāh and the Last Day, let him speak goodness or else remain silent. And whoever believes in Allāh and the Last Day, let him honour his neighbour. And whoever believes in Allāh in the Last Day, let him honour his guest⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 16,
+   "title": "الحديث السادس عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) أَنْ رَجُلًا قالَ لِلنَّبِيِّ ﷺ أَوْصِنِي. قالَ: لا تَغْضَبْ، فَرَدَّدَ مِرارًا، قالَ: لا تَغْضَبْ\"."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ."
+    }
+   ],
+   "en": {
+    "title": "Prohibition of Anger",
+    "rel": "Related by al-Bukhārī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu) that a man said to the Prophet (ṣallallāhu ʿalayhi wasallam), \"Advise me.\" He said, \"⟦Do not become angry⟧\" and (the man) repeated his request a number of times and he said, \"⟦Do not become angry⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 17,
+   "title": "الحديث السابع عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي يَعْلَى شَدّادِ بْنِ أَوْسٍ (رضي الله عنه) عَنْ رَسُولِ اللَّهِ ﷺ قالَ: «إنَّ اللَّهَ كَتَبَ الإِحْسانَ عَلَى كُلِّ شَيْءٍ، فَإِذا قَتَلْتُمْ فَأَحْسِنُوا القِتْلَةَ، وَإِذا ذَبَحْتُمْ فَأَحْسِنُوا الذِّبْحَةَ، وَلْيُحِدَّ أَحَدُكُمْ شَفْرَتَهُ، وَلْيُرِحْ ذَبِيحَتَهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Kindness to Animals",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Yaʿlā Shaddād bin ʾAws (raḍiyallāhu ʿanhu) from the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) that he said, \"⟦Indeed Allāh has prescribed proficiency and benevolence in every thing. Hence, when you kill then kill proficiently, and when you slaughter, then slaughter with proficiency and benevolence. Let one of you sharpen his blade and let him grant ease to the slaughter animal⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 18,
+   "title": "الحديث الثامن عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي ذَرٍّ جُنْدَبِ بْنِ جُنادَةَ، وَأَبِي عَبْدِ الرَّحْمَنِ مُعاذِ بْنِ جَبَلٍ رَضِيَ اللَّهُ عَنْهُما، عَنْ رَسُولِ اللَّهِ ﷺ قالَ: «اتَّقِ اللَّهَ حَيْثُما كُنْت، وَأَتْبِعْ السَّيِّئَةَ الحَسَنَةَ تَمْحُها، وَخالِقْ النّاسَ بِخُلُقٍ حَسَنٍ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ التِّرْمِذِيُّ وَقالَ: حَدِيثٌ حَسَنٌ، وَفِي بَعْضِ النُّسَخِ: حَسَنٌ صَحِيحٌ."
+    }
+   ],
+   "en": {
+    "title": "Taqwā and Good Manners",
+    "rel": "Related by Tirmidhī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Dharr Jundub bin Junādah and Abī ʿAbd al-Raḥmān Muʿādh bin Jabal (raḍiyallāhu ʿanhumā), from the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) that he said, \"⟦Have taqwā of Allāh wherever you may be, and follow up an evil deed with a good deed and it will wipe it out, and behave towards the people with good manners⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 19,
+   "title": "الحديث التاسع عشر",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ عَبْدِ اللَّهِ بْنِ عَبّاسٍ رَضِيَ اللَّهُ عَنْهُما قالَ: «كُنْت خَلْفَ رَسُولِ اللَّهِ ﷺ يَوْمًا، فَقالَ: يا غُلامِ! إنِّي أُعَلِّمُك كَلِماتٍ: احْفَظْ اللَّهَ يَحْفَظْك، احْفَظْ اللَّهَ تَجِدْهُ تُجاهَك، إذا سَأَلْت فاسْأَلْ اللَّهَ، وَإِذا اسْتَعَنْت فاسْتَعِنْ بِاَللَّهِ، واعْلَمْ أَنَّ الأُمَّةَ لَوْ اجْتَمَعَتْ عَلَى أَنْ يَنْفَعُوك بِشَيْءٍ لَمْ يَنْفَعُوك إلّا بِشَيْءٍ قَدْ كَتَبَهُ اللَّهُ لَك، وَإِنْ اجْتَمَعُوا عَلَى أَنْ يَضُرُّوك بِشَيْءٍ لَمْ يَضُرُّوك إلّا بِشَيْءٍ قَدْ كَتَبَهُ اللَّهُ عَلَيْك؛ رُفِعَتْ الأَقْلامُ، وَجَفَّتْ الصُّحُفُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ التِّرْمِذِيُّ وَقالَ: حَدِيثٌ حَسَنٌ صَحِيحٌ."
+    },
+    {
+     "k": "matn",
+     "t": "وَفِي رِوايَةِ غَيْرِ التِّرْمِذِيِّ: «احْفَظْ اللَّهَ تَجِدْهُ أمامك، تَعَرَّفْ إلَى اللَّهِ فِي الرَّخاءِ يَعْرِفُك فِي الشِّدَّةِ، واعْلَمْ أَنَّ ما أَخْطَأَك لَمْ يَكُنْ لِيُصِيبَك، وَما أَصابَك لَمْ يَكُنْ لِيُخْطِئَك، واعْلَمْ أَنَّ النَّصْرَ مَعَ الصَّبْرِ، وَأَنْ الفَرَجَ مَعَ الكَرْبِ، وَأَنَّ مَعَ العُسْرِ يُسْرًا»."
+    }
+   ],
+   "en": {
+    "title": "Faith in al-Qaḍā wal-Qadar",
+    "rel": "Related by Tirmidhī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū al-ʿAbbās ʿAbd Allāh bin ʿAbbās (raḍiyallāhu ʿanhuma) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I was behind the Prophet (ṣallallāhu ʿalayhi wasallam) one day when he said, \"⟦Young man, I shall teach you some words. Be mindful of Allāh and Allāh will protect you. Be mindful of Allāh and you will find Him in front of you. When you ask, then ask only of Allāh, and when you seek aid, then seek aid from Allāh. Know that if the whole ummah gathered together to benefit you with something, they will not benefit you except with something that Allāh had written for you, and if they gathered together to harm you with something, they will not harm you except with something that Allāh had written for you. The pens have been lifted, and the scrolls have dried⟧.\" And in a narration from other than al-Tirmidhī (there occurs), \"⟦Be mindful of Allāh and you fill find him in front of you. Be acquainted with Allāh in prosperity and He will know you in hardship. Know that whatever passed you by was never going to befall you and whatever befell you was never going to pass you by. Know that aid comes alongside patience and that relief comes with difficulty and ease comes with hardship⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 20,
+   "title": "الحديث العشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ مَسْعُودٍ عُقْبَةَ بْنِ عَمْرٍو الأَنْصارِيِّ البَدْرِيِّ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «إنَّ مِمّا أَدْرَكَ النّاسُ مِنْ كَلامِ النُّبُوَّةِ الأُولَى: إذا لَمْ تَسْتَحِ فاصْنَعْ ما شِئْت»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ."
+    }
+   ],
+   "en": {
+    "title": "Modesty, Shame is From Īmān",
+    "rel": "Related by al-Bukhārī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Masʿūd ʿUqbah bin ʾAmr al-Ansārī al-Badarī (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦That which the people came across from the speech of the (era) of the first prophethood is that when you have no shame then do as you wish⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 21,
+   "title": "الحديث الحادي والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي عَمْرٍو وَقِيلَ: أَبِي عَمْرَةَ سُفْيانَ بْنِ عَبْدِ اللَّهِ (رضي الله عنه) قالَ: «قُلْت: يا رَسُولَ اللَّهِ! قُلْ لِي فِي الإِسْلامِ قَوْلًا لا أَسْأَلُ عَنْهُ أَحَدًا غَيْرَك؛ قالَ: قُلْ: آمَنْت بِاَللَّهِ ثُمَّ اسْتَقِمْ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Having Istiqāmah Upon Islām",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū ʾAmr and it is said, Abī ʿAmrah Sufyān bin ʿAbd Allāh (raḍiyallāhu ʿanhu) that he said:"
+     },
+     {
+      "k": "text",
+      "t": "I said, \"O Messenger of Allāh, say to me a word regarding Islām which I cannot ask from anyone besides you.\" He said, \"⟦Say: I believe in Allāh and thereafter remain steadfast⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 22,
+   "title": "الحديث الثاني والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي عَبْدِ اللَّهِ جابِرِ بْنِ عَبْدِ اللَّهِ الأَنْصارِيِّ رَضِيَ اللَّهُ عَنْهُما: «أَنَّ رَجُلًا سَأَلَ رَسُولَ اللَّهِ ﷺ فَقالَ: أَرَأَيْت إذا صَلَّيْت المَكْتُوباتِ، وَصُمْت رَمَضانَ، وَأَحْلَلْت الحَلالَ، وَحَرَّمْت الحَرامَ، وَلَمْ أَزِدْ عَلَى ذَلِكَ شَيْئًا؛ أَأَدْخُلُ الجَنَّةَ؟ قالَ: نَعَمْ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Path to Paradise",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From AbūʿAbd Allāh Jābir bin ʿAbd Allāh al-Ansārī (raḍiyallāhu ʿanhumā), that a man asked the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) and said: Do you consider that if I pray the prescribed prayers, fast in Ramaḍān, treat as lawful what is lawful (believing and abiding by that) and treat as unlawful what is unlawful (believing and abiding by that), and I do not add anything else to that, shall I enter Paradise?\" He (the Messenger) said, \"Yes.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 23,
+   "title": "الحديث الثالث والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي مالِكٍ الحارِثِ بْنِ عاصِمٍ الأَشْعَرِيِّ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «الطَّهُورُ شَطْرُ الإِيمانِ، والْحَمْدُ لِلَّهِ تَمْلَأُ المِيزانَ، وَسُبْحانَ اللَّهِ والْحَمْدُ لِلَّهِ تَمْلَآنِ -أَوْ: تَمْلَأُ- ما بَيْنَ السَّماءِ والْأَرْضِ، والصَّلاةُ نُورٌ، والصَّدَقَةُ بُرْهانٌ، والصَّبْرُ ضِياءٌ، والْقُرْآنُ حُجَّةٌ لَك أَوْ عَلَيْك، كُلُّ النّاسِ يَغْدُو، فَبائِعٌ نَفْسَهُ فَمُعْتِقُها أَوْ مُوبِقُها»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Purity is Half of Īmān",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Mālik al-Ḥārith bin ʿĀṣim al-Ashʿarī (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said: \"⟦Purity is one-half of faith, (saying) 'alḥamdulillāh' fills the scales, and (saying) 'subḥānallāh wal-ḥamdulillāh' fill what is between the heavens and the earth. Prayer is light, charity is an evidence and patience is illumination. The Qurʾān is a proof for or against you. Everyone awakes as a vendorof his own soul, so either he delivers it or destroys it⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 24,
+   "title": "الحديث الرابع والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي ذَرٍّ الغِفارِيِّ (رضي الله عنه) عَنْ النَّبِيِّ ﷺ فِيما يَرْوِيهِ عَنْ رَبِّهِ تَبارَكَ وَتَعالَى، أَنَّهُ قالَ: «يا عِبادِي: إنِّي حَرَّمْت الظُّلْمَ عَلَى نَفْسِي، وَجَعَلْته بَيْنَكُمْ مُحَرَّمًا؛ فَلا تَظالَمُوا. يا عِبادِي! كُلُّكُمْ ضالٌّ إلّا مَنْ هَدَيْته، فاسْتَهْدُونِي أَهْدِكُمْ. يا عِبادِي! كُلُّكُمْ جائِعٌ إلّا مَنْ أَطْعَمْته، فاسْتَطْعِمُونِي أُطْعِمْكُمْ. يا عِبادِي! كُلُّكُمْ عارٍ إلّا مَنْ كَسَوْته، فاسْتَكْسُونِي أَكْسُكُمْ. يا عِبادِي! إنَّكُمْ تُخْطِئُونَ بِاللَّيْلِ والنَّهارِ، وَأَنا أَغْفِرُ الذُّنُوبَ جَمِيعًا؛ فاسْتَغْفِرُونِي أَغْفِرْ لَكُمْ. يا عِبادِي! إنَّكُمْ لَنْ تَبْلُغُوا ضُرِّي فَتَضُرُّونِي، وَلَنْ تَبْلُغُوا نَفْعِي فَتَنْفَعُونِي. يا عِبادِي! لَوْ أَنَّ أَوَّلَكُمْ وَآخِرَكُمْ وَإِنْسَكُمْ وَجِنَّكُمْ كانُوا عَلَى أَتْقَى قَلْبِ رَجُلٍ واحِدٍ مِنْكُمْ، ما زادَ ذَلِكَ فِي مُلْكِي شَيْئًا. يا عِبادِي! لَوْ أَنَّ أَوَّلَكُمْ وَآخِرَكُمْ وَإِنْسَكُمْ وَجِنَّكُمْ كانُوا عَلَى أَفْجَرِ قَلْبِ رَجُلٍ واحِدٍ مِنْكُمْ، ما نَقَصَ ذَلِكَ مِنْ مُلْكِي شَيْئًا. يا عِبادِي! لَوْ أَنَّ أَوَّلَكُمْ وَآخِرَكُمْ وَإِنْسَكُمْ وَجِنَّكُمْ قامُوا فِي صَعِيدٍ واحِدٍ، فَسَأَلُونِي، فَأَعْطَيْت كُلَّ واحِدٍ مَسْأَلَته، ما نَقَصَ ذَلِكَ مِمّا عِنْدِي إلّا كَما يَنْقُصُ المِخْيَطُ إذا أُدْخِلَ البَحْرَ. يا عِبادِي! إنَّما هِيَ أَعْمالُكُمْ أُحْصِيها لَكُمْ، ثُمَّ أُوَفِّيكُمْ إيّاها؛ فَمَنْ وَجَدَ خَيْرًا فَلْيَحْمَدْ اللَّهَ، وَمَنْ وَجَدَ غَيْرَ ذَلِكَ فَلا يَلُومَن إلّا نَفْسَهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Prohibition of Oppression",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Dharr al-Ghifārī (raḍiyallāhu ʿanhu), from the Prophet (ṣallallāhu ʿalayhi wasallam), from that which he narrates from His Lord, the Mighty and Majestic, that He said, \"⟦O My servants, I have forbidden oppression for Myself and have made it forbidden amongst you, so do not oppress one another. O My servants, all of you are astray except he whom I have guided, so seek guidance of Me and I shall guide you. O My servants, all of you are hungry except he whom I have fed, so seek food of Me and I shall feed you. O My servants, all of you are naked except he whom I have clothed, so seek clothing of Me and I shall clothe you. O My servants, you sin by night and by day, and I forgive all sins, so seek forgiveness of Me and I shall forgive you. O My servants, you will not attain harming Me so as to harm Me, and you will not attain benefiting Me so as to benefit Me. O my servants, were the first of you and the last of you, the human of you and the jinn of you to become as pious as the most pious heart of any one man of you, that would not increase My kingdom in anything. O My servants, were the first of you and the last of you, the human of you and the jinn of you to be as wicked as the most wicked heart of any one man of you, that would not decrease My kingdom in anything. O My servants, were the first of you and the last of you, the human of you and the jinn of you to rise up in one place and make a request of Me, and were I to give everyone what he requested, that would not decrease what I have, any more than a needle decreases the sea if put into it. O My servants, it is but your deeds that I reckon up for you and then recompense you for, so let him who finds good praise Allāh, and let him who finds other than that blame no one but himself⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 25,
+   "title": "الحديث الخامس والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي ذَرٍّ (رضي الله عنه) أَيْضًا، «أَنَّ ناسًا مِنْ أَصْحابِ رَسُولِ اللَّهِ ﷺ قالُوا لِلنَّبِيِّ ﷺ يا رَسُولَ اللَّهِ ذَهَبَ أَهْلُ الدُّثُورِ بِالْأُجُورِ؛ يُصَلُّونَ كَما نُصَلِّي، وَيَصُومُونَ كَما نَصُومُ، وَيَتَصَدَّقُونَ بِفُضُولِ أَمْوالِهِمْ. قالَ: أَوَلَيْسَ قَدْ جَعَلَ اللَّهُ لَكُمْ ما تَصَّدَّقُونَ؟ إنَّ بِكُلِّ تَسْبِيحَةٍ صَدَقَةً، وَكُلِّ تَكْبِيرَةٍ صَدَقَةً، وَكُلِّ تَحْمِيدَةٍ صَدَقَةً، وَكُلِّ تَهْلِيلَةٍ صَدَقَةً، وَأَمْرٌ بِمَعْرُوفٍ صَدَقَةٌ، وَنَهْيٌ عَنْ مُنْكَرٍ صَدَقَةٌ، وَفِي بُضْعِ أَحَدِكُمْ صَدَقَةٌ. قالُوا: يا رَسُولَ اللَّهِ أَيَأْتِي أَحَدُنا شَهْوَتَهُ وَيَكُونُ لَهُ فِيها أَجْرٌ؟ قالَ: أَرَأَيْتُمْ لَوْ وَضَعَها فِي حَرامٍ أَكانَ عَلَيْهِ وِزْرٌ؟ فَكَذَلِكَ إذا وَضَعَها فِي الحَلالِ، كانَ لَهُ أَجْرٌ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Excellence of Dhikr",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Dharr (raḍiyallāhu ʿanhu) that some from the companions of the Messenger of Allāh said :\"O Messenger of Allāh, the wealthy have made of with the rewards, they pray as we pray they fast as we fast, and they give away in charity through the excess of their wealth.\" He said, \"⟦Has not Allāh made things for you to give away in charity? Every tasbih is a charity, every takbir is a charity, every tahmid is a charity, and every tahlil is a charity, to enjoin a good action is a charity, to forbid an evil action is a charity, and in the sexual act of each of you there is a charity⟧.\" They said, \"O Messenger of Allāh, when one of us fulfils his sexual desire will he have some reward for that?\" He said, \"⟦Do you not think that were he to act upon it unlawfully he would be sinning? Likewise, if he has acted upon it lawfully he will have a reward⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 26,
+   "title": "الحديث السادس والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «كُلُّ سُلامَى مِنْ النّاسِ عَلَيْهِ صَدَقَةٌ، كُلَّ يَوْمٍ تَطْلُعُ فِيهِ الشَّمْسُ تَعْدِلُ بَيْنَ اثْنَيْنِ صَدَقَةٌ، وَتُعِينُ الرَّجُلَ فِي دابَّتِهِ فَتَحْمِلُهُ عَلَيْها أَوْ تَرْفَعُ لَهُ عَلَيْها مَتاعَهُ صَدَقَةٌ، والْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ، وَبِكُلِّ خُطْوَةٍ تَمْشِيها إلَى الصَّلاةِ صَدَقَةٌ، وَتُمِيطُ الأَذَى عَنْ الطَّرِيقِ صَدَقَةٌ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "The Paths of Goodness",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"For every day on which the sun rises an act of charity is due for every joint in a person's body. That you reconcile between two people is an act of charity, to aid a man with his riding-beast, helping him onto it or lifting up his belongings onto it is an act of charity. A good word is an act of charity, and every step that you take to the prayer (in congregation) is an act of charity, and that you remove something harmful from the path is an act of charity.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 27,
+   "title": "الحديث السابع والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ النَّوّاسِ بْنِ سَمْعانَ (رضي الله عنه) عَنْ النَّبِيِّ ﷺ قالَ: «الْبِرُّ حُسْنُ الخُلُقِ، والْإِثْمُ ما حاكَ فِي صَدْرِك، وَكَرِهْت أَنْ يَطَّلِعَ عَلَيْهِ النّاسُ»"
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    },
+    {
+     "k": "matn",
+     "t": "وَعَنْ وابِصَةَ بْنِ مَعْبَدٍ (رضي الله عنه) قالَ: أَتَيْت رَسُولَ اللَّهِ ﷺ فَقالَ: «جِئْتَ تَسْأَلُ عَنْ البِرِّ؟ قُلْت: نَعَمْ. فقالَ: استفت قلبك، البِرُّ ما اطْمَأَنَّتْ إلَيْهِ النَّفْسُ، واطْمَأَنَّ إلَيْهِ القَلْبُ، والْإِثْمُ ما حاكَ فِي النَّفْسِ وَتَرَدَّدَ فِي الصَّدْرِ، وَإِنْ أَفْتاك النّاسُ وَأَفْتَوْك»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ، رَوَيْناهُ في مُسْنَدَي الإِمامَيْنِ أَحْمَدَ بْنِ حَنْبَلٍ، والدّارِمِيّ بِإِسْنادٍ حَسَنٍ."
+    }
+   ],
+   "en": {
+    "title": "Righteousness and Sin",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From al-Nawwās bin al-Samʿān (raḍiyallāhu ʿanhu), from the Prophet (ṣallallāhu ʿalayhi wasallam) that he said, \"⟦Righteousness (birr) is good morality, and wrongdoing is that which wavers in your soul and which you dislike people finding out about⟧.\""
+     },
+     {
+      "k": "text",
+      "t": "And on the authority of Wābiṣah bin Maʿbad (raḍiyallāhu ʿanhu) that he said: I came to the messenger of Allah and he said, \"⟦You have come to ask about righteousness?⟧\" I said, \" Yes.\" He said, \"⟦Consult your heart. Righteousness is that about which the soul feels tranquil and the heart feels tranquil, and wrongdoing is that which wavers in the soul and moves to and fro in the breast even though people again and again have given you their legal opinion [in its favor]⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 28,
+   "title": "الحديث الثامن والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي نَجِيحٍ العِرْباضِ بْنِ سارِيَةَ (رضي الله عنه) قالَ: «وَعَظَنا رَسُولُ اللَّهِ ﷺ مَوْعِظَةً وَجِلَتْ مِنْها القُلُوبُ، وَذَرَفَتْ مِنْها العُيُونُ، فَقُلْنا: يا رَسُولَ اللَّهِ! كَأَنَّها مَوْعِظَةُ مُوَدِّعٍ فَأَوْصِنا، قالَ: أُوصِيكُمْ بِتَقْوَى اللَّهِ، والسَّمْعِ والطّاعَةِ وَإِنْ تَأَمَّرَ عَلَيْكُمْ عَبْدٌ، فَإِنَّهُ مَنْ يَعِشْ مِنْكُمْ فَسَيَرَى اخْتِلافًا كَثِيرًا، فَعَلَيْكُمْ بِسُنَّتِي وَسُنَّةِ الخُلَفاءِ الرّاشِدِينَ المَهْدِيينَ، عَضُّوا عَلَيْها بِالنَّواجِذِ، وَإِيّاكُمْ وَمُحْدَثاتِ الأُمُورِ؛ فَإِنَّ كُلَّ بِدْعَةٍ ضَلالَةٌ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ أَبُو داوُدَ، واَلتِّرْمِذِيُّوَقالَ: حَدِيثٌ حَسَنٌ صَحِيحٌ."
+    }
+   ],
+   "en": {
+    "title": "Sticking to the Sunnah",
+    "rel": "Related by Abū Dāwūd, Tirmidhī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Najīh al-ʿIrbāḍ bin Sāriyah (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allah gave us a sermon by which our hearts were filled with fear and tears came to our eyes. We said: \"O Messenger of Allāh, it is as though this is a farewell sermon, so counsel us.\" He said, \"⟦I counsel you to fear Allah and to give absolute obedience even if a slave becomes your leader. Verily he among you who lives [long] will see great controversy, so you must keep to my sunnah and to the sunnah of the rightly-guided Khalifahs - bite onto it with your molars. Beware of newly invented matters, for every invented matter is an innovation and every innovation is a going astray, and every going astray is inHell-fire⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 29,
+   "title": "الحديث التاسع والعشرون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ مُعاذِ بْنِ جَبَلٍ (رضي الله عنه) قالَ: قُلْت يا رَسُولَ اللَّهِ! أَخْبِرْنِي بِعَمَلٍ يُدْخِلُنِي الجَنَّةَ وَيُباعِدْنِي مِنْ النّارِ، قالَ: «لَقَدْ سَأَلْت عَنْ عَظِيمٍ، وَإِنَّهُ لَيَسِيرٌ عَلَى مَنْ يَسَّرَهُ اللَّهُ عَلَيْهِ: تَعْبُدُ اللَّهَ لا تُشْرِكْ بِهِ شَيْئًا، وَتُقِيمُ الصَّلاةَ، وَتُؤْتِي الزَّكاةَ، وَتَصُومُ رَمَضانَ، وَتَحُجُّ البَيْتَ، ثُمَّ قالَ: «أَلا أَدُلُّك عَلَى أَبْوابِ الخَيْرِ؟ الصَّوْمُ جُنَّةٌ، والصَّدَقَةُ تُطْفِئُ الخَطِيئَةَ كَما يُطْفِئُ الماءُ النّارَ، وَصَلاةُ الرَّجُلِ فِي جَوْفِ اللَّيْلِ»، ثُمَّ تَلا ﴿تَتَجافَى جُنُوبُهُمْ عَنِ المَضاجِعِ﴾ حَتَّى بَلَغَ ﴿يَعْمَلُونَ﴾، ثُمَّ قالَ: أَلا أُخْبِرُك بِرَأْسِ الأَمْرِ وَعَمُودِهِ وَذُرْوَةِ سَنامِهِ؟ قُلْت: بَلَى يا رَسُولَ اللَّهِ. قالَ: رَأْسُ الأَمْرِ الإِسْلامُ، وَعَمُودُهُ الصَّلاةُ، وَذُرْوَةُ سَنامِهِ الجِهادُ، ثُمَّ قالَ: أَلا أُخْبِرُك بِمَلاكِ ذَلِكَ كُلِّهِ؟ فقُلْت: بَلَى يا رَسُولَ اللَّهِ! فَأَخَذَ بِلِسانِهِ وَقالَ: كُفَّ عَلَيْك هَذا. قُلْت: يا نَبِيَّ اللَّهِ وَإِنّا لَمُؤاخَذُونَ بِما نَتَكَلَّمُ بِهِ؟ فَقالَ: ثَكِلَتْك أُمُّك وَهَلْ يَكُبُّ النّاسَ عَلَى وُجُوهِهِمْ -أَوْ قالَ عَلَى مَناخِرِهِمْ- إلّا حَصائِدُ أَلْسِنَتِهِمْ؟!»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ التِّرْمِذِيُّ وَقالَ: حَدِيثٌ حَسَنٌ صَحِيحٌ."
+    }
+   ],
+   "en": {
+    "title": "The Danger of the Tongue",
+    "rel": "Related by Tirmidhī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Muʿādh bin Jabal (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I said, \"O Messenger of Allah, tell me of an act which will enter me into Paradise and will keep me away from Hellfire.\" He said, \"⟦You have asked me about a major matter, yet it is easy for him for whom Allāh the Exalted makes its easy. You should worship Allāh, associating nothing with Him, you should perform the prayers, you should pay the zakāt, you should fast in Ramaḍan, and you should make the pilgrimage to the House⟧.\" Then he said, \"⟦Shall I not show you the gates of goodness? Fasting [which] is a shield, charity [which] extinguishes sin as water extinguishes fire; and the praying of a man in the depth of night⟧.\" Then he recited, \"⟦Who forsake their beds to cry unto their Lord in fear and hope, and spend of that We have bestowed on them. No soul knoweth what is kept hid for them of joy, as areward for what they used to do⟧\". Then he said, \"⟦Shall I not tell you of the peak of the matter, its pillar, and its topmost part?⟧\" I said, \"Yes, O Messenger of Allāh.\" He said, \"⟦The peak of the matter is Islam, the pillar is prayer, and its topmost part is jihād⟧.\" Then he said: \"⟦Shall I not tell you of the controlling of all that?⟧\" I said, \"Yes, O Messenger of Allāh\", and he took hold of his tongue and said, \"⟦Restrain this⟧.\" I said: \"O Prophet of Allāh, will what we say be held against us ?\" He said: \"⟦May your mother be bereaved of you, Muʿādh ! Is there anything that topples people on their faces - or he said on their noses - into Hellfire other than the harvests of their tongues?⟧\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 30,
+   "title": "الحديث الثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي ثَعْلَبَةَ الخُشَنِيِّ جُرْثُومِ بن ناشِبٍ (رضي الله عنه) عَنْ رَسُولِ اللَّهِ ﷺ قال: «إنَّ اللَّهَ تَعالَى فَرَضَ فَرائِضَ فَلا تُضَيِّعُوها، وَحَدَّ حُدُودًا فَلا تَعْتَدُوها، وَحَرَّمَ أَشْياءَ فَلا تَنْتَهِكُوها، وَسَكَتَ عَنْ أَشْياءَ رَحْمَةً لَكُمْ غَيْرَ نِسْيانٍ فَلا تَبْحَثُوا عَنْها»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ، رَواهُ الدّارَقُطْنِيّ في سننه، وَغَيْرُهُ."
+    }
+   ],
+   "en": {
+    "title": "The Limits of the Sharīʿah",
+    "rel": "Related by al-Dārqutnī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Thaʿlabah Jurthūm bin Nāshir (raḍiyallāhu ʿanhu), from the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam), that he said, \"⟦Allāh the Exalted has obligated religious duties, so do not neglect them. He has set boundaries, so do not transgress them. He has prohibited some things, so do not violate them and about some things He was silent, out of compassion for you, not forgetfulness, so seek not after them⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 31,
+   "title": "الحديث الحادي والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي العَبّاسِ سَهْلِ بْنِ سَعْدٍ السّاعِدِيّ (رضي الله عنه) قالَ: جاءَ رَجُلٌ إلَى النَّبِيِّ ﷺ فَقالَ: يا رَسُولَ اللَّهِ! دُلَّنِي عَلَى عَمَلٍ إذا عَمِلْتُهُ أَحَبَّنِي اللَّهُ وَأَحَبَّنِي النّاسُ؛ فَقالَ: «ازْهَدْ فِي الدُّنْيا يُحِبُّك اللَّهُ، وازْهَدْ فِيما عِنْدَ النّاسِ يُحِبُّك النّاسُ»."
+    },
+    {
+     "k": "src",
+     "t": "حديث حسن، رَواهُ ابْنُ ماجَهْ، وَغَيْرُهُ بِأَسانِيدَ حَسَنَةٍ."
+    }
+   ],
+   "en": {
+    "title": "Abstinence From the World",
+    "rel": "Related by Ibn Mājah",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Sahl bin Saʿd al-Sāʿidī (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "A man came to the Prophet (ṣallallāhu ʿalayhi wasallam) and said: \"O Messenger of Allāh, direct me to an act which, if I do it, [will cause] Allāh to love me and people to love me.\" He said, \"Abstain from (pursuit of) the world and Allāh will love you, and abstain from (pursuing) what people possess and people will love you.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 32,
+   "title": "الحديث الثاني والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي سَعِيدٍ سَعْدِ بْنِ مالِكِ بْنِ سِنانٍ الخُدْرِيّ (رضي الله عنه) أَنَّ رَسُولَ اللَّهِ ﷺ قالَ: «لا ضَرَرَ وَلا ضِرارَ»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ، رَواهُ ابْنُ ماجَهْ، والدّارَقُطْنِيّ، وَغَيْرُهُما مُسْنَدًا. وَرَواهُ مالِكٌ فِي «الْمُوَطَّإِ» عَنْ عَمْرِو بْنِ يَحْيَى عَنْ أَبِيهِ عَنْ النَّبِيِّ ﷺ مُرْسَلًا، فَأَسْقَطَ أَبا سَعِيدٍ، وَلَهُ طُرُقٌ يُقَوِّي بَعْضُها بَعْضًا."
+    }
+   ],
+   "en": {
+    "title": "There Should Be No Harm",
+    "rel": "Related by Ibn Mājah, al-Dārqutnī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Saʿīd Saʿd bin Sinān al-Khudrī (raḍiyallāhu ʿanhu), that the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦There should be neither harming nor reciprocating harm⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 33,
+   "title": "الحديث الثالث والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ عَبّاسٍ رَضِيَ اللَّهُ عَنْهُما أَنَّ رَسُولَ اللَّهِ ﷺ قالَ: «لَوْ يُعْطَى النّاسُ بِدَعْواهُمْ لادَّعَى رِجالٌ أَمْوالَ قَوْمٍ وَدِماءَهُمْ، لَكِنَّ البَيِّنَةَ عَلَى المُدَّعِي، والْيَمِينَ عَلَى مَنْ أَنْكَرَ»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ، رَواهُ البَيْهَقِيّ في السنن، وَغَيْرُهُ هَكَذا، وَبَعْضُهُ فِي «الصَّحِيحَيْنِ»."
+    }
+   ],
+   "en": {
+    "title": "The Proof is Upon the Claimant",
+    "rel": "Related by al-Bayhaqī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Ibn ʿAbbās (raḍiyallāhu ʿanhumā), that the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦If the people were to be given in accordance with their claim, men would claim the fortunes and lives of [other] people, but the onus of proof is upon the claimant, and the taking of an oath is incumbent upon him who denies⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 34,
+   "title": "الحديث الرابع والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي سَعِيدٍ الخُدْرِيّ (رضي الله عنه) قالَ سَمِعْت رَسُولَ اللَّهِ ﷺ يَقُولُ: «مَنْ رَأَى مِنْكُمْ مُنْكَرًا فَلْيُغَيِّرْهُ بِيَدِهِ، فَإِنْ لَمْ يَسْتَطِعْ فَبِلِسانِهِ، فَإِنْ لَمْ يَسْتَطِعْ فَبِقَلْبِهِ، وَذَلِكَ أَضْعَفُ الإِيمانِ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Correcting the Evil",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Saʿīd al-Khudrī (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I heard the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) saying, \"⟦Whosoever amongst you sees an evil, let him change it with his hand, and if he is not able, then with his tongue and if he is not able, then with his heart, and that is the weakest of faith⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 35,
+   "title": "الحديث الخامس والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) قالَ: قالَ رَسُولُ اللَّهِ ﷺ «لا تَحاسَدُوا، وَلا تَناجَشُوا، وَلا تَباغَضُوا، وَلا تَدابَرُوا، وَلا يَبِعْ بَعْضُكُمْ عَلَى بَيْعِ بَعْضٍ، وَكُونُوا عِبادَ اللَّهِ إخْوانًا، المُسْلِمُ أَخُو المُسْلِمِ، لا يَظْلِمُهُ، وَلا يَخْذُلُهُ، وَلا يَكْذِبُهُ، وَلا يَحْقِرُهُ، التَّقْوَى هاهُنا، وَيُشِيرُ إلَى صَدْرِهِ ثَلاثَ مَرّاتٍ، بِحَسْبِ امْرِئٍ مِنْ الشَّرِّ أَنْ يَحْقِرَ أَخاهُ المُسْلِمَ، كُلُّ المُسْلِمِ عَلَى المُسْلِمِ حَرامٌ: دَمُهُ وَمالُهُ وَعِرْضُهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌ."
+    }
+   ],
+   "en": {
+    "title": "Brotherhood and Piety",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦Do not envy one another; do not inflate prices one to another; do not hate one another; do not turn away from one another; and do not undercut one another, but be you, O servants of Allāh, brothers. A Muslim is the brother of a Muslim: he neither oppresses him nor does he fail him, he neither lies to him nor does he hold him in contempt. Piety (taqwā) is right here - and he pointed to his breast three times. It is evil enough for a man to hold his brother muslim in contempt. The whole of a Muslim for another Muslim is inviolable: his blood, his property, and his honor⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 36,
+   "title": "الحديث السادس والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَةَ (رضي الله عنه) عَنْ النَّبِيِّ ﷺ قالَ: «مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيا نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ القِيامَةِ، وَمَنْ يَسَّرَ عَلَى مُعْسِرٍ، يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيا والْآخِرَةِ، وَمَنْ سَتَرَ مُسْلِما سَتَرَهُ اللهُ فِي الدُّنْيا والْآخِرَةِ، واَللَّهُ فِي عَوْنِ العَبْدِ ما كانَ العَبْدُ فِي عَوْنِ أَخِيهِ، وَمَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إلَى الجَنَّةِ، وَما اجْتَمَعَ قَوْمٌ فِي بَيْتٍ مِنْ بُيُوتِ اللَّهِ يَتْلُونَ كِتابَ اللَّهِ، وَيَتَدارَسُونَهُ فِيما بَيْنَهُمْ؛ إلّا نَزَلَتْ عَلَيْهِمْ السَّكِينَةُ، وَغَشِيَتْهُمْ الرَّحْمَةُ، وَذَكَرَهُمْ اللَّهُ فِيمَنْ عِنْدَهُ، وَمَنْ أَبَطْأَ بِهِ عَمَلُهُ لَمْ يُسْرِعْ بِهِ نَسَبُهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ مُسْلِمٌبهذا اللفظ."
+    }
+   ],
+   "en": {
+    "title": "Seeking Knowledge",
+    "rel": "Related by Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu), from the Prophet (ṣallallāhu ʿalayhi wasallam), that he said, \"⟦Whosoever removes a worldly distress from a believer, Allāh will remove from him one of the distresses of the Day of Judgment. Whosoever alleviates [the lot of] a needy person, Allāh will alleviate [his lot] in this world and the next. Whosoever shields a Muslim, Allāh will shield him in thisworld and the next. Allāh will aid a servant [of His] so long as the servant aids his brother. Whosoever follows a path to seek knowledge therein, Allāh will make easy for him a path to Paradise. No people gather together in one of the houses of Allāh, reciting the Book of Allāh and studying it among themselves, without tranquility descending upon them, mercy enveloping them, the angels surrounding them, and Allāh making mention of them amongst those who are with Him. Whosoever is slowed down by his actions will not be hastened forward by his lineage⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 37,
+   "title": "الحديث السابع والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ عَبّاسٍ رَضِيَ اللَّهُ عَنْهُما عَنْ رَسُولِ اللَّهِ ﷺ فِيما يَرْوِيهِ عَنْ رَبِّهِ تَبارَكَ وَتَعالَى، قالَ: «إنَّ اللَّهَ كَتَبَ الحَسَناتِ والسَّيِّئاتِ، ثُمَّ بَيَّنَ ذَلِكَ، فَمَنْ هَمَّ بِحَسَنَةٍ فَلَمْ يَعْمَلْها كَتَبَها اللَّهُ عِنْدَهُ حَسَنَةً كامِلَةً، وَإِنْ هَمَّ بِها فَعَمِلَها كَتَبَها اللَّهُ عِنْدَهُ عَشْرَ حَسَناتٍ إلَى سَبْعِمِائَةِ ضِعْفٍ إلَى أَضْعافٍ كَثِيرَةٍ، وَإِنْ هَمَّ بِسَيِّئَةٍ فَلَمْ يَعْمَلْها كَتَبَها اللَّهُ عِنْدَهُ حَسَنَةً كامِلَةً، وَإِنْ هَمَّ بِها فَعَمِلَها كَتَبَها اللَّهُ سَيِّئَةً واحِدَةً»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ، وَمُسْلِمٌ، في «صحيحيهما» بهذه الحروف."
+    }
+   ],
+   "en": {
+    "title": "Righteous Deeds Explained",
+    "rel": "Related by al-Bukhārī, Muslim",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Ibn ʿAbbās (raḍiyallāhu ʿanhumā), from the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam), from that which he narrates from His Lord, the Blessed and Exalted, that He said, \"⟦Allāh has written down the good deeds and the bad deeds⟧.\" Then he explained it [by saying that], \"⟦He who considered doing a good deed and has not done it, Allāh writes it down with Himself as a full good deed, but if he considered doing it and has done it, Allāh writes it down with Himself as from ten good deeds to seven hundred times, or many times over. But if he considered doing a bad deed and has not done it, Allāh writes it down with Himself as a full good deed, but if he considered doing it and has done it, Allāh writes it down as one bad deed⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 38,
+   "title": "الحديث الثامن والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي هُرَيْرَة (رضي الله عنه) قالَ: قالَ رَسُول اللَّهِ ﷺ إنَّ اللَّهَ تَعالَى قالَ: «مَنْ عادَى لِي وَلِيًّا فَقْد آذَنْتهُ بِالْحَرْبِ، وَما تَقَرَّبَ إلَيَّ عَبْدِي بِشَيْءٍ أَحَبَّ إلَيَّ مِمّا افْتَرَضْتُهُ عَلَيْهِ، وَلا يَزالُ عَبْدِي يَتَقَرَّبُ إلَيَّ بِالنَّوافِلِ حَتَّى أُحِبَّهُ، فَإِذا أَحْبَبْتُهُ كُنْت سَمْعَهُ الَّذِي يَسْمَعُ بِهِ، وَبَصَرَهُ الَّذِي يُبْصِرُ بِهِ، وَيَدَهُ الَّتِي يَبْطِشُ بِها، وَرِجْلَهُ الَّتِي يَمْشِي بِها، وَلَئِنْ سَأَلَنِي لَأُعْطِيَنَّهُ، وَلَئِنْ اسْتَعاذَنِي لَأُعِيذَنَّهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ."
+    }
+   ],
+   "en": {
+    "title": "The Awliyāʾ of Allāh",
+    "rel": "Related by al-Bukhārī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Abū Hurayrah (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "The Prophet (ṣallallāhu ʿalayhi wasallam) said: Allāh, the Exalted, says, \"⟦Whoever shows enmity to a friend of Mine, I shall be at war with him. My servant does not draw near to Me with anything more loved by Me than the religious duties I have obligated upon him, and My servant continues to draw near to Me with supererogatory deeds until I love him. When I love him I am his hearing with which he hears, his seeing with which he sees, his hand with which he strikes, and his foot with which he walks. Were he to ask [something] of Me, I would surely give it to him and were he to ask Me for refuge, I would surely grant him it⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 39,
+   "title": "الحديث التاسع والثلاثون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ عَبّاسٍ رَضِيَ اللَّهُ عَنْهُما أَنَّ رَسُولَ اللَّهِ ﷺ قالَ: «إنَّ اللَّهَ تَجاوَزَ لِي عَنْ أُمَّتِي الخَطَأَ والنِّسْيانَ وَما اسْتُكْرِهُوا عَلَيْهِ»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ، رَواهُ ابْنُ ماجَهْ، والْبَيْهَقِيّ"
+    }
+   ],
+   "en": {
+    "title": "Mistakes and Forgetfulness",
+    "rel": "Related by Ibn Mājah, al-Bayhaqī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Ibn ʿAbbās (raḍiyallāhu ʿanhumā) that the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦Allāh has overlooked my people for me, for [their] mistakes, [their] forgetfulness and for what they have done under compulsion⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 40,
+   "title": "الحديث الأربعون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْن عُمَرَ رَضِيَ اللَّهُ عَنْهُما قالَ: أَخَذَ رَسُولُ اللَّهِ ﷺ بِمَنْكِبِي، وَقالَ: «كُنْ فِي الدُّنْيا كَأَنَّك غَرِيبٌ أَوْ عابِرُ سَبِيلٍ». وَكانَ ابْنُ عُمَرَ رَضِيَ اللَّهُ عَنْهُما يَقُولُ: إذا أَمْسَيْتَ فَلا تَنْتَظِرْ الصَّباحَ، وَإِذا أَصْبَحْتَ فَلا تَنْتَظِرْ المَساءَ، وَخُذْ مِنْ صِحَّتِك لِمَرَضِك، وَمِنْ حَياتِك لِمَوْتِك."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ البُخارِيُّ."
+    }
+   ],
+   "en": {
+    "title": "Be in the World as a Stranger",
+    "rel": "Related by al-Bukhārī",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Ibn ʿUmar (raḍiyallāhu ʿanhumā) who said: The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) took me by the shoulder and said, \"⟦Be in the world as though you were a stranger or a traveller⟧.\" And Ibn ʿUmar used to say, \"At evening do not expect (to live till) morning, and at morning do not expect (to live till) evening. Take from your health for your illness and from your life for your death.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 41,
+   "title": "الحديث الحادي والأربعون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي مُحَمَّدٍ عَبْدِ اللَّهِ بْنِ عَمْرِو بْنِ العاصِ رَضِيَ اللَّهُ عَنْهُما، قالَ: قالَ رَسُولُ اللَّهِ ﷺ «لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يَكُونَ هَواهُ تَبَعًا لِما جِئْتُ بِهِ»."
+    },
+    {
+     "k": "src",
+     "t": "حَدِيثٌ حَسَنٌ صَحِيحٌ، رَوَيْناهُ فِي كِتابِ «الْحُجَّةِ» بِإِسْنادٍ صَحِيحٍ."
+    }
+   ],
+   "en": {
+    "title": "Following the Prophet",
+    "rel": "Related by al-Nawawī in Kitāb  al-Ḥujjah",
+    "parts": [
+     {
+      "k": "text",
+      "t": "From Abū Muḥammad ʿAbd ِAllāh bin ʿAmr bin al-ʿĀṣ (raḍiyallāhu ʿanhumā) who said: The Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) said, \"⟦None of you truly believes until his inclination is in accordance with what I have brought⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 42,
+   "title": "الحديث الثاني والأربعون",
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَنَسِ بْنِ مالِكٍ (رضي الله عنه) قالَ: سَمِعْت رَسُولَ اللَّهِ ﷺ يَقُولُ: قالَ اللَّهُ تَعالَى: «يا ابْنَ آدَمَ! إِنَّكَ ما دَعَوْتنِي وَرَجَوْتنِي غَفَرْتُ لَك عَلَى ما كانَ مِنْك وَلا أُبالِي، يا ابْنَ آدَمَ! لَوْ بَلَغَتْ ذُنُوبُك عَنانَ السَّماءِ ثُمَّ اسْتَغْفَرْتنِي غَفَرْتُ لَك، يا ابْنَ آدَمَ! إنَّك لَوْ أتَيْتنِي بِقُرابِ الأَرْضِ خَطايا ثُمَّ لَقِيتنِي لا تُشْرِكُ بِي شَيْئًا لَأَتَيْتُك بِقُرابِها مَغْفِرَةً»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ التِّرْمِذِيُّ، وَقالَ: حَدِيثٌ حَسَنٌ صَحِيحٌ."
+    }
+   ],
+   "en": {
+    "title": "Allāh's Vast Mercy",
+    "rel": "Related by Tirmidhī",
+    "parts": [
+     {
+      "k": "narr",
+      "t": "From Anas (raḍiyallāhu ʿanhu) who said:"
+     },
+     {
+      "k": "text",
+      "t": "I heard the Messenger of Allāh (ṣallallāhu ʿalayhi wasallam) saying: Allāh the Exalted has said, \"⟦O son of Ādam, so long as you call upon Me and ask of Me, I shall forgive you for what you have done, and I shall not mind. O son of Ādam, were your sins to reach the clouds of the sky and were you then to ask forgiveness of Me, I would forgive you. O son of Adam, were you to come to Me with sins nearly as great as the earth and were you then to face Me, ascribing no partner to Me, I would in turn bring you forgiveness nearly as great as (the earth)⟧.\""
+     }
+    ]
+   }
+  },
+  {
+   "n": 43,
+   "title": "الحديث الثالث والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ ابْنِ عَبّاسٍ رَضِيَ اللَّهُ عَنْهُما، قالَ: قالَ رَسُولُ اللهِ ﷺ قالَ: «أَلْحِقُوا الفَرائِضَ بِأَهْلِها، فَما أَبْقَتَ الفَرائِضُ فَلِأَوْلَى رَجُلٍ ذَكَرٍ»."
+    },
+    {
+     "k": "src",
+     "t": "رواه البخاري، ومسلم."
+    }
+   ]
+  },
+  {
+   "n": 44,
+   "title": "الحديث الرابع والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ عائِشَةَ رَضِيَ اللَّهُ عَنْهُا عَنْ النَّبِيِّ ﷺ قالَ: «الرَّضاعَةُ تُحَرِّمُ ما تُحَرِّمُ الوِلادَةُ»."
+    },
+    {
+     "k": "src",
+     "t": "رواه البخاري، ومسلم."
+    }
+   ]
+  },
+  {
+   "n": 45,
+   "title": "الحديث الخامس والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ جابِرِ بْنِ عَبْدِ اللَّهِ رَضِيَ اللَّهُ عَنْهُما أَنَّهُ سَمِعَ رَسُولَ اللَّهِ ﷺ عامَ الفَتْحِ وَهُوَ بِمَكَّةَ يَقُولُ: «إِنَّ اللَّهَ وَرَسُولَهُ حَرَّمَ بَيْعَ الخَمْرِ والْمَيْتَةِ والْخِنْزِيرِ والْأَصْنامِ، فَقِيلَ: يا رَسُولَ اللَّهِ أَرَأَيْتَ شُحُومَ المَيْتَةِ فَإِنَّها يُطْلَى بِها السُّفُنُ، وَيُدْهَنُ بِها الجُلُودُ، وَيَسْتَصْبِحُ بِها النّاسُ؟ فَقالَ: لا، هُوَ حَرامٌ، ثُمَّ قالَ رَسُولُ اللَّهِ ﷺ عِنْدَ ذَلِكَ: قاتَلَ اللَّهُ اليَهُودَ، إِنَّ اللَّهَ حَرَّمَ عَلَيْهِم الشُحُومَ، فَأَجْمَلُوهُ، ثُمَّ باعُوهُ، فَأَكَلُوا ثَمَنَهُ»."
+    },
+    {
+     "k": "src",
+     "t": "رواه البخاري، ومسلم."
+    }
+   ]
+  },
+  {
+   "n": 46,
+   "title": "الحديث السادس والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ أَبِي بُرْدَةَ عَنْ أَبِيهِ عَنْ أَبِي مُوسَى الأَشْعَرِيِّ (رضي الله عنه) أَنَّ النَّبِيَّ ﷺ بَعَثَهُ إِلَى اليَمَنِ، فَسَأَلَهُ عَنْ أَشْرِبَةٍ تُصْنَعُ بِها، فَقالَ: وَما هِيَ؟ قالَ: البِتْعُ والْمِزْرُ، فَقِيلَ لِأَبِي بُرْدَةَ: ما البِتْعُ؟ قالَ: نَبِيذُ العَسَلِ، والْمِزْرُ نَبِيذُ الشَّعِيرِ، فَقالَ: «كُلُّ مُسْكِرٍ حَرام»."
+    },
+    {
+     "k": "src",
+     "t": "رواه البخاري."
+    }
+   ]
+  },
+  {
+   "n": 47,
+   "title": "الحديث السابع والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ المِقْدامِ بْنِ مَعْدِيَكْرِبَ قالَ سَمِعْتُ رَسُولَ اللَّهِ ﷺ يَقُولُ: «ما مَلَأَ آدَمِيٌّ وِعاءً شَرًّا مِنْ بَطْنٍ، بِحَسْبِ ابْنِ آدَمَ أُكُلاتٌ يُقِمْنَ صُلْبَهُ، فَإِنْ كانَ لا مَحالَةَ، فَثُلُثٌ لِطَعامِهِ، وَثُلُثٌ لِشَرابِهِ، وَثُلُثٌ لِنَفَسِهِ»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ أَحْمَدُ، والتِّرْمِذِيُّ، وابْنُ ماجَهْ، وَقالَ التِّرْمِذِيُّ: حَدِيثٌ حَسَنٌ."
+    }
+   ]
+  },
+  {
+   "n": 48,
+   "title": "الحديث الثامن والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو رَضِيَ اللَّهُ عَنْهُما أَنَّ النَّبِيَّ ﷺ قالَ: «أَرْبَعٌ مَنْ كُنَّ فِيهِ كانَ مُنافِقًا، وَإِنْ كانَتْ خَصْلَةٌ مِنْهُنَّ فِيهِ كانَتْ فِيهِ خَصْلَةٌ مِنْ النِّفاقِ حَتَّى يَدَعَها: مَنْ إِذا حَدَّثَ كَذَبَ، وإِذا وَعَدَ أَخْلَفَ، وإذا خاصَمَ فَجَرَ، وَإِذا عاهَدَ غَدَرَ»."
+    },
+    {
+     "k": "src",
+     "t": "رواه البخاري، ومسلم."
+    }
+   ]
+  },
+  {
+   "n": 49,
+   "title": "الحديث التاسع والأربعون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ عُمَرَ بْنِ الخَطّابِ (رضي الله عنه) عن النبي ﷺ قالَ: «لَوْ أَنَّكُمْْ تَوَكَّلُونَ عَلَى اللَّهِ حَقَّ تَوَكُّلِهِ لَرَزَقَكُمْ كَما يَرْزَقُ الطَّيْرَ تَغْدُو خِماصًا وَتَرُوحُ بِطانًا»."
+    },
+    {
+     "k": "src",
+     "t": "رَواهُ أَحْمَدُ، والتِّرْمِذِيُّ، والنَّسائِيُّ فِي «الْكُبْرَى» كَما فِي \"التُّحْفَة:، وابْنُ ماجَهْ، وَصَحَّحَهُ ابْنُ حِبّانَ، والْحاكِمُ، وَقالَ التِّرْمِذِيُّ: حَسَنٌ صَحِيحٌ."
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "title": "الحديث الخمسون",
+   "extra": true,
+   "parts": [
+    {
+     "k": "matn",
+     "t": "عَنْ عَبْدِ اللَّهِ بْنِ بُسْرٍ قالَ: «أَتَى النَّبِيَّ ﷺ رجلٌ فَقالَ: يا رَسُولَ اللَّهِ إِنَّ شَرائِعَ الإِسْلامِ قَدْ كَثُرَتْ عَلَيْنا، فَبابٌ نَتَمَسَّكُ بِهِ جامِعٌ؟ قالَ: لا يَزالُ لِسانُكَ رَطْبًا مِنْ ذِكْرِ اللَّهِ عَزَّ وَجَلَّ»."
+    },
+    {
+     "k": "src",
+     "t": "رواه أحمد."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+/* Hadith app (same look as the other apps). Colours come from ../theme.css */
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background: var(--page-bg); color: var(--ink);
+  display: flex; flex-direction: column; height: 100dvh; -webkit-tap-highlight-color: transparent;
+}
+body.kiosk { -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.bar {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px;
+  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--green); color: #fff;
+}
+.bar-title { flex: 1; min-width: 0; text-align: center; }
+.bar-title h1 { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 700; color: var(--gold); line-height: 1.25; }
+.bar-btn {
+  flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem;
+}
+.bar-btn:active, .bar-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.bar-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.content {
+  flex: 1; min-height: 0; overflow: auto;
+  padding: clamp(12px, 3vw, 28px) clamp(12px, 3vw, 28px) calc(clamp(12px, 3vw, 28px) + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.5vw, 20px); align-content: start; justify-items: center;
+  scroll-behavior: smooth;
+}
+.content > * { width: min(100%, 860px); min-width: 0; }
+.card { background: var(--glass, var(--surface)); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
+
+/* Sections (collections): one tab each */
+.sections { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sec-btn {
+  border: 1px solid var(--line); background: var(--glass, var(--surface)); color: var(--title);
+  border-radius: 999px; padding: 8px 18px; font-family: var(--font-title); font-size: 1.05rem; font-weight: 700; cursor: pointer;
+}
+.sec-btn[aria-selected="true"] { background: var(--green); border-color: var(--green); color: var(--gold); }
+
+/* The collection's heading card */
+.intro { text-align: center; padding: clamp(14px, 3vw, 22px); border-top: 3px solid var(--gold); }
+.intro h2 { font-size: clamp(1.5rem, 4.4vmin, 2rem); color: var(--title); font-weight: 700; line-height: 1.4; }
+.intro .by { color: var(--gold-ink); font-size: 0.95rem; margin-top: 2px; }
+.intro .count { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+/* Quick jump to a hadith by number */
+.jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.jump a {
+  min-width: 40px; height: 40px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); background: var(--glass, var(--surface)); color: var(--title);
+  text-decoration: none; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.jump a.extra { border-style: dashed; }
+.jump a:active, .jump a:hover { background: var(--gold-soft); }
+
+/* One card per hadith */
+.cards { display: grid; gap: clamp(12px, 2.5vw, 20px); }
+.hadith { overflow: hidden; scroll-margin-top: 12px; }
+.h-head {
+  display: flex; align-items: center; gap: 12px; padding: 12px clamp(14px, 3vw, 22px);
+  background: var(--gold-soft); border-bottom: 1px solid var(--line);
+}
+.h-num {
+  flex: none; width: 46px; height: 46px; display: grid; place-items: center; position: relative;
+  color: var(--gold); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums;
+}
+/* Eight-pointed star medallion, from the waqf's star pattern */
+.h-num::before, .h-num::after {
+  content: ""; position: absolute; inset: 5px; background: var(--green); border: 1.5px solid var(--gold); border-radius: 4px; z-index: 0;
+}
+.h-num::after { transform: rotate(45deg); }
+.h-num span { position: relative; z-index: 1; }
+.h-title { flex: 1; min-width: 0; }
+.h-title h3 { font-size: clamp(1.2rem, 3.4vmin, 1.45rem); color: var(--title); font-weight: 700; line-height: 1.35; }
+.h-sub { font-family: var(--font-title); color: var(--gold-ink); font-size: 1rem; }
+.h-tag {
+  flex: none; font-size: 0.75rem; color: var(--gold-ink); border: 1px solid var(--gold); border-radius: 999px; padding: 2px 10px;
+}
+.h-body { padding: clamp(14px, 3vw, 24px) clamp(16px, 3.4vw, 28px) clamp(16px, 3vw, 24px); }
+.matn {
+  font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1.25rem, 3.2vmin, 1.55rem); line-height: 2.1;
+  text-align: justify; text-justify: inter-word;
+}
+.matn + .matn { margin-top: 10px; }
+/* The Prophet's words (between « ») stand out in the title colour */
+.q { color: var(--title); }
+.src {
+  margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--gold);
+  font-family: "Amiri", serif; font-size: clamp(1rem, 2.6vmin, 1.15rem); line-height: 1.9; color: var(--muted);
+}
+.src + .matn { margin-top: 14px; }
+.load-err { text-align: center; color: var(--muted); padding: 24px; }
+/* The narration («عن فلان قال:») on its own line above the hadith text */
+.narr {
+  font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1.05rem, 2.7vmin, 1.25rem); line-height: 1.9;
+  color: var(--gold-ink); margin-bottom: 6px;
+}
+.src + .narr { margin-top: 14px; }
+/* Dark mode: the title colour and gold-ink are both gold there, so the narration takes a soft sage green
+   to stay apart from the hadith's words (gold) and the source line (grey). */
+:root[data-theme="dark"] .narr { color: #8fbf9f; }
+/* The section's introduction: short points under the author */
+.about {
+  list-style: none; text-align: start; margin: 14px auto 4px; max-width: 700px; display: grid; gap: 10px;
+  font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1.05rem, 2.7vmin, 1.2rem); line-height: 1.9;
+}
+:lang(en) .about, .about:lang(en) { font-family: inherit; font-size: 0.95rem; line-height: 1.7; }
+.about li { position: relative; padding-inline-start: 22px; }
+.about li::before {
+  content: ""; position: absolute; inset-inline-start: 2px; top: 0.75em; width: 9px; height: 9px;
+  background: var(--gold); transform: rotate(45deg);
+}
+.about b { color: var(--title); }
+.intro .count { margin-top: 12px; }
+/* English: a Translation button under each hadith, opening the translation below it */
+.tr-bar { padding: 0 clamp(16px, 3.4vw, 28px) clamp(14px, 3vw, 20px); display: flex; justify-content: center; }
+.tr-btn {
+  min-height: 44px; padding: 8px 22px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--gold); background: var(--gold-soft); color: var(--title); font-weight: 600; font-size: 0.95rem;
+}
+.tr-btn[aria-expanded="true"] { background: var(--green); border-color: var(--green); color: var(--gold); }
+.tr {
+  margin: 0 clamp(16px, 3.4vw, 28px) clamp(16px, 3vw, 24px); padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: clamp(1rem, 2.5vmin, 1.1rem); line-height: 1.75; text-align: start;
+}
+.tr-title { font-family: var(--font-title-en); font-size: 1.25rem; font-weight: 600; color: var(--title); margin-bottom: 8px; }
+.tr-narr { color: var(--gold-ink); margin-bottom: 6px; }
+:root[data-theme="dark"] .tr-narr { color: #8fbf9f; }
+.tr-text + .tr-text { margin-top: 8px; }
+.tr-src { margin-top: 10px; color: var(--muted); font-size: 0.92em; }
+.tr-rel { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--gold); color: var(--muted); font-size: 0.9em; }
