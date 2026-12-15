@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v62';
+const VERSION = 'v63';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -20,6 +20,7 @@ const FILES = [
   './calendar/vendor/astronomy.browser.min.js',
   './radio/', './radio/index.html', './radio/radio.css', './radio/radio.js', './radio/radio-core.js', './radio/live.js', './radio/icon.svg', './radio/vendor/hls.light.min.js',
   './tv/', './tv/index.html', './tv/tv.css', './tv/tv.js', './tv/tv-core.js', './tv/icon.svg',
+  './hadith/', './hadith/index.html', './hadith/hadith.css', './hadith/hadith.js', './hadith/icon.svg', './hadith/data/nawawi.json',
   './credits/', './credits/index.html', './credits/credits.css', './credits/credits.js', './quran/tafsir/catalog.json',
 ];
 // Folders that belong to apps with their own service worker.
@@ -54,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   const shared = FILES.some((f) => new URL(f, self.registration.scope).href === url.href);
   if (inAppFolder(url) && !shared) return;          // the app's own worker (or the network) handles it
   if (req.mode === 'navigate') {
-    // A page of the start screen (./, prayer/, clock/, weather/, calendar/, radio/, tv/ or credits/): serve that page; anything else gets the start screen.
+    // A page of the start screen (./, prayer/, clock/, weather/, calendar/, radio/, tv/, hadith/ or credits/): serve that page; anything else gets the start screen.
     const page = url.pathname.endsWith('/') ? new URL('index.html', url) : url;
     const known = FILES.some((f) => new URL(f, self.registration.scope).href === page.href);
     event.respondWith(staleWhileRevalidate(event, new Request(known ? page : new URL('./index.html', self.registration.scope))));

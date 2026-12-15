@@ -43,6 +43,17 @@ const APPS = [
     offline: { cache: 'quran-pages-v2', total: 604 },
   },
   {
+    // Hadith collections in sections (first: An-Nawawi's Forty), one card per hadith. Data: hadith/data/*.json.
+    id: 'hadith',
+    url: 'hadith/',
+    icon: 'hadith/icon.svg',
+    name: { ar: 'الحديث الشريف', en: 'Hadith' },
+    desc: {
+      ar: 'الأربعون النووية، كل حديث في بطاقة، مع الترجمة الإنجليزية',
+      en: "An-Nawawi's Forty, one card per hadith, with an English translation",
+    },
+  },
+  {
     id: 'prayer',
     url: 'prayer/',
     icon: 'prayer/icon.svg',
