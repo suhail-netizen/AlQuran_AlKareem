@@ -93,3 +93,9 @@ button { font: inherit; color: inherit; }
 }
 .src + .matn { margin-top: 14px; }
 .load-err { text-align: center; color: var(--muted); padding: 24px; }
+/* The narration («عن فلان قال:») on its own line above the hadith text */
+.narr {
+  font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1.05rem, 2.7vmin, 1.25rem); line-height: 1.9;
+  color: var(--gold-ink); margin-bottom: 6px;
+}
+.src + .narr { margin-top: 14px; }

@@ -31,19 +31,23 @@
     return e;
   };
 
-  // A matn paragraph, with the quoted words (from the first « to the last ») in the title colour.
+  // A matn paragraph. The narration («عن فلان قال:») before the first « goes on its own line above,
+  // and the quoted words (from the first « to the last ») are in the title colour. The words are not changed.
   function matn(t) {
+    const out = [];
+    const a = t.indexOf('«'), b = t.lastIndexOf('»');
     const p = el('p', 'matn');
     p.lang = 'ar'; p.dir = 'rtl';
-    const a = t.indexOf('«'), b = t.lastIndexOf('»');
     if (a >= 0 && b > a) {
-      p.append(t.slice(0, a));
+      const lead = t.slice(0, a).trim();
+      if (lead) { const n = el('p', 'narr', lead); n.lang = 'ar'; n.dir = 'rtl'; out.push(n); }
       p.append(el('span', 'q', t.slice(a, b + 1)));
       p.append(t.slice(b + 1));
     } else {
       p.textContent = t;
     }
-    return p;
+    out.push(p);
+    return out;
   }
 
   function render(sec, data) {
@@ -82,7 +86,7 @@
       body.dir = 'rtl';
       h.parts.forEach((p) => {
         if (p.k === 'src') { const s = el('p', 'src', p.t); s.lang = 'ar'; body.append(s); }
-        else body.append(matn(p.t));
+        else body.append(...matn(p.t));
       });
       card.append(head, body);
       cards.append(card);
