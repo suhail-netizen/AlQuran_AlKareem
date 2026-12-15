@@ -1,4 +1,5 @@
-/* Radio app (same look as the weather and prayer times apps). Colours come from ../theme.css */
+/* Live screen: Video (../tv/tv.css adds the player) and Audio tabs. Same look as the weather and prayer
+   times apps. Colours come from ../theme.css */
 * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
 html, body { height: 100%; }
 body {
@@ -32,6 +33,19 @@ button, input { font: inherit; color: inherit; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); padding: clamp(14px, 3vw, 24px); }
 .card h2 { font-size: 1rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
 .message { text-align: center; color: var(--muted); padding: 24px 10px; line-height: 1.7; }
+
+/* Video / Audio tabs (as in the prayer times and calendar apps) */
+.content > .views { width: min(100%, 560px); }
+.views { display: flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.view-btn {
+  flex: 1; min-height: 52px; border: none; border-radius: 10px; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; font-weight: 600; color: var(--muted);
+}
+.view-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .view-btn svg.flip { transform: scaleX(-1); }
+.view-btn[aria-selected="true"] { background: var(--green); color: var(--gold); }
+:root[data-theme="dark"] .view-btn[aria-selected="true"] { background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.view { display: grid; gap: clamp(12px, 2.5vw, 22px); }
 
 /* No internet */
 .offline {

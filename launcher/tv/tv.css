@@ -1,4 +1,4 @@
-/* Live TV app. The bar, cards and channel buttons come from ../radio/radio.css; colours from ../theme.css */
+/* Video tab of the Live screen (../radio/). The bar, tabs, cards and channel buttons come from ../radio/radio.css; colours from ../theme.css */
 .player { padding: 0; }
 /* The box takes the picture's shape (--ar, set by tv.js: a channel's own aspect, else the video's),
    capped at 62% of the screen height, so the normal view has no black bars. */
@@ -46,7 +46,7 @@
 }
 .screen.full { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100dvh; }
 @media (min-width: 900px) and (orientation: landscape) {
-  .content > .player { width: min(100%, 1100px); }
+  .view > .player { justify-self: center; width: min(100%, 1100px); }
 }
 @media (max-width: 620px) {
   .now { flex-basis: 100%; }
