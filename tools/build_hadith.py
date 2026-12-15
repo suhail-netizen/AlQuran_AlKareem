@@ -72,19 +72,81 @@ def bare(s):
 joined = ''.join(h['title'] + h.get('subtitle', '') + ''.join(p['t'] for p in h['parts']) for h in hadith)
 assert bare(joined) == bare(''.join(lines[2:])), 'text changed while splitting'
 
-# Hadith whose source text has no « » around the Prophet's words, so the app can't find the
-# narration by itself. 'narr' = the narration's last words (it goes on its own line, ending
-# with «قال:» like the others); the rest is the hadith text, all in the title colour as the
-# « » text is elsewhere. The letters are not changed.
-NO_QUOTES = {16: {'narr': 'أَوْصِنِي. قالَ:'}}
-for n, fix in NO_QUOTES.items():
+# Who is speaking (Suhail, Dec 15 2026): the Prophet's own words are shown in the title colour and
+# everything else (the narrator, a companion's question, Jibril, a later saying) in the narration
+# colour. Hadith that are only "narration + « Prophet's words »" need nothing here: the app splits
+# them at the « ». These hadith mix both inside one quotation, or have no « », so the Prophet's
+# words are listed. Each entry is (first words, last words), written WITHOUT vowel marks; the
+# span runs from the first words to the end of the last words. Everything else stays narration.
+# The letters are never changed (asserted below). Cross-checked on sunnah.com (Dec 15 2026).
+PROPHET = {
+    2: [('الإسلام أن تشهد', 'سبيلا.'), ('أن تؤمن بالله', 'وشره.'), ('أن تعبد الله', 'يراك.'),
+        ('ما المسئول عنها', 'السائل.'), ('أن تلد الأمة', 'البنيان.'),
+        ('يا عمر أتدري', 'السائل؟'), ('فإنه جبريل', 'دينكم')],
+    7: [('الدين النصيحة.',), ('لله، ولكتابه', 'وعامتهم')],
+    16: [('لا تغضب',), ('لا تغضب',)],
+    19: [('يا غلام', 'الصحف')],
+    21: [('قل: آمنت', 'استقم')],
+    22: [('نعم',)],
+    25: [('أوليس قد جعل', 'في بضع أحدكم صدقة.'), ('أرأيتم لو وضعها', 'كان له أجر')],
+    27: [('جئت تسأل عن البر؟',), ('استفت قلبك', 'أفتوك')],
+    28: [('أوصيكم بتقوى', 'ضلالة')],
+    29: [('لقد سألت عن عظيم', 'وتحج البيت'), ('ألا أدلك على أبواب', 'جوف الليل'),
+         ('﴿تتجافى', 'المضاجع﴾'), ('﴿يعملون﴾',), ('ألا أخبرك برأس الأمر', 'سنامه؟'), ('رأس الأمر الإسلام', 'الجهاد'),
+         ('ألا أخبرك بملاك ذلك كله؟',), ('كف عليك هذا.',), ('ثكلتك أمك', 'وجوههم'), ('إلا حصائد', 'ألسنتهم؟!')],
+    40: [('كن في الدنيا', 'سبيل')],
+    45: [('إن الله ورسوله حرم', 'والأصنام'), ('لا، هو حرام',), ('قاتل الله اليهود', 'ثمنه')],
+    50: [('لا يزال لسانك', 'عز وجل')],
+}
+_MARKS = re.compile('[\u064b-\u065f\u0670\u0640]')
+
+
+def spans(text, wanted):
+    """Positions in `text` of the wanted (first, last) word groups, found in order."""
+    plain, idx = [], []
+    for i, ch in enumerate(text):
+        if not _MARKS.match(ch):
+            plain.append(ch); idx.append(i)
+    plain = ''.join(plain)
+    out, at = [], 0
+    for w in wanted:
+        first, last = w[0], w[-1]
+        i = plain.find(first, at)
+        assert i >= 0, ('start not found', first)
+        j = plain.find(last, i + len(first) - len(last) if last == first else i + len(first))
+        assert j >= 0, ('end not found', last)
+        j += len(last)
+        end = idx[j - 1] + 1
+        while end < len(text) and _MARKS.match(text[end]):
+            end += 1                      # the last letter's vowel marks stay with it
+        out.append((idx[i], end))
+        at = j
+    return out
+
+
+for n, wanted in PROPHET.items():
     h = hadith[n - 1]
-    p = h['parts'][0]
-    assert p['k'] == 'matn' and '«' not in p['t'], n
-    i = p['t'].index(fix['narr']) + len(fix['narr'])
-    rest = {'k': 'matn', 't': p['t'][i:].strip(), 'q': True}
-    h['parts'][0:1] = [{'k': 'narr', 't': p['t'][:i].strip()}, rest]
-    assert bare(p['t']) == bare(h['parts'][0]['t'] + h['parts'][1]['t']), n
+    # hadith 16 and 27 keep their paragraphs; every other part is cut where it speaks
+    new_parts = []
+    for part in h['parts']:
+        if part['k'] != 'matn':
+            new_parts.append(part); continue
+        t = part['t']
+        try:
+            sp = spans(t, wanted)
+        except AssertionError:
+            # a second paragraph (a variant, or another narrator) that holds none of these words
+            # keeps the app's default « » split
+            new_parts.append(part); continue
+        segs, pos = [], 0
+        for a_, b_ in sp:
+            if a_ > pos: segs.append(['n', t[pos:a_]])
+            segs.append(['p', t[a_:b_]]); pos = b_
+        if pos < len(t): segs.append(['n', t[pos:]])
+        assert ''.join(x[1] for x in segs) == t, n
+        new_parts.append({'k': 'matn', 'segs': segs})
+    assert any('segs' in x for x in new_parts), n
+    h['parts'] = new_parts
 
 # English translation, hadith 1-42
 EN = ROOT / 'source_data/hadith/nawawi-en-nawawis40hadith.txt'

@@ -101,7 +101,10 @@ button { font: inherit; color: inherit; }
 .src + .narr { margin-top: 14px; }
 /* Dark mode: the title colour and gold-ink are both gold there, so the narration takes a soft sage green
    to stay apart from the hadith's words (gold) and the source line (grey). */
-:root[data-theme="dark"] .narr { color: #8fbf9f; }
+:root[data-theme="dark"] .narr, :root[data-theme="dark"] .nr { color: #8fbf9f; }
+/* Narration or another speaker's words inside the hadith text (a question, a companion's reply,
+   "he said"): the same colour as the narration line, so only the Prophet's words are in .q */
+.nr { color: var(--gold-ink); }
 /* The section's introduction: short points under the author */
 .about {
   list-style: none; text-align: start; margin: 14px auto 4px; max-width: 700px; display: grid; gap: 10px;

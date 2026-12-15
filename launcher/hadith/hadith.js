@@ -31,23 +31,31 @@
     return e;
   };
 
-  // A matn paragraph. The narration («عن فلان قال:») before the first « goes on its own line above,
-  // and the quoted words (from the first « to the last ») are in the title colour. The words are not changed.
-  function matn(t, qs) {
+  // A matn paragraph. Only the Prophet's words are in the title colour (.q); the narrator, a companion's
+  // question, Jibril, a later saying are in the narration colour (.nr). The words are not changed.
+  // Plain text: the narration («عن فلان قال:») before the first « goes on its own line above, the words
+  // from the first « to the last » are the Prophet's, and anything after is narration again.
+  // Hadith with `segs` (build_hadith.py PROPHET) say who speaks, piece by piece.
+  function matn(part) {
     const out = [];
-    const a = t.indexOf('«'), b = t.lastIndexOf('»');
     const p = el('p', 'matn');
     p.lang = 'ar'; p.dir = 'rtl';
-    if (a >= 0 && b > a) {
-      const lead = t.slice(0, a).trim();
-      if (lead) { const n = el('p', 'narr', lead); n.lang = 'ar'; n.dir = 'rtl'; out.push(n); }
-      p.append(el('span', 'q', t.slice(a, b + 1)));
-      p.append(t.slice(b + 1));
-    } else if (qs) {
-      // No « » in the source (hadith 16): the data marks the whole text for the title colour.
-      p.append(el('span', 'q', t));
+    const narrLine = (t) => { const n = el('p', 'narr', t.trim()); n.lang = 'ar'; n.dir = 'rtl'; out.push(n); };
+    if (part.segs) {
+      part.segs.forEach(([k, t], i) => {
+        if (i === 0 && k === 'n') return narrLine(t);
+        p.append(el('span', k === 'p' ? 'q' : 'nr', t));
+      });
     } else {
-      p.textContent = t;
+      const t = part.t, a = t.indexOf('«'), b = t.lastIndexOf('»');
+      if (a >= 0 && b > a) {
+        const lead = t.slice(0, a).trim();
+        if (lead) narrLine(lead);
+        p.append(el('span', 'q', t.slice(a, b + 1)));
+        if (t.slice(b + 1).trim()) p.append(el('span', 'nr', t.slice(b + 1)));
+      } else {
+        p.textContent = t;
+      }
     }
     out.push(p);
     return out;
@@ -128,8 +136,7 @@
       body.dir = 'rtl';
       h.parts.forEach((p) => {
         if (p.k === 'src') { const s = el('p', 'src', p.t); s.lang = 'ar'; body.append(s); }
-        else if (p.k === 'narr') { const n = el('p', 'narr', p.t); n.lang = 'ar'; n.dir = 'rtl'; body.append(n); }
-        else body.append(...matn(p.t, p.q));
+        else body.append(...matn(p));
       });
       card.append(head, body);
       // English: the hadith stays in Arabic, with a button under it that opens the translation.
