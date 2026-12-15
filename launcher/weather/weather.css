@@ -12,7 +12,7 @@ button { font: inherit; color: inherit; }
 
 .bar {
   flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px;
-  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--green); color: #fff;
+  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--bar-bg); color: #fff;
 }
 .bar-title { flex: 1; min-width: 0; text-align: center; }
 .bar-title h1 { font-size: clamp(0.95rem, 2.4vmin, 1.15rem); font-weight: 600; opacity: 0.9; line-height: 1.2; }

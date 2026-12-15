@@ -27,7 +27,7 @@ It is a static site with no backend: plain HTML, CSS and JavaScript, no framewor
 
 **Offline.** Two service workers: `launcher/sw.js` (cache `launcher-vNN`, list `FILES`) covers the start screen and every launcher app; `viewer/sw.js` (`SHELL_VERSION`, list `SHELL_FILES`) covers the reader and its pages. Both serve from cache and refresh in the background. When you add, rename or change a file, update the list and bump the version (now `v52` and `v21`).
 
-**Shared state.** Apps talk to each other only through `localStorage` on the one origin: `app.lang` (ar/en), `app.kiosk`, `app.user`, `app.outbox`, `app.theme`, prayer settings, `quran.*` reader state. Shared colours are in `launcher/theme.css` and `launcher/theme.js`; every screen, the reader included, loads them.
+**Shared state.** Apps talk to each other only through `localStorage` on the one origin: `app.lang` (ar/en), `app.kiosk`, `app.user`, `app.outbox`, `app.theme`, prayer settings, `quran.*` reader state. Shared colours are in `launcher/theme.css` and `launcher/theme.js`; every screen, the reader included, loads them. Green top bars use `--bar-bg` and the green start screens (splash, welcome, language, sign-up) use `--start-bg`; both equal the brand green in light mode and are darker in dark mode.
 
 | Path in repo | Published at | What it is |
 | --- | --- | --- |
@@ -180,6 +180,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 15 Dec 2026 | **Darker dark mode** (Suhail's wish): in dark mode the start screens (splash, welcome, language, sign-up) are much darker green (`--start-bg` #0a241a) and the green top bar of every app, the apps menu and the Quran reader is a grade darker (`--bar-bg` #0f3423). App pages, cards and buttons are unchanged; light mode is unchanged. Launcher service worker v69, reader v26. | #67 |
 | 15 Dec 2026 | Prayer clock: ornamental **star bezel** in mint and cream (Suhail's choice from three designs and four light colour sets): pale mint rim with 24 small 8-point stars, cream and light gold big stars every 3 hours, faint star rosette in the centre, serif hour numbers, gold hand with a diamond tip and star hub; prayer names sit a little further out. On the welcome screen and the `/clock/` screensaver. New file `launcher/prayer/prayer-clock-ornaments.js`; `dial=plain` URL parameter keeps the old dial. Launcher service worker v68. | #66 |
 | 15 Dec 2026 | Hadith: **only the Prophet's words are in the title colour**; narration, a companion's question, Jibril and later sayings are in the narration colour. The app splits plain «…» hadith by itself (text after the last » is narration too); the 15 hadith that mix both inside one quotation, or have no « », are listed in `PROPHET` in `tools/build_hadith.py` (words written without vowel marks; letters never change, asserted) and stored as `segs`. Hadith 16 included. Cross-checked on sunnah.com (hadith 1–42; 43–50 are not in that collection). Service worker v67. | #65 |
 | 15 Dec 2026 | Review link fix: in a browser that had opened the start screen first, the start screen's service worker answered `/review/` with the start-screen page (unstyled). It now leaves `review/` to the network, like `quran/` (`APP_FOLDERS` in `launcher/sw.js`). Launcher service worker v65. | #64 |

@@ -24,7 +24,7 @@ button, select { font: inherit; color: inherit; }
   gap: 8px;
   min-height: 64px;
   padding: calc(env(safe-area-inset-top) + 4px) 10px 4px;
-  background: var(--green);
+  background: var(--bar-bg);
   color: #fff;
 }
 .bar-title { flex: 1; min-width: 0; text-align: center; }
