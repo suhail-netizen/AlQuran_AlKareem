@@ -33,7 +33,7 @@
 
   // A matn paragraph. The narration («عن فلان قال:») before the first « goes on its own line above,
   // and the quoted words (from the first « to the last ») are in the title colour. The words are not changed.
-  function matn(t) {
+  function matn(t, qs) {
     const out = [];
     const a = t.indexOf('«'), b = t.lastIndexOf('»');
     const p = el('p', 'matn');
@@ -43,6 +43,10 @@
       if (lead) { const n = el('p', 'narr', lead); n.lang = 'ar'; n.dir = 'rtl'; out.push(n); }
       p.append(el('span', 'q', t.slice(a, b + 1)));
       p.append(t.slice(b + 1));
+    } else if (qs && qs.length) {
+      // No « » in the source (hadith 16): the data names the Prophet's words to colour.
+      const re = new RegExp('(' + qs.map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')');
+      t.split(re).forEach((x, i) => { if (x) p.append(i % 2 ? el('span', 'q', x) : x); });
     } else {
       p.textContent = t;
     }
@@ -125,7 +129,8 @@
       body.dir = 'rtl';
       h.parts.forEach((p) => {
         if (p.k === 'src') { const s = el('p', 'src', p.t); s.lang = 'ar'; body.append(s); }
-        else body.append(...matn(p.t));
+        else if (p.k === 'narr') { const n = el('p', 'narr', p.t); n.lang = 'ar'; n.dir = 'rtl'; body.append(n); }
+        else body.append(...matn(p.t, p.q));
       });
       card.append(head, body);
       // English: the hadith stays in Arabic, with a button under it that opens the translation.
