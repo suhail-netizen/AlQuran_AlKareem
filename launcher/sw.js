@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v64';
+const VERSION = 'v65';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -23,8 +23,9 @@ const FILES = [
   './hadith/', './hadith/index.html', './hadith/hadith.css', './hadith/hadith.js', './hadith/icon.svg', './hadith/data/nawawi.json',
   './credits/', './credits/index.html', './credits/credits.css', './credits/credits.js', './quran/tafsir/catalog.json',
 ];
-// Folders that belong to apps with their own service worker.
-const APP_FOLDERS = ['quran/'];
+// Folders this worker leaves to the network: apps with their own service worker (quran/), and the
+// review link (review/, which forwards to quran/?review=1; without this it would get the start screen).
+const APP_FOLDERS = ['quran/', 'review/'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
