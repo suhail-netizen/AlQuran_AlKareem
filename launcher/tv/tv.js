@@ -1,6 +1,8 @@
-// Live TV app: SBA's Holy Quran TV (Makkah) and Sunnah TV (Madinah), in our own player.
-// Channels are listed in tv-core.js. Streams play through hls.js (../radio/vendor/), or the browser's
-// own HLS player where hls.js can't run (Safari). Language and kiosk mode come from the start screen.
+// Video tab of the Live screen (../radio/index.html): SBA's Holy Quran TV (Makkah) and Sunnah TV
+// (Madinah), in our own player. Channels are listed in tv-core.js. Streams play through hls.js
+// (../radio/vendor/), or the browser's own HLS player where hls.js can't run (Safari).
+// The page itself (bar, tabs, offline note, idle return) is ../radio/live.js; the Audio tab is radio.js.
+// Opening a channel stops the radio, and playing a station closes the channel (window.LiveTV.close).
 // Saved on the tablet (removed only by "Delete my data"): 'tv.last' (last channel) and 'tv.muted'.
 (function () {
   const C = window.TV;
@@ -8,32 +10,19 @@
   const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
   const lang = get('app.lang') === 'en' ? 'en' : 'ar';
-  const KIOSK = get('app.kiosk') === '1';
 
   const T = {
     ar: {
-      title: 'البث المباشر', subtitle: 'قناة القرآن الكريم وقناة السنة النبوية', home: 'الرئيسية',
-      live: 'بث مباشر', watch: 'اضغط للمشاهدة', watching: 'تُعرض الآن',
+      title: 'البث المباشر', live: 'بث مباشر', watch: 'اضغط للمشاهدة', watching: 'تُعرض الآن',
       connecting: 'جارٍ الاتصال…', failed: 'تعذّر تشغيل البث الآن. أعد المحاولة بعد قليل.',
-      offline: 'لا يوجد اتصال بالإنترنت. البث المباشر يحتاج إلى الإنترنت، وسيعمل عند عودة الاتصال.',
-      data: 'يستهلك البث المباشر نحو 0.4 جيجابايت في الساعة من الإنترنت.',
       mute: 'كتم الصوت', unmute: 'تشغيل الصوت', full: 'ملء الشاشة', exitFull: 'تصغير', close: 'إغلاق',
     },
     en: {
-      title: 'Live TV', subtitle: 'Holy Quran TV and Sunnah TV', home: 'Home',
-      live: 'Live', watch: 'Tap to watch', watching: 'Showing now',
+      title: 'Live TV', live: 'Live', watch: 'Tap to watch', watching: 'Showing now',
       connecting: 'Connecting…', failed: 'The broadcast could not start right now. Please try again shortly.',
-      offline: 'No internet connection. Live TV needs the internet and will work again once online.',
-      data: 'Live TV uses about 0.4 GB of internet data an hour.',
       mute: 'Mute', unmute: 'Sound on', full: 'Full screen', exitFull: 'Exit full screen', close: 'Close',
     },
   }[lang];
-
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.title = T.title;
-  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
-  if (KIOSK) document.body.classList.add('kiosk');
 
   const video = $('video');
   const player = $('player');
@@ -85,8 +74,6 @@
       $('now-place').textContent = `${C.place(current, lang)} · ${T.live}`;
     }
     $('screen-text').textContent = state === 'failed' ? T.failed : state === 'connecting' ? T.connecting : '';
-    document.body.classList.toggle('is-offline', off);
-    $('offline').hidden = !off;
     renderTools();
   }
   function renderTools() {
@@ -103,7 +90,7 @@
     if (!hlsLoading) {
       hlsLoading = new Promise((ok, no) => {
         const sc = document.createElement('script');
-        sc.src = '../radio/vendor/hls.light.min.js';
+        sc.src = 'vendor/hls.light.min.js';   // the page is ../radio/
         sc.onload = ok;
         sc.onerror = () => { hlsLoading = null; no(); };
         document.head.appendChild(sc);
@@ -150,12 +137,14 @@
   function fail() { halt(); setState(navigator.onLine ? 'failed' : 'idle'); }
   function open(c) {
     if (current && current.key === c.key && state !== 'failed') { player.scrollIntoView({ block: 'nearest' }); return; }
+    if (window.LiveRadio) window.LiveRadio.stop();   // one broadcast at a time
     current = c;
     fitShape();
     start();
     player.scrollIntoView({ block: 'nearest' });
   }
   function close() {
+    if (!current) return;
     exitFull();
     halt();
     current = null;
@@ -211,24 +200,5 @@
 
   render();
 
-  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
-  $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
-  $('lang-btn').addEventListener('click', () => {
-    set('app.lang', lang === 'ar' ? 'en' : 'ar');
-    location.reload();
-  });
-  document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
-
-  // Kiosk: back to the start screen after the usual idle minutes, but never while a channel is open.
-  // (No clock screensaver here: it would stop the broadcast.)
-  const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
-  if (IDLE_MIN > 0) {
-    let idle = null;
-    const reset = () => {
-      clearTimeout(idle);
-      idle = setTimeout(() => { if (current) reset(); else location.href = '../'; }, IDLE_MIN * 60000);
-    };
-    ['pointerdown', 'keydown', 'wheel', 'input'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
-    reset();
-  }
+  window.LiveTV = { close, busy: () => !!current };
 })();

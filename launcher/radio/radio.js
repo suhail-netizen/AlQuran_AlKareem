@@ -1,42 +1,32 @@
-// Radio app: live Quran radio, SBA's two channels first, then Oman, Jordan, Sharjah and Egypt.
-// Stations are listed in radio-core.js. Streams marked hls: true (Jordan) play through hls.js (vendor/).
-// Sources are named on the Credits and sources page (../credits/).
-// Language and kiosk mode come from the start screen. Saved on the tablet (removed only by
-// "Delete my data"): 'radio.last' (last station played) and 'radio.volume'.
+// Audio tab of the Live screen (index.html): live Quran radio, SBA's two channels first, then Oman,
+// Jordan, Sharjah and Egypt. Stations are listed in radio-core.js. Streams marked hls: true (Jordan)
+// play through hls.js (vendor/). Sources are named on the Credits and sources page (../credits/).
+// The page itself (bar, tabs, offline note, idle return) is live.js; the Video tab is ../tv/tv.js.
+// Playing a station closes a TV channel, and opening a channel stops the radio (window.LiveRadio.stop).
+// Saved on the tablet (removed only by "Delete my data"): 'radio.last' (last station played) and 'radio.volume'.
 (function () {
   const R = window.Radio;
   const $ = (id) => document.getElementById(id);
   const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
   const lang = get('app.lang') === 'en' ? 'en' : 'ar';
-  const KIOSK = get('app.kiosk') === '1';
   // The old MP3Quran station list cache is no longer used.
   try { localStorage.removeItem('radio.list'); } catch (e) { /* ignore */ }
 
   const T = {
     ar: {
-      title: 'الإذاعة', subtitle: 'إذاعات القرآن الكريم، بث مباشر', home: 'الرئيسية',
-      play: 'تشغيل', stop: 'إيقاف', live: 'بث مباشر',
+      title: 'الإذاعة', play: 'تشغيل', stop: 'إيقاف', live: 'بث مباشر',
       ready: 'اضغط للتشغيل', connecting: 'جارٍ الاتصال…', playing: 'يُبث الآن',
       failed: 'تعذّر تشغيل البث الآن. أعد المحاولة بعد قليل.',
-      offline: 'لا يوجد اتصال بالإنترنت. الإذاعة تحتاج إلى الإنترنت، وستعمل عند عودة الاتصال.',
       volume: 'مستوى الصوت',
     },
     en: {
-      title: 'Radio', subtitle: 'Live Quran radio', home: 'Home',
-      play: 'Play', stop: 'Stop', live: 'Live',
+      title: 'Radio', play: 'Play', stop: 'Stop', live: 'Live',
       ready: 'Tap to play', connecting: 'Connecting…', playing: 'Playing now',
       failed: 'The broadcast could not start right now. Please try again shortly.',
-      offline: 'No internet connection. The radio needs the internet and will work again once online.',
       volume: 'Volume',
     },
   }[lang];
-
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.title = T.title;
-  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
-  if (KIOSK) document.body.classList.add('kiosk');
 
   const audio = $('audio');
   let current = R.find(R.lastKey()) || R.STATIONS[0];
@@ -75,8 +65,6 @@
       b.setAttribute('aria-label', `${st === 'playing' || st === 'connecting' ? T.stop : T.play}: ${R.name(R.find(b.dataset.key), lang)}`);
       b.disabled = off && st !== 'playing' && st !== 'connecting';
     });
-    document.body.classList.toggle('is-offline', off);
-    $('offline').hidden = !off;
   }
   function setState(s) { state = s; render(); }
 
@@ -121,6 +109,7 @@
   function play() {
     if (!navigator.onLine) { render(); return; }
     wantPlay = true;
+    if (window.LiveTV) window.LiveTV.close();   // one broadcast at a time
     setState('connecting');
     const myTry = ++tries;
     dropHls();
@@ -170,24 +159,5 @@
 
   render();
 
-  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
-  $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
-  $('lang-btn').addEventListener('click', () => {
-    set('app.lang', lang === 'ar' ? 'en' : 'ar');
-    location.reload();
-  });
-  document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
-
-  // Kiosk: back to the start screen after the usual idle minutes, but never while the radio plays.
-  // (No clock screensaver here: it would stop the radio.)
-  const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
-  if (IDLE_MIN > 0) {
-    let idle = null;
-    const reset = () => {
-      clearTimeout(idle);
-      idle = setTimeout(() => { if (wantPlay) reset(); else location.href = '../'; }, IDLE_MIN * 60000);
-    };
-    ['pointerdown', 'keydown', 'wheel', 'input'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
-    reset();
-  }
+  window.LiveRadio = { stop: () => { if (wantPlay || state !== 'ready') stop(); }, busy: () => wantPlay };
 })();

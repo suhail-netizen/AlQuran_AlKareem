@@ -69,28 +69,18 @@ const APPS = [
     status: () => (window.Prayer ? Prayer.hijriNow(new Date(), lang, { day: 'numeric', month: 'long', year: 'numeric' }) : ''),
   },
   {
+    // One screen with two tabs: Video (TV channels, tv/tv-core.js) and Audio (radio stations,
+    // radio/radio-core.js). The old tv/ address forwards to radio/#video.
     id: 'radio',
     url: 'radio/',
     icon: 'radio/icon.svg',
-    name: { ar: 'الإذاعة', en: 'Radio' },
+    name: { ar: 'البث المباشر', en: 'Live' },
     desc: {
-      ar: 'إذاعات القرآن الكريم من السعودية وعُمان والأردن والشارقة ومصر، بث مباشر (تحتاج إلى الإنترنت)',
-      en: 'Live Quran radio from Saudi Arabia, Oman, Jordan, Sharjah and Egypt (needs the internet)',
+      ar: 'مرئي ومسموع: قناتا القرآن الكريم والسنة النبوية، وإذاعات القرآن الكريم (يحتاج إلى الإنترنت)',
+      en: 'Watch Holy Quran TV and Sunnah TV, or listen to Quran radio (needs the internet)',
     },
-    // Shows the last station played under the tile.
-    status: () => (window.Radio ? Radio.short(lang) : ''),
-  },
-  {
-    id: 'tv',
-    url: 'tv/',
-    icon: 'tv/icon.svg',
-    name: { ar: 'البث المباشر', en: 'Live TV' },
-    desc: {
-      ar: 'قناة القرآن الكريم من مكة المكرمة وقناة السنة النبوية من المدينة المنورة (تحتاج إلى الإنترنت)',
-      en: 'Holy Quran TV from Makkah and Sunnah TV from Madinah (needs the internet)',
-    },
-    // Shows the last channel watched under the tile.
-    status: () => (window.TV ? TV.short(lang) : ''),
+    // Shows the last channel or station under the tile (from the tab last open).
+    status: () => liveStatus(),
   },
   {
     id: 'weather',
@@ -256,6 +246,15 @@ function renderApps() {
     grid.appendChild(cell);
   }
   refreshOffline();
+}
+
+// The Live tile: the last channel (Video tab) or station (Audio tab), from the tab last open.
+function liveStatus() {
+  const tv = window.TV ? TV.short(lang) : '';
+  const radio = window.Radio ? Radio.short(lang) : '';
+  let tab = null;
+  try { tab = localStorage.getItem('live.tab'); } catch (e) { /* ignore */ }
+  return tab === 'audio' ? (radio || tv) : (tv || radio);
 }
 
 function nextPrayerText() {
