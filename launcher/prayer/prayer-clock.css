@@ -25,37 +25,29 @@
 .lg-prayer::before { background: var(--tick-start, #4cd17a); }
 .lg-end::before { background: var(--end-on-dark, #a9cde3); }
 
-/* Ornamental dials (prayer-clock-ornaments.js, ?dial=star|band|shamsa). Brand gold on the green welcome screen and the black screensaver. */
-.pko-face { fill: rgba(255, 255, 255, 0.05); stroke: none; }
-.pk-shamsa .pko-face { fill: rgba(212, 174, 98, 0.06); }
-.pko-rosette { fill: none; stroke: var(--gold, #d4ae62); stroke-width: 1.2; opacity: 0.3; }
-.pko-gold { fill: var(--gold, #d4ae62); }
-.pko-gold.dim { opacity: 0.6; }
-.pko-gold-line { fill: none; stroke: var(--gold, #d4ae62); }
-.pko-gold-line.thin { opacity: 0.6; }
-.pko-green { fill: #1f5c3f; }
-.pko-red { fill: #7b2326; }
-.pko-blue { fill: #22387a; }
-.pko-cream { fill: #f5efe3; }
-.pko-cream.big { stroke: #7d5f22; stroke-width: 1; }
-.pko-ray { stroke: var(--gold, #d4ae62); stroke-width: 1; opacity: 0.6; }
-.pko-ray.strong { stroke-width: 1.6; opacity: 1; }
+
+/* Ornamental star bezel (prayer-clock-ornaments.js, the default dial; ?dial=plain for the original). Suhail's "mint and cream"
+   colours, made for the green welcome screen and the black screensaver. */
+.pk-star {
+  --pk-bezel: rgba(200, 230, 212, 0.18);  /* the ring between the two rim lines */
+  --pk-rim: #cfe8d9;                      /* rim lines, small stars and dots: pale mint */
+  --pk-s0: #f5efe3;                       /* big stars at 0, 6, 12, 18: brand cream */
+  --pk-s1: #ead9b0;                       /* big stars at 3, 9, 15, 21: light gold */
+  --pk-face: rgba(207, 232, 217, 0.08);
+  --pk-num: #e4f2ea;
+}
+.pko-face { fill: var(--pk-face); stroke: none; }
+.pko-rosette { fill: none; stroke: var(--pk-rim); stroke-width: 1.2; opacity: 0.3; }
+.pko-bezel { fill: var(--pk-bezel); }
+.pko-line { fill: none; stroke: var(--pk-rim); }
+.pko-line.thin { opacity: 0.6; }
+.pko-bigstar.pko-s0 { fill: var(--pk-s0); }
+.pko-bigstar.pko-s1 { fill: var(--pk-s1); }
+.pko-smallstar { fill: none; stroke: var(--pk-rim); }
+.pko-dot { fill: var(--pk-rim); }
+.pko-dot.dim { opacity: 0.6; }
 .pko-hand { fill: var(--gold, #d4ae62); }
-.pko-hand .pko-cream { fill: #f5efe3; }
 .pko-hub-eye { fill: #1f5c3f; }
-.pk-star .pk-num, .pk-band .pk-num, .pk-shamsa .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--gold, #d4ae62); }
-.pk-star .pk-slice, .pk-band .pk-slice, .pk-shamsa .pk-slice { opacity: 0.28; }
-.pk-star .pk-slice.now, .pk-band .pk-slice.now, .pk-shamsa .pk-slice.now { opacity: 0.55; }
-/* Star bezel colours. Each --pk-* can be overridden by a hue set (.pk-hue-*). */
-.pk-star { --pk-bezel: transparent; --pk-rim: var(--gold, #d4ae62); --pk-s0: var(--gold, #d4ae62); --pk-s1: var(--gold, #d4ae62); --pk-s2: var(--gold, #d4ae62); --pk-small: var(--gold, #d4ae62); --pk-dot: var(--gold, #d4ae62); --pk-face: rgba(255, 255, 255, 0.05); --pk-rose: var(--gold, #d4ae62); --pk-numc: var(--gold, #d4ae62); }
-.pk-star .pko-bezel { fill: var(--pk-bezel); }
-.pk-star .pko-gold-line { stroke: var(--pk-rim); }
-.pk-star .pko-bigstar.pko-s0 { fill: var(--pk-s0); }
-.pk-star .pko-bigstar.pko-s1 { fill: var(--pk-s1); }
-.pk-star .pko-bigstar.pko-s2 { fill: var(--pk-s2); }
-.pk-star .pko-smallstar { fill: none; stroke: var(--pk-small); }
-.pk-star .pko-dot { fill: var(--pk-dot); }
-.pk-star .pko-dot.dim { opacity: 0.6; }
-.pk-star .pko-face { fill: var(--pk-face); }
-.pk-star .pko-rosette { stroke: var(--pk-rose); }
-.pk-star .pk-num { fill: var(--pk-numc); }
+.pk-star .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--pk-num); }
+.pk-star .pk-slice { opacity: 0.28; }
+.pk-star .pk-slice.now { opacity: 0.55; }
