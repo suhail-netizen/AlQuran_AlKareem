@@ -43,10 +43,9 @@
       if (lead) { const n = el('p', 'narr', lead); n.lang = 'ar'; n.dir = 'rtl'; out.push(n); }
       p.append(el('span', 'q', t.slice(a, b + 1)));
       p.append(t.slice(b + 1));
-    } else if (qs && qs.length) {
-      // No « » in the source (hadith 16): the data names the Prophet's words to colour.
-      const re = new RegExp('(' + qs.map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')');
-      t.split(re).forEach((x, i) => { if (x) p.append(i % 2 ? el('span', 'q', x) : x); });
+    } else if (qs) {
+      // No « » in the source (hadith 16): the data marks the whole text for the title colour.
+      p.append(el('span', 'q', t));
     } else {
       p.textContent = t;
     }

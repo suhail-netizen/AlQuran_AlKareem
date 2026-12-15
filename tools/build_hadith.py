@@ -73,16 +73,16 @@ joined = ''.join(h['title'] + h.get('subtitle', '') + ''.join(p['t'] for p in h[
 assert bare(joined) == bare(''.join(lines[2:])), 'text changed while splitting'
 
 # Hadith whose source text has no « » around the Prophet's words, so the app can't find the
-# narration by itself. 'narr' = the narration's last words (it goes on its own line);
-# 'q' = the Prophet's words, shown in the title colour. The letters are not changed.
-NO_QUOTES = {16: {'narr': 'أَوْصِنِي.', 'q': ['لا تَغْضَبْ']}}
+# narration by itself. 'narr' = the narration's last words (it goes on its own line, ending
+# with «قال:» like the others); the rest is the hadith text, all in the title colour as the
+# « » text is elsewhere. The letters are not changed.
+NO_QUOTES = {16: {'narr': 'أَوْصِنِي. قالَ:'}}
 for n, fix in NO_QUOTES.items():
     h = hadith[n - 1]
     p = h['parts'][0]
     assert p['k'] == 'matn' and '«' not in p['t'], n
     i = p['t'].index(fix['narr']) + len(fix['narr'])
-    rest = {'k': 'matn', 't': p['t'][i:].strip(), 'q': fix['q']}
-    assert all(q in rest['t'] for q in fix['q']), n
+    rest = {'k': 'matn', 't': p['t'][i:].strip(), 'q': True}
     h['parts'][0:1] = [{'k': 'narr', 't': p['t'][:i].strip()}, rest]
     assert bare(p['t']) == bare(h['parts'][0]['t'] + h['parts'][1]['t']), n
 
