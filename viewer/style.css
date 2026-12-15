@@ -7,7 +7,7 @@
 
 /* Colours come from the shared ../theme.css (light or dark, chosen in My account). */
 :root {
-  --bar: var(--green);
+  --bar: var(--bar-bg);
   --bar-ink: #fff;
   --bg: var(--cream);
   --accent: var(--gold-ink);

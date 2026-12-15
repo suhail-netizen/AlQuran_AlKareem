@@ -11,7 +11,7 @@
 html, body { height: 100%; }
 body {
   font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
-  background: var(--green);
+  background: var(--start-bg);
   color: #fff;
   overflow: hidden;
   -webkit-user-select: none;
@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     url("brand/logo-watermark.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
     radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.14), transparent 55%),
     url("brand/star-tile.svg") 50% 50% / clamp(56px, 9vmin, 90px) auto repeat,
-    var(--green);
+    var(--start-bg);
 }
 /* Four-colour brand band along the top edge of the green screens */
 .welcome::before, .lang::before, .email::before, .splash::before {
@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background:
     radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.14), transparent 55%),
     url("brand/star-tile.svg") 50% 50% / clamp(56px, 9vmin, 90px) auto repeat,
-    var(--green);
+    var(--start-bg);
 }
 /* Waqf logo in brand gold drifting slowly around the whole welcome screen, behind the content and never in the
    way of taps. launcher.js moves it; with reduced motion it rests in the bottom corner. */
@@ -164,7 +164,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 0. Splash: the Waqf Mutasami logo fades in, then the welcome screen shows */
 .splash {
   position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(12px, 2.5vh, 24px); background: radial-gradient(circle at 50% 45%, rgba(212, 174, 98, 0.14), transparent 60%), var(--green);
+  gap: clamp(12px, 2.5vh, 24px); background: radial-gradient(circle at 50% 45%, rgba(212, 174, 98, 0.14), transparent 60%), var(--start-bg);
   transition: opacity 0.6s ease;
 }
 .splash img { width: clamp(200px, 48vmin, 460px); height: auto; animation: splash-in 1.2s ease both; }
@@ -227,7 +227,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background:
     url("brand/logo-watermark.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
     radial-gradient(circle at 50% 30%, rgba(212, 174, 98, 0.12), transparent 55%),
-    var(--green);
+    var(--start-bg);
 }
 .email-card {
   width: min(100%, 520px);
@@ -284,7 +284,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: 12px;
   min-height: 72px;
   padding: 8px 16px;
-  background: var(--green);
+  background: var(--bar-bg);
   color: #fff;
 }
 .menu-head { flex: 1; min-width: 0; text-align: center; }

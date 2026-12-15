@@ -28,6 +28,8 @@
   --red: #7b2326;            /* brand red */
   --blue: #22387a;           /* brand blue */
   --green-deep: #16452f;
+  --bar-bg: var(--green);    /* the green top bar of every app and the apps menu */
+  --start-bg: var(--green);  /* splash, welcome, language and sign-up screens */
   --font-title: "Amiri", "Segoe UI", Tahoma, serif;
   --font-title-en: "Cormorant Garamond", "Amiri", Georgia, serif;
   --end: #22387a;            /* when a prayer's time ends, on the page background */
@@ -50,6 +52,8 @@
 :root[data-theme="dark"] {
   /* Built from the brand's deep green (the identity has no dark version) */
   --green: #16452f;
+  --bar-bg: #5a1a1d;         /* top bars in deep brand burgundy (Suhail, Dec 15 2026) */
+  --start-bg: #0a241a;       /* start screens darker still (Suhail, Dec 15 2026) */
   --cream: #0f1a15;
   --surface: #172720;
   --ink: #ece8df;
