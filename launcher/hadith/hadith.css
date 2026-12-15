@@ -99,3 +99,6 @@ button { font: inherit; color: inherit; }
   color: var(--gold-ink); margin-bottom: 6px;
 }
 .src + .narr { margin-top: 14px; }
+/* Dark mode: the title colour and gold-ink are both gold there, so the narration takes a soft sage green
+   to stay apart from the hadith's words (gold) and the source line (grey). */
+:root[data-theme="dark"] .narr { color: #8fbf9f; }
