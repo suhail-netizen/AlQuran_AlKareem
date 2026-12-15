@@ -8,8 +8,21 @@
 (function () {
   const P = window.Prayer;
   // n = Prayer.now(s, now); s = settings; L = 'ar' | 'en'. Returns the SVG markup.
-  function svg(n, s, L, now) {
+  // Dial style: 'plain' (the original), or one of the ornamental proposals 'star', 'band', 'shamsa'
+  // (prayer-clock-ornaments.js). Chosen with ?dial= in the address and kept on the device as 'app.dial'.
+  const STYLES = ['plain', 'star', 'band', 'shamsa'];
+  function dialStyle() {
+    try {
+      const q = new URLSearchParams(location.search).get('dial');
+      if (q && STYLES.includes(q)) localStorage.setItem('app.dial', q);
+      const v = localStorage.getItem('app.dial');
+      return STYLES.includes(v) ? v : 'plain';
+    } catch (e) { return 'plain'; }
+  }
+  function svg(n, s, L, now, style) {
   const at = now || new Date();
+  const O = window.PrayerClockOrnaments;
+  const ds = O ? (style || dialStyle()) : 'plain';
 
   const tz = n.loc.tz;
   const hourOf = (d) => {
@@ -24,8 +37,10 @@
   const line = (h, r1, r2, cls) => { const [x1, y1] = pt(h, r1), [x2, y2] = pt(h, r2); return `<line class="${cls}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`; };
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const t = n.times;
-  let svg = `<svg viewBox="0 0 480 480" role="img" aria-label="${L === 'ar' ? 'ساعة مواقيت الصلاة' : 'Prayer times clock'}">`;
-  svg += `<circle class="pk-face" cx="${C}" cy="${C}" r="${R}"/>`;
+  let svg = `<svg class="pk-${ds}" viewBox="0 0 480 480" role="img" aria-label="${L === 'ar' ? 'ساعة مواقيت الصلاة' : 'Prayer times clock'}">`;
+  const g = { C, R, pt, f };
+  if (ds !== 'plain') svg += O.under(ds, g);
+  else svg += `<circle class="pk-face" cx="${C}" cy="${C}" r="${R}"/>`;
   // Each prayer's time as a pie slice from the centre: from when it starts to when it ends
   // (Fajr to sunrise, Dhuhr to Asr, Asr to Maghrib, Maghrib to red twilight, Isha to midnight).
   // The running prayer's slice is a little stronger.
@@ -39,8 +54,9 @@
     const now = n.current === p && b > at;
     svg += `<path class="pk-slice pk-${p}${now ? ' now' : ''}" d="M${C},${C} L${f(x1)},${f(y1)} A${R},${R} 0 ${span > 12 ? 1 : 0} 1 ${f(x2)},${f(y2)} Z"/>`;
   }
+  if (ds !== 'plain') svg += O.over(ds, g);
   // Time marks on the outside of the rim: every hour, longer every 3 hours, and minor marks every 15 minutes.
-  for (let q = 0; q < 96; q++) {
+  else for (let q = 0; q < 96; q++) {
     const h = q / 4;
     if (q % 4) svg += line(h, R, R + 5, 'pk-quarter');
     else svg += line(h, R, h % 3 ? R + 9 : R + 13, h % 3 ? 'pk-min' : 'pk-hour');
@@ -52,14 +68,15 @@
   for (const p of P.LIST) {
     const h = hourOf(t[p]);
     svg += line(h, R - 16, R - 1, 'pk-prayer' + (p === n.next ? ' next' : ''));
-    const [x, y] = pt(h, R + 38);
+    const [x, y] = pt(h, R + (ds === 'plain' ? 38 : 50));
     const time = P.formatTime(t[p], L, s);
     svg += `<text class="pk-label${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y - 8)}">${esc(P.NAMES[L][p])}</text>`;
     svg += `<text class="pk-time${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y + 12)}">${esc(time)}</text>`;
   }
   // The hand: the time now in the prayer city.
   const [hx, hy] = pt(hourOf(now), R - 18);
-  svg += `<line class="pk-hand" x1="${C}" y1="${C}" x2="${f(hx)}" y2="${f(hy)}"/><circle class="pk-hub" cx="${C}" cy="${C}" r="7"/>`;
+  if (ds !== 'plain') svg += O.hand(ds, g, hourOf(now));
+  else svg += `<line class="pk-hand" x1="${C}" y1="${C}" x2="${f(hx)}" y2="${f(hy)}"/><circle class="pk-hub" cx="${C}" cy="${C}" r="7"/>`;
   return svg + '</svg>';
   }
   function legend(L) {
@@ -67,5 +84,5 @@
       ? '<div class="pk-legend"><span class="lg-prayer">دخول الوقت</span><span class="lg-end">انتهاء الوقت</span></div>'
       : '<div class="pk-legend"><span class="lg-prayer">Prayer time</span><span class="lg-end">Time ends</span></div>';
   }
-  window.PrayerClock = { svg, legend };
+  window.PrayerClock = { svg, legend, STYLES };
 })();

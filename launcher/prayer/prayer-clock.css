@@ -24,3 +24,25 @@
 .pk-legend span::before { content: ""; display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-inline-end: 6px; vertical-align: middle; }
 .lg-prayer::before { background: var(--tick-start, #4cd17a); }
 .lg-end::before { background: var(--end-on-dark, #a9cde3); }
+
+/* Ornamental dials (prayer-clock-ornaments.js, ?dial=star|band|shamsa). Brand gold on the green welcome screen and the black screensaver. */
+.pko-face { fill: rgba(255, 255, 255, 0.05); stroke: none; }
+.pk-shamsa .pko-face { fill: rgba(212, 174, 98, 0.06); }
+.pko-rosette { fill: none; stroke: var(--gold, #d4ae62); stroke-width: 1.2; opacity: 0.3; }
+.pko-gold { fill: var(--gold, #d4ae62); }
+.pko-gold.dim { opacity: 0.6; }
+.pko-gold-line { fill: none; stroke: var(--gold, #d4ae62); }
+.pko-gold-line.thin { opacity: 0.6; }
+.pko-green { fill: #1f5c3f; }
+.pko-red { fill: #7b2326; }
+.pko-blue { fill: #22387a; }
+.pko-cream { fill: #f5efe3; }
+.pko-cream.big { stroke: #7d5f22; stroke-width: 1; }
+.pko-ray { stroke: var(--gold, #d4ae62); stroke-width: 1; opacity: 0.6; }
+.pko-ray.strong { stroke-width: 1.6; opacity: 1; }
+.pko-hand { fill: var(--gold, #d4ae62); }
+.pko-hand .pko-cream { fill: #f5efe3; }
+.pko-hub-eye { fill: #1f5c3f; }
+.pk-star .pk-num, .pk-band .pk-num, .pk-shamsa .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--gold, #d4ae62); }
+.pk-star .pk-slice, .pk-band .pk-slice, .pk-shamsa .pk-slice { opacity: 0.28; }
+.pk-star .pk-slice.now, .pk-band .pk-slice.now, .pk-shamsa .pk-slice.now { opacity: 0.55; }
