@@ -1,0 +1,124 @@
+// Hadith app: collections in sections, one card per hadith.
+// Each section's text is in data/<id>.json, built by tools/build_hadith.py from source_data/hadith/.
+// To add a section: build its JSON the same way and add it to SECTIONS below.
+// The hadith text is Arabic in both languages; only the screen's labels change.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+  const lang = get('app.lang') === 'en' ? 'en' : 'ar';
+  const KIOSK = get('app.kiosk') === '1';
+
+  const SECTIONS = [
+    { id: 'nawawi', file: 'data/nawawi.json', name: { ar: 'الأربعون النووية', en: "An-Nawawi's Forty" } },
+  ];
+
+  const T = {
+    ar: { title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
+    en: { title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
+  }[lang];
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = T.title;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = T[e.dataset.t]; });
+  if (KIOSK) document.body.classList.add('kiosk');
+
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  // A matn paragraph, with the quoted words (from the first « to the last ») in the title colour.
+  function matn(t) {
+    const p = el('p', 'matn');
+    p.lang = 'ar'; p.dir = 'rtl';
+    const a = t.indexOf('«'), b = t.lastIndexOf('»');
+    if (a >= 0 && b > a) {
+      p.append(t.slice(0, a));
+      p.append(el('span', 'q', t.slice(a, b + 1)));
+      p.append(t.slice(b + 1));
+    } else {
+      p.textContent = t;
+    }
+    return p;
+  }
+
+  function render(sec, data) {
+    const list = data.hadith;
+    const extras = list.filter((h) => h.extra).length;
+
+    const intro = $('intro');
+    intro.replaceChildren();
+    const h2 = el('h2', null, data.name.ar); h2.lang = 'ar';
+    intro.append(h2, el('p', 'by', data.author[lang]), el('p', 'count', T.count(list.length, extras)));
+
+    const jump = $('jump');
+    jump.replaceChildren();
+    list.forEach((h) => {
+      const a = el('a', h.extra ? 'extra' : '', String(h.n));
+      a.href = `#h${h.n}`;
+      a.addEventListener('click', (e) => { e.preventDefault(); $(`h${h.n}`).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      jump.append(a);
+    });
+
+    const cards = $('cards');
+    cards.replaceChildren();
+    list.forEach((h) => {
+      const card = el('article', 'card hadith');
+      card.id = `h${h.n}`;
+      const head = el('header', 'h-head');
+      head.dir = 'rtl';
+      const num = el('div', 'h-num'); num.append(el('span', null, String(h.n)));
+      const title = el('div', 'h-title');
+      const h3 = el('h3', null, h.title); h3.lang = 'ar';
+      title.append(h3);
+      if (h.subtitle) { const s = el('div', 'h-sub', h.subtitle); s.lang = 'ar'; title.append(s); }
+      head.append(num, title);
+      if (h.extra) head.append(el('span', 'h-tag', T.extra));
+      const body = el('div', 'h-body');
+      body.dir = 'rtl';
+      h.parts.forEach((p) => {
+        if (p.k === 'src') { const s = el('p', 'src', p.t); s.lang = 'ar'; body.append(s); }
+        else body.append(matn(p.t));
+      });
+      card.append(head, body);
+      cards.append(card);
+    });
+  }
+
+  function open(id) {
+    const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
+    put('hadith.section', sec.id);
+    document.querySelectorAll('.sec-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === sec.id)));
+    fetch(sec.file)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => render(sec, d))
+      .catch(() => { $('cards').replaceChildren(el('p', 'load-err', T.err)); });
+  }
+
+  const nav = $('sections');
+  SECTIONS.forEach((s) => {
+    const b = el('button', 'sec-btn', s.name[lang]);
+    b.type = 'button'; b.dataset.id = s.id; b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => open(s.id));
+    nav.append(b);
+  });
+  open(get('hadith.section', SECTIONS[0].id));
+
+  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+  $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
+  $('lang-btn').addEventListener('click', () => { put('app.lang', lang === 'ar' ? 'en' : 'ar'); location.reload(); });
+  document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
+
+  // Kiosk: back to the start screen after the usual idle minutes.
+  const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
+  if (IDLE_MIN > 0) {
+    let idle = null;
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
+    ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((ev) => document.addEventListener(ev, reset, { passive: true, capture: true }));
+    reset();
+  }
+})();

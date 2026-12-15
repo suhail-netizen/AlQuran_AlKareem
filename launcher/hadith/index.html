@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5c3f">
+  <title>الحديث الشريف</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../theme.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="hadith.css">
+</head>
+<body>
+  <!-- Hadith: collections in sections (first: An-Nawawi's Forty), one card per hadith.
+       The text comes from data/<section>.json, built by tools/build_hadith.py. -->
+  <header class="bar">
+    <button id="home-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span data-t="home"></span>
+    </button>
+    <div class="bar-title"><h1 data-t="title"></h1></div>
+    <button id="lang-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      <span id="lang-other"></span>
+    </button>
+  </header>
+
+  <main id="content" class="content">
+    <nav id="sections" class="sections" role="tablist"></nav>
+    <section id="intro" class="card intro"></section>
+    <nav id="jump" class="jump"></nav>
+    <div id="cards" class="cards"></div>
+  </main>
+
+  <script src="hadith.js"></script>
+  <script src="../prayer/athan-alert.js" defer></script>
+</body>
+</html>
