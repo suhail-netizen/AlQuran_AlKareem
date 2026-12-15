@@ -68,14 +68,16 @@
     const { C, R, pt, f } = g;
     let s = '';
     if (style === 'star') {
+      s += `<path class="pko-bezel" d="${ring(g, R, R + 20, 0, 12)}"/><path class="pko-bezel" d="${ring(g, R, R + 20, 12, 24)}"/>`;
       s += `<circle class="pko-gold-line" cx="${C}" cy="${C}" r="${R}" stroke-width="2.2"/>`;
       s += `<circle class="pko-gold-line" cx="${C}" cy="${C}" r="${R + 20}" stroke-width="1.4"/>`;
       s += `<circle class="pko-gold-line thin" cx="${C}" cy="${C}" r="${R + 3.5}" stroke-width="0.8"/>`;
       for (let q = 0; q < 96; q++) {
         const h = q / 4, [x, y] = pt(h, R + 11.5);
-        if (q % 12 === 0) s += `<polygon class="pko-gold" points="${star(x, y, 8, h * 15, f)}"/>`;
-        else if (q % 4 === 0) s += `<polygon class="pko-gold-line" stroke-width="1.1" points="${star(x, y, 4.6, h * 15, f)}"/>`;
-        else s += `<circle class="pko-gold${q % 2 ? ' dim' : ''}" cx="${f(x)}" cy="${f(y)}" r="${q % 2 ? 1 : 1.6}"/>`;
+        // big stars every 3 hours take turns in three hues (pko-s0..2), so a theme can colour them
+        if (q % 12 === 0) s += `<polygon class="pko-bigstar pko-s${(q / 12) % 3}" points="${star(x, y, 8, h * 15, f)}"/>`;
+        else if (q % 4 === 0) s += `<polygon class="pko-smallstar" stroke-width="1.1" points="${star(x, y, 4.6, h * 15, f)}"/>`;
+        else s += `<circle class="pko-dot${q % 2 ? ' dim' : ''}" cx="${f(x)}" cy="${f(y)}" r="${q % 2 ? 1 : 1.6}"/>`;
       }
     }
     if (style === 'band') {

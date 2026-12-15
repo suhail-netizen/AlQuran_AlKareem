@@ -46,3 +46,16 @@
 .pk-star .pk-num, .pk-band .pk-num, .pk-shamsa .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--gold, #d4ae62); }
 .pk-star .pk-slice, .pk-band .pk-slice, .pk-shamsa .pk-slice { opacity: 0.28; }
 .pk-star .pk-slice.now, .pk-band .pk-slice.now, .pk-shamsa .pk-slice.now { opacity: 0.55; }
+/* Star bezel colours. Each --pk-* can be overridden by a hue set (.pk-hue-*). */
+.pk-star { --pk-bezel: transparent; --pk-rim: var(--gold, #d4ae62); --pk-s0: var(--gold, #d4ae62); --pk-s1: var(--gold, #d4ae62); --pk-s2: var(--gold, #d4ae62); --pk-small: var(--gold, #d4ae62); --pk-dot: var(--gold, #d4ae62); --pk-face: rgba(255, 255, 255, 0.05); --pk-rose: var(--gold, #d4ae62); --pk-numc: var(--gold, #d4ae62); }
+.pk-star .pko-bezel { fill: var(--pk-bezel); }
+.pk-star .pko-gold-line { stroke: var(--pk-rim); }
+.pk-star .pko-bigstar.pko-s0 { fill: var(--pk-s0); }
+.pk-star .pko-bigstar.pko-s1 { fill: var(--pk-s1); }
+.pk-star .pko-bigstar.pko-s2 { fill: var(--pk-s2); }
+.pk-star .pko-smallstar { fill: none; stroke: var(--pk-small); }
+.pk-star .pko-dot { fill: var(--pk-dot); }
+.pk-star .pko-dot.dim { opacity: 0.6; }
+.pk-star .pko-face { fill: var(--pk-face); }
+.pk-star .pko-rosette { stroke: var(--pk-rose); }
+.pk-star .pk-num { fill: var(--pk-numc); }
