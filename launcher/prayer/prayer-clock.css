@@ -51,3 +51,27 @@
 .pk-star .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--pk-num); }
 .pk-star .pk-slice { opacity: 0.28; }
 .pk-star .pk-slice.now { opacity: 0.55; }
+
+/* Light mode on the welcome screen (cream page): deeper mint and green so the bezel, numbers and labels read on cream.
+   The screensaver is always black, so it keeps the colours above. */
+:root[data-theme="light"] .welcome .pk-star {
+  --pk-bezel: rgba(31, 92, 63, 0.07);
+  --pk-rim: #5c9e7c;
+  --pk-s0: #1f5c3f;
+  --pk-s1: #b8913f;
+  --pk-face: rgba(31, 92, 63, 0.05);
+  --pk-num: #1f5c3f;
+}
+:root[data-theme="light"] .welcome .pko-hand { fill: #b8913f; }
+:root[data-theme="light"] .welcome .pko-hub-eye { fill: #f5efe3; }
+:root[data-theme="light"] .welcome .pk-slice { opacity: 0.4; }
+:root[data-theme="light"] .welcome .pk-slice.now { opacity: 0.65; }
+:root[data-theme="light"] .welcome .pk-label, :root[data-theme="light"] .welcome .pk-time { fill: var(--ink); }
+:root[data-theme="light"] .welcome .pk-label.next, :root[data-theme="light"] .welcome .pk-time.next { fill: var(--gold-ink); }
+:root[data-theme="light"] .welcome .pk-end { stroke: var(--end); }
+:root[data-theme="light"] .welcome .pk-prayer { stroke: #2e9a5c; }
+:root[data-theme="light"] .welcome .pk-face { fill: rgba(31, 92, 63, 0.05); stroke: rgba(31, 92, 63, 0.4); }
+:root[data-theme="light"] .welcome .pk-hour, :root[data-theme="light"] .welcome .pk-min, :root[data-theme="light"] .welcome .pk-quarter { stroke: rgba(31, 92, 63, 0.55); }
+:root[data-theme="light"] .welcome .pk-num { fill: var(--green); }
+:root[data-theme="light"] .welcome .pk-legend { color: var(--ink); }
+:root[data-theme="light"] .welcome .lg-end::before { background: var(--end); }
