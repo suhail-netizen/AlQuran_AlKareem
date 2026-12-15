@@ -85,6 +85,25 @@
       ],
     },
     {
+      id: 'hadith', icon: '../hadith/icon.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
+      items: [
+        {
+          what: { ar: 'نص الأربعين النووية', en: "Arabic text of An-Nawawi's Forty" },
+          name: { ar: 'الأربعون النووية، مع زيادات ابن رجب', en: "An-Nawawi's Forty, with Ibn Rajab's additions" },
+          by: { ar: 'تكوين الراسخين (takw.in)', en: 'Takwin Al-Rasikhin (takw.in)' },
+          note: { ar: 'نُقل النص كما نشره الموقع ورُوجع معه حرفًا بحرف، ولم يُغيَّر.', en: 'The text is shown as the site publishes it, checked against it letter by letter, and not altered.' },
+          link: 'https://takw.in',
+        },
+        {
+          what: { ar: 'الترجمة الإنجليزية (الأحاديث 1 إلى 42)', en: 'English translation (hadith 1 to 42)' },
+          name: { ar: "Nawawi's Forty Hadith", en: "Nawawi's Forty Hadith" },
+          by: { ar: 'Salaf.Com', en: 'Salaf.Com' },
+          lic: { ar: '© Salaf.Com', en: '© Salaf.Com' },
+          link: 'https://www.nawawis40hadith.com/nw/',
+        },
+      ],
+    },
+    {
       id: 'prayer', icon: '../prayer/icon.svg', name: { ar: 'مواقيت الصلاة', en: 'Prayer times' },
       items: [
         {

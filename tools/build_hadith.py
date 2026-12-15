@@ -11,6 +11,11 @@ Output: launcher/hadith/data/nawawi.json, one record per hadith:
   subtitle  a name the source adds after a heading (only hadith 9)
   parts     paragraphs in order, each {"k": "matn" | "src", "t": text}
 The words are never changed here, only split into hadiths and paragraphs.
+English translation (hadith 1-42 only): source_data/hadith/nawawi-en-nawawis40hadith.txt, from
+https://www.nawawis40hadith.com/nw/ (© Salaf.Com), copied Dec 15 2026 and checked hadith by hadith
+against the live pages (SHA-256 after NFC). Format: "#n | title | Related by …", then its paragraphs;
+⟦ ⟧ mark the words the site sets in bold (the Prophet's words). Added to each record as "en":
+  {"title", "rel", "parts": [{"k": "narr" | "text" | "src", "t"}]}
 Run: python3 tools/build_hadith.py
 """
 import json
@@ -67,6 +72,27 @@ def bare(s):
 joined = ''.join(h['title'] + h.get('subtitle', '') + ''.join(p['t'] for p in h['parts']) for h in hadith)
 assert bare(joined) == bare(''.join(lines[2:])), 'text changed while splitting'
 
+# English translation, hadith 1-42
+EN = ROOT / 'source_data/hadith/nawawi-en-nawawis40hadith.txt'
+EN_URL = 'https://www.nawawis40hadith.com/nw/'
+en_text = unicodedata.normalize('NFC', EN.read_text(encoding='utf-8')).strip('\n')
+for block in en_text.split('\n\n#'):
+    lines_en = block.lstrip('#').split('\n')
+    num, title_en, rel = [x.strip() for x in lines_en[0].split(' | ')]
+    parts = []
+    for i, t in enumerate(lines_en[1:]):
+        if t.startswith('It was related by'):
+            k = 'src'
+        elif i == 0 and '⟦' not in t and '"' not in t and t.rstrip().endswith(':'):
+            k = 'narr'
+        else:
+            k = 'text'
+        parts.append({'k': k, 't': t})
+    h = hadith[int(num) - 1]
+    assert h['n'] == int(num)
+    h['en'] = {'title': title_en, 'rel': rel, 'parts': parts}
+assert sum('en' in h for h in hadith) == 42
+
 data = {
     'id': 'nawawi',
     'name': {'ar': 'الأربعون النووية', 'en': "An-Nawawi's Forty Hadith"},
@@ -84,6 +110,7 @@ data = {
                   'en': 'He followed the scholars before him who gathered collections of forty, drawing on the call to convey, preserve and spread knowledge.'}},
     ],
     'source': {'name': {'ar': 'تكوين الراسخين', 'en': 'Takwin Al-Rasikhin'}, 'url': URL},
+    'translation': {'name': "Nawawi's Forty Hadith (nawawis40hadith.com)", 'by': 'Salaf.Com', 'url': EN_URL},
     'hadith': hadith,
 }
 OUT.parent.mkdir(parents=True, exist_ok=True)

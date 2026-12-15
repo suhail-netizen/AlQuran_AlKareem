@@ -14,8 +14,8 @@
   ];
 
   const T = {
-    ar: { title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
-    en: { title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
+    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
+    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
   }[lang];
 
   document.documentElement.lang = lang;
@@ -48,6 +48,35 @@
     }
     out.push(p);
     return out;
+  }
+
+  // English text where ⟦ ⟧ mark the Prophet's words (bold on the source site): those go in the title colour.
+  function enPara(cls, t) {
+    const p = el('p', cls);
+    t.split(/(⟦[^⟧]*⟧)/).forEach((x) => {
+      if (x.startsWith('⟦')) p.append(el('span', 'q', x.slice(1, -1)));
+      else if (x) p.append(x);
+    });
+    return p;
+  }
+
+  function translation(en) {
+    const bar = el('div', 'tr-bar');
+    const btn = el('button', 'tr-btn', T.trShow);
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    bar.append(btn);
+    const box = el('div', 'tr');
+    box.lang = 'en'; box.dir = 'ltr'; box.hidden = true;
+    box.append(el('h4', 'tr-title', en.title));
+    en.parts.forEach((p) => box.append(enPara(p.k === 'narr' ? 'tr-narr' : p.k === 'src' ? 'tr-src' : 'tr-text', p.t)));
+    if (en.rel) box.append(el('p', 'tr-rel', en.rel));
+    btn.addEventListener('click', () => {
+      box.hidden = !box.hidden;
+      btn.textContent = box.hidden ? T.trShow : T.trHide;
+      btn.setAttribute('aria-expanded', String(!box.hidden));
+    });
+    return [bar, box];
   }
 
   function render(sec, data) {
@@ -99,6 +128,8 @@
         else body.append(...matn(p.t));
       });
       card.append(head, body);
+      // English: the hadith stays in Arabic, with a button under it that opens the translation.
+      if (lang === 'en' && h.en) card.append(...translation(h.en));
       cards.append(card);
     });
   }
