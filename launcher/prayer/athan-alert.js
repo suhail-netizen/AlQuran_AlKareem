@@ -17,6 +17,8 @@
 // ------------------------------------------------------------------
 (function () {
   if (window.AthanAlert) return;
+  // No alerts for reviewers who opened the Quran reader through the review link (app.review, see quran/app.js).
+  try { if (sessionStorage.getItem('app.review') === '1') return; } catch (e) { /* ignore */ }
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/prayer\/athan-alert\.js.*$/, '');
   const CHIME = ROOT + 'prayer/sounds/chime.mp3';
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];

@@ -6,7 +6,7 @@ As of 14 December 2026. Shared copy: https://claude.ai/artifact/3yuVdDxTtCnVPjDc
 
 The project is a set of offline-capable web apps for a fleet of 20–30 Android tablets, each locked into the app from boot. The centrepiece is the 604-page Madinah Mushaf with thematic colours; around it sit a Hadith app, prayer times, a Hijri/Gregorian calendar, Quran radio, weather and a credits page. The app is called **تسامى (Tasāmā)**, “transcend”, inspired by the hadith «اقرأ وارتقِ» (read and rise) and from the same root as the endowment's name; the meaning is explained in both languages in My account → About the name. It is published under the Waqf Mutasami (وقف متسامي) endowment's identity.
 
-**Code:** [github.com/suhail-netizen/AlQuran\_AlKareem](https://github.com/suhail-netizen/AlQuran_AlKareem) · **Live:** [app.mutasami.sa](https://app.mutasami.sa) · **Tablet Start URL:** `https://app.mutasami.sa/?kiosk=1`
+**Code:** [github.com/suhail-netizen/AlQuran\_AlKareem](https://github.com/suhail-netizen/AlQuran_AlKareem) · **Live:** [app.mutasami.sa](https://app.mutasami.sa) · **Tablet Start URL:** `https://app.mutasami.sa/?kiosk=1` · **Quran review link:** [app.mutasami.sa/review/](https://app.mutasami.sa/review/) (English: `/review/?lang=en`)
 
 Rules the owner has set, which every change must keep:
 
@@ -88,6 +88,8 @@ Tablets are configured through Fully Kiosk's Start URL. Parameters are read once
 | `daystart=sunset` | midnight | Hijri date changes at Maghrib. |
 | `theme=light` / `dark` / `auto` | auto | Theme preset (until the user picks one in My account or with the light/dark button). |
 | `alerts=` | sound | Prayer-time alert preset, applied once: `sound`, `banner` or `off` for all five, or per prayer, e.g. `alerts=fajr:off,maghrib:banner`. |
+| `review=1` / `review=0` | off | Quran reader only (`/quran/`): review mode for people asked to review the Mushaf reader. No Home button, no kiosk behaviour, no prayer-time alerts; kept for the browser tab (`sessionStorage` `app.review`), so it survives Credits and the language switch. The short link `/review/` (`launcher/review/`, not cached, `noindex`) opens `/quran/?review=1`. |
+| `lang=ar` / `lang=en` | ar | Quran reader and `/review/`: sets the language, e.g. `/review/?lang=en`. |
 
 ## Data: sign-ups and the Tablets sheet
 
@@ -177,6 +179,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 15 Dec 2026 | **Quran review link** `https://app.mutasami.sa/review/` (English: `?lang=en`): opens only the Quran reader, for people asked to review it, with no apps menu, Home button, kiosk behaviour or prayer-time alerts (`review` and `lang` URL parameters in `viewer/app.js`, redirect page `launcher/review/`). Unlisted and not indexed, but not password-protected. The tablets' Start URL is unchanged. Also: the reader's Full screen label now shows in English. Service workers v64 / reader v25. | #63 |
 | 15 Dec 2026 | New **Hadith / الحديث الشريف** app at `/hadith/` (menu tile after Quran): الأربعون النووية, 50 hadith from takw.in, one themed card each with the narration on its own line, an introduction card, number jump buttons, and in English a Translation button (hadith 1–42 from nawawis40hadith.com). Built by `tools/build_hadith.py`. Credits entry added; translation permission listed under Open items. Service worker v63. | #62 |
 | 15 Dec 2026 | Live TV and Radio merged into one screen, **البث المباشر / Live**, with two tabs, **مرئي / Watch** and **مسموع / Listen**, at `/radio/` (one menu tile, new icon). `/tv/` forwards to `/radio/#video`. One broadcast at a time; tab remembered in `live.tab`. Page code in `launcher/radio/live.js`; credits list both under one entry. Service worker v62. | #61 |
 | 14 Dec 2026 | Light/dark button beside the language button on every screen (welcome, sign-up, menu, My account, every app, the Quran reader). It shows what a tap switches to (moon “داكن / Dark” or sun “فاتح / Light”, icon only on phones) and sets the theme for all apps; Follow tablet stays in My account. Added by `theme.js` (`addButtons()`, after `#lang-btn`, `#menu-lang`, `#settings-lang`, `.lang-float`), so new screens get it automatically. Phone bars tightened so the titles keep room. Launcher service worker v61, reader v24. | #60 |

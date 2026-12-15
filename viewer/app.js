@@ -25,11 +25,25 @@ const ayahDigits = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
 //                 saves the whole Mushaf for offline reading, and returns to the start screen when idle.
 //    app.idleMin  minutes without a touch before returning to the start screen (kiosk; default 10).
 //    app.launcher '1' when the start screen exists: shows the Home button.
+// Review link (https://app.mutasami.sa/review/, which opens ?review=1): the reader on its own, for people
+// asked to review it. No Home button, no kiosk behaviour, no prayer-time alerts. Kept for the browser tab
+// in sessionStorage 'app.review', so it survives the Credits page and the language switch; ?review=0 ends it.
+// ?lang=ar|en (any time) sets the language, so a review link can open in English.
 // ------------------------------------------------------------------
 const setting = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const REVIEW = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('lang') === 'ar' || q.get('lang') === 'en') localStorage.setItem('app.lang', q.get('lang'));
+    if (q.has('review')) {
+      if (q.get('review') === '0') sessionStorage.removeItem('app.review'); else sessionStorage.setItem('app.review', '1');
+    }
+    return sessionStorage.getItem('app.review') === '1';
+  } catch (e) { return false; }
+})();
 const EN = setting('app.lang') === 'en';
-const KIOSK = setting('app.kiosk') === '1';
-const FROM_LAUNCHER = setting('app.launcher') === '1';
+const KIOSK = !REVIEW && setting('app.kiosk') === '1';
+const FROM_LAUNCHER = !REVIEW && setting('app.launcher') === '1';
 const IDLE_MIN = KIOSK ? (parseInt(setting('app.idleMin', '10'), 10) || 0) : 0;
 const tx = (arText, enText) => (EN ? enText : arText);
 const num = (n) => (EN ? String(n) : ar(n));
@@ -332,7 +346,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupFullScreen();
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', EN ? 'ar' : 'en'); } catch (e) { /* ignore */ }
-    location.reload();               // the page number is kept in the #hash
+    // Drop ?lang= so it doesn't undo the switch; the page number is kept in the #hash.
+    const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
   });
   if (FROM_LAUNCHER) {
     $('home-btn').hidden = false;

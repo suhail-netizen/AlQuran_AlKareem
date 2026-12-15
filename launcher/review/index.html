@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <!-- Review link for the Quran reader: https://app.mutasami.sa/review/ (add ?lang=en for English).
+       Opens the reader on its own (../quran/?review=1): no apps menu, Home button, kiosk mode or prayer alerts.
+       Not listed anywhere in the app and kept out of search engines. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تسامى · القرآن الكريم</title>
+  <meta http-equiv="refresh" content="0; url=../quran/?review=1">
+  <script>
+    (function () {
+      var lang = new URLSearchParams(location.search).get('lang');
+      location.replace('../quran/?review=1' + (lang === 'en' || lang === 'ar' ? '&lang=' + lang : '') + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="../quran/?review=1">القرآن الكريم · Al-Quran Al-Kareem</a></p>
+</body>
+</html>
