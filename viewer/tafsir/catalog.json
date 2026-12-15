@@ -7,6 +7,10 @@
    "ar": "التفسير الميسر",
    "en": "Al-Tafsir Al-Muyassar (Arabic)"
   },
+  "short": {
+   "ar": "الميسر",
+   "en": "Muyassar"
+  },
   "by": {
    "ar": "مجمع الملك فهد لطباعة المصحف الشريف",
    "en": "King Fahd Glorious Quran Printing Complex"
@@ -21,6 +25,7 @@
   },
   "source": "Tanzil.net ar.muyassar, via fawazahmed0/quran-api",
   "file": "tafsir/ar-muyassar.json",
+  "pages": "tafsir/ar-muyassar",
   "bytes": 2507663,
   "sha256": "3a8103800ae43989e8609e512f7e15d087ff6b5e7dce89dcf7d48b5cb5166d1c",
   "v": 1,
@@ -32,12 +37,127 @@
   }
  },
  {
+  "id": "ar-mukhtasar",
+  "kind": "tafsir",
+  "lang": "ar",
+  "name": {
+   "ar": "المختصر في تفسير القرآن الكريم",
+   "en": "Al-Mukhtasar in Interpreting the Noble Quran (Arabic)"
+  },
+  "short": {
+   "ar": "المختصر",
+   "en": "Mukhtasar"
+  },
+  "by": {
+   "ar": "مركز تفسير للدراسات القرآنية",
+   "en": "Tafsir Center for Quranic Studies"
+  },
+  "licence": {
+   "ar": "من إصدار مركز تفسير للدراسات القرآنية عبر موسوعة القرآن الكريم (QuranEnc.com)، التي تأذن بإعادة نشره دون تعديل مع ذكر الناشر والمصدر.",
+   "en": "Published by the Tafsir Center for Quranic Studies on QuranEnc.com, which allows republishing without changes, naming the publisher and the source."
+  },
+  "shown": {
+   "ar": "المصدر: QuranEnc.com · رُوجع مع نسخة Quran.com",
+   "en": "Source: QuranEnc.com · checked against Quran.com"
+  },
+  "source": "QuranEnc.com arabic_mokhtasar (the publisher's site)",
+  "file": "tafsir/ar-mukhtasar.json",
+  "pages": "tafsir/ar-mukhtasar",
+  "bytes": 1923204,
+  "sha256": "e1a4f75c4ca89dbad5a2e051a339cacaf99b488b2a8c0ca49ea30c46f9bc9200",
+  "v": 1,
+  "verified": {
+   "against": "Quran.com / QUL (tarteel.ai), via spa5k/tafsir_api",
+   "identical": 6190,
+   "nearly": 29,
+   "different": 17
+  }
+ },
+ {
+  "id": "ar-jalalayn",
+  "kind": "tafsir",
+  "lang": "ar",
+  "name": {
+   "ar": "تفسير الجلالين",
+   "en": "Tafsir Al-Jalalayn (Arabic)"
+  },
+  "short": {
+   "ar": "الجلالين",
+   "en": "Jalalayn"
+  },
+  "by": {
+   "ar": "جلال الدين المحلي وجلال الدين السيوطي",
+   "en": "Jalal al-Din al-Mahalli and Jalal al-Din al-Suyuti"
+  },
+  "licence": {
+   "ar": "تفسير تراثي (القرن التاسع الهجري) في الملك العام. النص الرقمي من Tanzil.net، يُعرض كما هو مع ذكر المصدر.",
+   "en": "A classical tafsir (15th century), in the public domain. Digital text from Tanzil.net, shown unchanged with attribution."
+  },
+  "shown": {
+   "ar": "المصدر: Tanzil.net · رُوجع مع نسخة Quran.com",
+   "en": "Source: Tanzil.net · checked against Quran.com"
+  },
+  "source": "Tanzil.net ar.jalalayn, via fawazahmed0/quran-api",
+  "file": "tafsir/ar-jalalayn.json",
+  "pages": "tafsir/ar-jalalayn",
+  "bytes": 1914787,
+  "sha256": "5b93c9c737105177d50d4e6022270a62a58ea6eb576e05b8e446f4c737fd8f77",
+  "v": 1,
+  "verified": {
+   "against": "Quran.com / QUL (tarteel.ai), via spa5k/tafsir_api",
+   "identical": 3517,
+   "nearly": 942,
+   "different": 1777
+  }
+ },
+ {
+  "id": "ar-siraj",
+  "kind": "words",
+  "lang": "ar",
+  "name": {
+   "ar": "السراج في بيان غريب القرآن",
+   "en": "Al-Siraj: meanings of difficult words (Arabic)"
+  },
+  "short": {
+   "ar": "معاني الكلمات",
+   "en": "Word meanings"
+  },
+  "by": {
+   "ar": "د. محمد بن عبد العزيز الخضيري",
+   "en": "Dr. Muhammad ibn Abdulaziz al-Khudairi"
+  },
+  "licence": {
+   "ar": "منشور في موسوعة القرآن الكريم (QuranEnc.com)، التي تأذن بإعادة نشره دون تعديل مع ذكر الناشر والمصدر.",
+   "en": "Published on QuranEnc.com, which allows republishing without changes, naming the publisher and the source."
+  },
+  "shown": {
+   "ar": "المصدر: QuranEnc.com · رُوجع مع نسخة fawazahmed0",
+   "en": "Source: QuranEnc.com · checked against the fawazahmed0 copy"
+  },
+  "source": "QuranEnc.com arabic_seraj (the publisher's site)",
+  "file": "tafsir/ar-siraj.json",
+  "pages": "tafsir/ar-siraj",
+  "bytes": 558770,
+  "sha256": "8b259a659ee3c4ebb78b4c2d01da08019c8453fa0f18cb102f0291d320e77b6a",
+  "v": 1,
+  "verified": {
+   "against": "Tanzil-style copy of QuranEnc Siraj, via fawazahmed0/quran-api",
+   "identical": 6219,
+   "nearly": 0,
+   "different": 17
+  }
+ },
+ {
   "id": "en-sahih",
   "kind": "translation",
   "lang": "en",
   "name": {
    "ar": "صحيح انترناشونال (ترجمة إنجليزية)",
    "en": "Saheeh International (English translation)"
+  },
+  "short": {
+   "ar": "ترجمة إنجليزية",
+   "en": "Saheeh Intl."
   },
   "by": {
    "ar": "صحيح انترناشونال، دار أبي القاسم",
@@ -53,6 +173,7 @@
   },
   "source": "Tanzil.net en.sahih, via fawazahmed0/quran-api",
   "file": "tafsir/en-sahih.json",
+  "pages": "tafsir/en-sahih",
   "bytes": 869461,
   "sha256": "3f247f172ebb645a1da9c70e0d9c6dc0e9ffe8bd12390b86b0142d5c8f9aca2f",
   "v": 1,
