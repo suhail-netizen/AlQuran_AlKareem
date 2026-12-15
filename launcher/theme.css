@@ -52,7 +52,7 @@
 :root[data-theme="dark"] {
   /* Built from the brand's deep green (the identity has no dark version) */
   --green: #16452f;
-  --bar-bg: #0f3423;         /* top bars a grade darker than the dark-mode green */
+  --bar-bg: #5a1a1d;         /* top bars in deep brand burgundy (Suhail, Dec 15 2026) */
   --start-bg: #0a241a;       /* start screens darker still (Suhail, Dec 15 2026) */
   --cream: #0f1a15;
   --surface: #172720;
