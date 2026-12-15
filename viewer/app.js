@@ -894,7 +894,22 @@ async function setupTafsir() {
   } catch (e) { tafsirCatalog = []; }
   await refreshTafsirSaved();
   renderTafsirList();
+  if (KIOSK) autoSaveTafsir();
 }
+
+// Kiosk tablets save every work in the catalogue (about 8 MB together), so tafsir works offline like
+// the Mushaf (Suhail's choice, Dec 15 2026). One at a time, quietly; a new or updated work in the
+// catalogue is fetched the same way, and a failed one is tried again later or when back online.
+let tafsirRetry = null;
+async function autoSaveTafsir() {
+  clearTimeout(tafsirRetry);
+  for (const w of tafsirCatalog) {
+    if (tafsirSaved.has(w.id) || tafsirBusy.has(w.id) || !navigator.onLine) continue;
+    await downloadTafsir(w.id, true);
+  }
+  if (tafsirCatalog.some((w) => !tafsirSaved.has(w.id))) tafsirRetry = setTimeout(autoSaveTafsir, 5 * 60000);
+}
+window.addEventListener('online', () => { if (KIOSK && tafsirCatalog.length) autoSaveTafsir(); });
 
 async function refreshTafsirSaved() {
   tafsirSaved = new Set();
@@ -911,11 +926,12 @@ async function sha256Hex(buf) {
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function downloadTafsir(id) {
+async function downloadTafsir(id, quiet = false) {
   const w = tafsirCatalog.find((x) => x.id === id);
   if (!w || tafsirBusy.has(id)) return;
   tafsirBusy.add(id);
-  renderTafsirList(); showTafsir();
+  renderTafsirList();
+  if (!quiet) showTafsir();
   try {
     const res = await fetch(tafsirUrl(w), { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
@@ -927,15 +943,18 @@ async function downloadTafsir(id) {
     for (const r of await cache.keys()) if (r.url.split('?')[0] === tafsirUrl(w).split('?')[0]) await cache.delete(r);
     await cache.put(tafsirUrl(w), new Response(buf, { headers: { 'Content-Type': 'application/json' } }));
     tafsirSaved.add(id);
-    store('quran.tafsir', id);
-    toast(tx('تم تنزيل التفسير وحفظه على الجهاز', 'Downloaded and saved on this device'));
+    if (!quiet) {             // the kiosk's background save changes no choice and shows no message
+      store('quran.tafsir', id);
+      toast(tx('تم تنزيل التفسير وحفظه على الجهاز', 'Downloaded and saved on this device'));
+    }
   } catch (e) {
-    toast(e.message === 'checksum'
+    if (!quiet) toast(e.message === 'checksum'
       ? tx('تعذّر التحقق من الملف، لم يُحفظ. حاول مرة أخرى.', 'The file could not be verified and was not saved. Please try again.')
       : tx('تعذّر التنزيل. تحقق من الاتصال وحاول مرة أخرى.', 'Download failed. Check the connection and try again.'));
   }
   tafsirBusy.delete(id);
-  renderTafsirList(); showTafsir();
+  renderTafsirList();
+  if (!quiet) showTafsir();
 }
 
 async function removeTafsir(id) {
@@ -1010,6 +1029,7 @@ function renderTafsirList() {
     b.textContent = busy ? tx('جارٍ التنزيل…', 'Downloading…') : saved ? tx('حذف من الجهاز', 'Remove from device') : `${tx('حفظ للقراءة دون اتصال', 'Save for offline reading')} (${sizeMB(w.bytes)})`;
     b.disabled = busy;
     if (saved) b.classList.add('ghost');
+    if (saved && KIOSK) b.hidden = true;   // kiosk tablets keep every work; nothing to remove
     b.addEventListener('click', () => (saved ? removeTafsir(w.id) : downloadTafsir(w.id)));
     li.querySelector('.t-status').textContent = saved ? `✓ ${tx('محفوظ على الجهاز', 'Saved on this device')}` : tx('يُقرأ بالاتصال', 'Reads online');
     list.appendChild(li);
