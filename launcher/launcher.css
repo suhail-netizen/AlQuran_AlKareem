@@ -340,46 +340,52 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .app-gear:hover, .app-gear:active { border-color: var(--gold); background: var(--gold-soft); }
 .app-gear svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Each app is a classical badge (8-point star with a gold rim, brand/badges/, drawn by tools/make_badges.py)
+   standing free on the page, with its name in Amiri and a short description underneath. No box around it. */
 .app-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
-  padding: 28px 18px 24px;
+  gap: 10px;
+  padding: 6px 10px 18px;
   border-radius: 24px;
-  border: 1px solid var(--gold);
-  border-top: 5px solid var(--tile-accent, var(--green));
-  background: var(--glass);
-  /* thin inner gold line: the brand's double frame */
-  outline: 1px solid var(--gold-soft); outline-offset: -6px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   text-decoration: none;
   color: inherit;
-  transition: transform 0.1s, box-shadow 0.2s, border-color 0.2s;
+  transition: transform 0.1s;
 }
 .app-tile:active { transform: scale(0.97); }
-.app-tile:hover { box-shadow: var(--shadow); }
-/* Top bars cycle through the brand colours: green, red, blue */
-.app-grid > :nth-child(3n+2) { --tile-accent: var(--red); }
-.app-grid > :nth-child(3n) { --tile-accent: var(--blue); }
-:root[data-theme="dark"] .app-grid > :nth-child(3n+1) { --tile-accent: #2f8a5e; }
-:root[data-theme="dark"] .app-grid > :nth-child(3n+2) { --tile-accent: #a8484b; }
-:root[data-theme="dark"] .app-grid > :nth-child(3n) { --tile-accent: #4a62a8; }
-.app-tile img { width: 128px; height: 128px; border-radius: 28px; flex: none; }
-.app-tile .app-name { font-size: 1.4rem; font-weight: 700; color: var(--title); }
-.app-tile .app-desc { font-size: 0.92rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.app-badge { display: block; width: 176px; height: 176px; flex: none; transition: transform 0.2s; }
+.app-badge img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
+.app-tile:hover .app-badge { transform: translateY(-2px); }
+/* Green badges in light mode, burgundy in dark mode */
+.app-badge .badge-dark, :root[data-theme="dark"] .app-badge .badge-light { display: none; }
+:root[data-theme="dark"] .app-badge .badge-dark { display: block; }
+:root[data-theme="dark"] .app-badge img { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)); }
+.app-tile .app-name { font-family: var(--font-title); font-size: 1.6rem; font-weight: 700; color: var(--title); }
+.app-tile .app-desc { font-size: 0.92rem; color: var(--muted); margin-top: 6px; line-height: 1.5; max-width: 270px; margin-inline: auto; }
 .app-tile .app-status { font-size: 0.8rem; color: var(--gold-ink); font-weight: 600; margin-top: 10px; }
 .app-tile .app-status:empty { display: none; }
 .app-tile.opening { opacity: 0.6; }
 
 .lang-btn.last { border-color: rgba(212, 174, 98, 0.6); }
 
+/* Phones held upright: two badges per row */
+@media (max-width: 520px) {
+  .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; padding: 20px 10px; }
+  .app-badge { width: 124px; height: 124px; }
+  .app-tile { padding: 4px 4px 12px; gap: 6px; }
+  .app-tile .app-name { font-size: 1.2rem; }
+  .app-tile .app-desc { font-size: 0.8rem; }
+  .app-gear { padding: 8px; top: 2px; }
+  .app-gear span { display: none; }
+}
+
 /* Short screens (phones held sideways): smaller tiles so more fit */
 @media (max-height: 520px) {
   .menu-bar { min-height: 56px; }
-  .app-tile { padding: 16px 14px; gap: 8px; }
-  .app-tile img { width: 72px; height: 72px; border-radius: 18px; }
+  .app-tile { padding: 4px 10px 12px; gap: 6px; }
+  .app-badge { width: 104px; height: 104px; }
   .app-tile .app-name { font-size: 1.15rem; }
 }
 
