@@ -1,13 +1,15 @@
-/* Screensaver page: black, dim, and moved a little every minute so nothing burns into the screen. */
+/* Screensaver page: the darkest brand green (like the dark start screens) with the faint star pattern,
+   dim, and moved a little every minute so nothing burns into the screen. Time in gold, dates in cream. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: #000; color: #d8d8d8; overflow: hidden; cursor: none;
+html, body { height: 100%; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g opacity='0.07' fill='none' stroke='%23d4ae62' stroke-width='1.6'><path d='M84 50 50 84 16 50 50 16Z M74 74H26V26H74Z'/><path d='M0 50h14.3M85.7 50H100M50 0v14.3M50 85.7V100'/></g></svg>") 50% 0 / 84px auto repeat, #0a241a; color: #e9e2d2; overflow: hidden; cursor: none;
   font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; -webkit-user-select: none; user-select: none; }
 .stage {
   height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: clamp(6px, 1.5vh, 16px); padding: 4vmin; transition: transform 2s ease; opacity: 0.85;
 }
-.time { font-size: clamp(2.4rem, 9vmin, 5.5rem); font-weight: 200; font-variant-numeric: tabular-nums; line-height: 1; }
-.date { font-size: clamp(0.95rem, 2.6vmin, 1.35rem); opacity: 0.7; text-align: center; }
+.time { color: var(--gold); font-size: clamp(2.4rem, 9vmin, 5.5rem); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1; }
+.date { font-family: var(--font-title); font-size: clamp(1.05rem, 2.8vmin, 1.45rem); opacity: 0.8; text-align: center; }
+:lang(en) .date { font-family: var(--font-title-en); }
 .prayer-clock { width: min(100%, 62vh, 760px); }
 .next-line { font-size: clamp(1rem, 2.8vmin, 1.5rem); text-align: center; }
 .next-line b { color: var(--gold); font-weight: 600; }

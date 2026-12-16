@@ -5,12 +5,12 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v73';
+const VERSION = 'v74';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
   './brand/logo-gold.svg', './brand/logo-watermark.svg', './brand/logo-watermark-cream.svg', './brand/logo-watermark-darkpage.svg', './brand/band.svg', './brand/bismillah.svg', './brand/star-tile.svg',
-  './brand/badges/quran-green.svg', './brand/badges/quran-burgundy.svg', './brand/badges/hadith-green.svg', './brand/badges/hadith-burgundy.svg', './brand/badges/prayer-green.svg', './brand/badges/prayer-burgundy.svg', './brand/badges/calendar-green.svg', './brand/badges/calendar-burgundy.svg', './brand/badges/radio-green.svg', './brand/badges/radio-burgundy.svg', './brand/badges/weather-green.svg', './brand/badges/weather-burgundy.svg',
+  './brand/badges/quran-light.svg', './brand/badges/quran-dark.svg', './brand/badges/hadith-light.svg', './brand/badges/hadith-dark.svg', './brand/badges/prayer-light.svg', './brand/badges/prayer-dark.svg', './brand/badges/calendar-light.svg', './brand/badges/calendar-dark.svg', './brand/badges/radio-light.svg', './brand/badges/radio-dark.svg', './brand/badges/weather-light.svg', './brand/badges/weather-dark.svg',
   './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2', './fonts/cormorant-garamond-latin-500-normal.woff2', './fonts/cormorant-garamond-latin-600-normal.woff2', './fonts/cormorant-garamond-latin-ext-500-normal.woff2', './fonts/cormorant-garamond-latin-ext-600-normal.woff2',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',

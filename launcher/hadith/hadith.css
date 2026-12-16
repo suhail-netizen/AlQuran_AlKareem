@@ -15,6 +15,7 @@ button { font: inherit; color: inherit; }
   padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--bar-bg); color: #fff;
 }
 .bar-title { flex: 1; min-width: 0; text-align: center; }
+/* Top bar (same in every app): app name in the title font and gold, optional context line below in small cream type */
 .bar-title h1 { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 700; color: var(--gold); line-height: 1.25; }
 .bar-btn {
   flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
@@ -49,12 +50,13 @@ button { font: inherit; color: inherit; }
 /* Quick jump to a hadith by number */
 .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .jump a {
-  min-width: 40px; height: 40px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--line); background: var(--glass, var(--surface)); color: var(--title);
+  /* 8-point star outline in gold, like the star by each hadith's heading (design review) */
+  min-width: 44px; height: 44px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2 64 16H84V36L98 50 84 64V84H64L50 98 36 84H16V64L2 50 16 36V16H36Z' fill='none' stroke='%23d4ae62' stroke-width='4'/></svg>") center / 44px 44px no-repeat; color: var(--title);
   text-decoration: none; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.jump a.extra { border-style: dashed; }
-.jump a:active, .jump a:hover { background: var(--gold-soft); }
+.jump a.extra { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2 64 16H84V36L98 50 84 64V84H64L50 98 36 84H16V64L2 50 16 36V16H36Z' fill='none' stroke='%23d4ae62' stroke-width='4' stroke-dasharray='8 6'/></svg>"); }
+.jump a:active, .jump a:hover { background-color: var(--gold-soft); border-radius: 50%; }
 
 /* One card per hadith */
 .cards { display: grid; gap: clamp(12px, 2.5vw, 20px); }

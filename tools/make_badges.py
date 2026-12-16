@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """
-Draws the apps-menu badges (launcher/brand/badges/<app>-green.svg and <app>-burgundy.svg):
+Draws the apps-menu badges (launcher/brand/badges/<app>-light.svg and <app>-dark.svg):
 an 8-point star with a gold rim, the waqf's double gold squares, and a gold line icon per app.
-Green is used in light mode, burgundy in dark mode (launcher.css). Run:  python tools/make_badges.py
-To add an app, add its icon to ICONS (drawn in a box about -22..22 around the centre, gold #D4AE62).
+Each app's star is filled with its family colour (FAMILY: green = Quran/Hadith, blue = Prayer/Calendar,
+red = Live/Weather; Suhail, Dec 16 2026), a deeper shade in dark mode (launcher.css shows one of the two).
+Run:  python tools/make_badges.py
+To add an app, add its icon to ICONS (drawn in a box about -22..22 around the centre, gold #D4AE62)
+and its family to FAMILY (and its folder to ICON_DIRS, which also writes the app's icon.svg); also add the two files to FILES in launcher/sw.js.
 """
 import math, os
 G='#D4AE62'
@@ -49,7 +52,8 @@ ICONS={
    <path d="M-6 18 H14 A7 7 0 0 0 14 4 A9 9 0 0 0 -3 6 A6 6 0 0 0 -6 18Z" fill="FILLB"/></g>''',
 }
 def svg(app, fill):
-    grads={'green':('#2a7a54','#123a28'),'burgundy':('#8e2e33','#3a0f12')}
+    grads={'green':('#2a7a54','#123a28'), 'blue':('#34509e','#121d45'), 'red':('#9a3236','#4a1215'),
+           'green-dark':('#1f5c3f','#0b2418'), 'blue-dark':('#26397a','#0c1430'), 'red-dark':('#7b2326','#2e0a0c')}
     a,b=grads[fill]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -52 104 104">
 <defs><radialGradient id="g" cx="0" cy="-10" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></radialGradient>
@@ -63,8 +67,17 @@ def svg(app, fill):
 <g transform="scale(0.95)">{ICONS[app].replace('FILLB', b)}</g></svg>'''
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'launcher', 'brand', 'badges')
 os.makedirs(OUT, exist_ok=True)
+FAMILY={'quran':'green', 'hadith':'green', 'prayer':'blue', 'calendar':'blue', 'radio':'red', 'weather':'red'}
 for app in ICONS:
-    for fill in ('green', 'burgundy'):   # green for light mode, burgundy for dark mode
-        with open(os.path.join(OUT, f'{app}-{fill}.svg'), 'w', encoding='utf-8') as f:
+    fam=FAMILY.get(app, 'green')
+    for mode, fill in (('light', fam), ('dark', fam + '-dark')):
+        with open(os.path.join(OUT, f'{app}-{mode}.svg'), 'w', encoding='utf-8') as f:
             f.write(svg(app, fill) + '\n')
+# Each app's own icon.svg (browser tab / installed icon) is the same light badge, so an app has one icon everywhere.
+ICON_DIRS={'hadith':['hadith'], 'prayer':['prayer'], 'calendar':['calendar'], 'radio':['radio', 'tv'], 'weather':['weather']}
+LAUNCHER=os.path.join(OUT, '..', '..')
+for app, dirs in ICON_DIRS.items():
+    for d in dirs:
+        with open(os.path.join(LAUNCHER, d, 'icon.svg'), 'w', encoding='utf-8') as f:
+            f.write(svg(app, FAMILY[app]) + '\n')
 print('Wrote', len(ICONS) * 2, 'badges to', os.path.normpath(OUT))
