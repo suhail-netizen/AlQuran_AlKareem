@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Ornamental star bezel for the prayer clock (prayer-clock.js), drawn here in the Waqf Mutasami identity with the
-// 8-point star of the brand pattern (no outside artwork). Suhail chose it on Dec 15 2026 in "mint and cream":
-// a pale mint rim set with 24 small 8-point stars (big cream and light gold ones every 3 hours), a faint star
+// 8-point star of the brand pattern (no outside artwork). Suhail chose it on Dec 15 2026; since Dec 16 its colours
+// follow the four brand roles: a green rim set with small 8-point stars on the hours and the hour numbers every 3 hours, a faint star
 // rosette in the centre and a gold hand with a diamond tip and a star hub.
 // under() is drawn before the prayer slices, over() after them (it replaces the time marks), hand() last.
 // Colours: prayer-clock.css (.pk-star, --pk-*). Loaded before prayer-clock.js; without it the plain dial is drawn.
@@ -37,15 +37,14 @@
   // Bezel: a tinted ring between two lines, set with a star on every hour (bigger every 3 hours) and dots between
   function over(g) {
     const { C, R, pt, f } = g;
-    let s = `<path class="pko-bezel" d="${ring(g, R, R + 20, 0, 12)}"/><path class="pko-bezel" d="${ring(g, R, R + 20, 12, 24)}"/>`;
+    let s = `<path class="pko-bezel" d="${ring(g, R, R + 24, 0, 12)}"/><path class="pko-bezel" d="${ring(g, R, R + 24, 12, 24)}"/>`;
     s += `<circle class="pko-line" cx="${C}" cy="${C}" r="${R}" stroke-width="2.2"/>`;
-    s += `<circle class="pko-line" cx="${C}" cy="${C}" r="${R + 20}" stroke-width="1.4"/>`;
-    s += `<circle class="pko-line thin" cx="${C}" cy="${C}" r="${R + 3.5}" stroke-width="0.8"/>`;
+    s += `<circle class="pko-line" cx="${C}" cy="${C}" r="${R + 24}" stroke-width="1.4"/>`;
     for (let q = 0; q < 96; q++) {
-      const h = q / 4, [x, y] = pt(h, R + 11.5);
-      // big stars every 3 hours take turns in two hues (cream at 0, 6, 12, 18; light gold between)
-      if (q % 12 === 0) s += `<polygon class="pko-bigstar pko-s${(q / 12) % 2}" points="${star(x, y, 8, h * 15, f)}"/>`;
-      else if (q % 4 === 0) s += `<polygon class="pko-smallstar" stroke-width="1.1" points="${star(x, y, 4.6, h * 15, f)}"/>`;
+      const h = q / 4, [x, y] = pt(h, R + 12);
+      // every 3 hours the hour number sits here instead (prayer-clock.js)
+      if (q % 12 === 0) continue;
+      if (q % 4 === 0) s += `<polygon class="pko-smallstar" stroke-width="1.1" points="${star(x, y, 4.6, h * 15, f)}"/>`;
       else s += `<circle class="pko-dot${q % 2 ? ' dim' : ''}" cx="${f(x)}" cy="${f(y)}" r="${q % 2 ? 1 : 1.6}"/>`;
     }
     return s;

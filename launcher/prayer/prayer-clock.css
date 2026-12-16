@@ -16,7 +16,7 @@
 .pk-end { stroke: var(--end-on-dark, #a9cde3); stroke-width: 3.5; stroke-linecap: round; }
 .pk-label, .pk-time { fill: #fff; text-anchor: middle; dominant-baseline: central; }
 .pk-label { font-size: 18px; font-weight: 600; }
-.pk-time { font-size: 15px; opacity: 0.8; direction: ltr; unicode-bidi: plaintext; }
+.pk-time { font-size: 16px; opacity: 0.85; direction: ltr; unicode-bidi: plaintext; }
 .pk-label.next, .pk-time.next { fill: var(--gold, #d4ae62); opacity: 1; }
 .pk-hand { stroke: var(--gold, #d4ae62); stroke-width: 4; stroke-linecap: round; }
 .pk-hub { fill: var(--gold, #d4ae62); }
@@ -26,28 +26,33 @@
 .lg-end::before { background: var(--end-on-dark, #a9cde3); }
 
 
-/* Ornamental star bezel (prayer-clock-ornaments.js, the default dial; ?dial=plain for the original). Suhail's "mint and cream"
-   colours, made for the green welcome screen and the black screensaver. */
+/* Ornamental star bezel (prayer-clock-ornaments.js, the default dial; ?dial=plain for the original). Colours follow the
+   app's four roles (Dec 16 2026): the ring and its lines are a tint of the brand green (the start screens' family), the
+   stars, dots and hand are gold (ornament), the hour numbers cream. Made for the dark welcome screen and the screensaver. */
 .pk-star {
-  --pk-bezel: rgba(200, 230, 212, 0.18);  /* the ring between the two rim lines */
-  --pk-rim: #cfe8d9;                      /* rim lines, small stars and dots: pale mint */
-  --pk-s0: #f5efe3;                       /* big stars at 0, 6, 12, 18: brand cream */
-  --pk-s1: #ead9b0;                       /* big stars at 3, 9, 15, 21: light gold */
-  --pk-face: rgba(207, 232, 217, 0.08);
-  --pk-num: #e4f2ea;
+  --pk-bezel: rgba(31, 92, 63, 0.55);     /* the ring: brand green */
+  --pk-rim: #b1c6bc;                      /* rim and separation lines: a light tint of brand green */
+  --pk-orn: var(--gold, #d4ae62);         /* small stars and dots: brand gold */
+  --pk-face: rgba(177, 198, 188, 0.06);
+  --pk-num: #f5efe3;                      /* hour numbers in the ring: brand cream */
 }
 .pko-face { fill: var(--pk-face); stroke: none; }
 .pko-rosette { fill: none; stroke: var(--pk-rim); stroke-width: 1.2; opacity: 0.3; }
 .pko-bezel { fill: var(--pk-bezel); }
 .pko-line { fill: none; stroke: var(--pk-rim); }
 .pko-line.thin { opacity: 0.6; }
-.pko-bigstar.pko-s0 { fill: var(--pk-s0); }
-.pko-bigstar.pko-s1 { fill: var(--pk-s1); }
-.pko-smallstar { fill: none; stroke: var(--pk-rim); }
-.pko-dot { fill: var(--pk-rim); }
+.pko-smallstar { fill: none; stroke: var(--pk-orn); }
+.pko-dot { fill: var(--pk-orn); }
 .pko-dot.dim { opacity: 0.6; }
 .pko-hand { fill: var(--gold, #d4ae62); }
 .pko-hub-eye { fill: #1f5c3f; }
-.pk-star .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--pk-num); }
+.pk-star .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 700; font-size: 20px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--pk-num); }
 .pk-star .pk-slice { opacity: 0.28; }
 .pk-star .pk-slice.now { opacity: 0.55; }
+
+/* Thin separation lines along the slice edges (start and end of each prayer's time) */
+.pk-sep { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.2; }
+.pk-star .pk-sep { stroke: var(--pk-rim); opacity: 0.85; }
+.pk-name { fill: #f5efe3; opacity: 0.78; font-size: 15px; font-weight: 500; letter-spacing: 0.02em; text-anchor: middle; dominant-baseline: central; }
+.pk-name.next { fill: var(--gold, #d4ae62); opacity: 0.95; }
+:lang(ar) .pk-name { font-family: var(--font-title, serif); font-size: 17px; font-weight: 400; letter-spacing: 0; }
