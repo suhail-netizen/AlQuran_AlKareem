@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -52 104 104">
-<defs><radialGradient id="g" cx="0" cy="-10" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a7a54"/><stop offset="1" stop-color="#123a28"/></radialGradient>
+<defs><radialGradient id="g" cx="0" cy="-10" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9a3236"/><stop offset="1" stop-color="#4a1215"/></radialGradient>
 <linearGradient id="au" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ecd296"/><stop offset=".5" stop-color="#d4ae62"/><stop offset="1" stop-color="#a8833c"/></linearGradient></defs>
 <path d="M0.00 -50.00 Q15.31 -36.96 35.36 -35.36 Q36.96 -15.31 50.00 0.00 Q36.96 15.31 35.36 35.36 Q15.31 36.96 0.00 50.00 Q-15.31 36.96 -35.36 35.36 Q-36.96 15.31 -50.00 0.00 Q-36.96 -15.31 -35.36 -35.36 Q-15.31 -36.96 0.00 -50.00Z" fill="url(#au)"/>
 <path d="M0.00 -46.50 Q14.24 -34.37 32.88 -32.88 Q34.37 -14.24 46.50 0.00 Q34.37 14.24 32.88 32.88 Q14.24 34.37 0.00 46.50 Q-14.24 34.37 -32.88 32.88 Q-34.37 14.24 -46.50 0.00 Q-34.37 -14.24 -32.88 -32.88 Q-14.24 -34.37 0.00 -46.50Z" fill="url(#g)"/>

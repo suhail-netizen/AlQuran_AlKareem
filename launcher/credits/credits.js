@@ -14,7 +14,7 @@
       title: 'المصادر والشكر',
       copyright: '© 2026 وقف مُتسامي. جميع الحقوق محفوظة.',
       intro: 'نشكر كل من أتاح عمله ليُستخدم في هذه التطبيقات. هنا مصدر كل نص وصورة وخط وبيانات، وترخيص كل منها، مرتّبة حسب التطبيق. نص القرآن الكريم لا يُغيَّر، وكل عمل يُعرض كما نشره أصحابه.',
-      back: { quran: 'المصحف', account: 'حسابي', menu: 'التطبيقات' },
+      back: { quran: 'المصحف', account: 'حسابي', menu: 'الرئيسية' },
       what: 'المحتوى', licence: 'الترخيص', source: 'المصدر', checked: 'المراجعة',
       tafsirHead: 'التفسير والترجمة (تُحمَّل عند القراءة)',
     },
@@ -22,7 +22,7 @@
       title: 'Credits and sources',
       copyright: '© 2026 Mutasami Endowment. All rights reserved.',
       intro: 'With thanks to everyone whose work is used in these apps. Here is where every text, image, font and piece of data comes from, and its licence, grouped by app. The Quranic text is never altered, and every work is shown as its authors published it.',
-      back: { quran: 'Quran', account: 'My account', menu: 'Apps' },
+      back: { quran: 'Quran', account: 'My account', menu: 'Home' },
       what: 'Content', licence: 'Licence', source: 'Source', checked: 'Checked',
       tafsirHead: 'Tafsir and translation (loaded as you read)',
     },
@@ -31,7 +31,7 @@
   // Each item: what it is, its name, who made it, its licence, a note, and a link (plain text in kiosk mode).
   const GROUPS = [
     {
-      id: 'quran', icon: '../quran/icons/icon-192.png', name: { ar: 'القرآن الكريم', en: 'Al-Quran Al-Kareem' },
+      id: 'quran', badge: true, icon: '../brand/badges/quran-light.svg', name: { ar: 'القرآن الكريم', en: 'Al-Quran Al-Kareem' },
       items: [
         {
           what: { ar: 'صفحات المصحف', en: 'Mushaf pages' },
@@ -85,7 +85,7 @@
       ],
     },
     {
-      id: 'hadith', icon: '../hadith/icon.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
+      id: 'hadith', badge: true, icon: '../brand/badges/hadith-light.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
       items: [
         {
           what: { ar: 'نص الأربعين النووية', en: "Arabic text of An-Nawawi's Forty" },
@@ -104,7 +104,7 @@
       ],
     },
     {
-      id: 'prayer', icon: '../prayer/icon.svg', name: { ar: 'مواقيت الصلاة', en: 'Prayer times' },
+      id: 'prayer', badge: true, icon: '../brand/badges/prayer-light.svg', name: { ar: 'مواقيت الصلاة', en: 'Prayer times' },
       items: [
         {
           what: { ar: 'حساب المواقيت', en: 'Prayer time calculation' },
@@ -137,7 +137,7 @@
       ],
     },
     {
-      id: 'calendar', icon: '../calendar/icon.svg', name: { ar: 'التقويم', en: 'Calendar' },
+      id: 'calendar', badge: true, icon: '../brand/badges/calendar-light.svg', name: { ar: 'التقويم', en: 'Calendar' },
       items: [
         {
           what: { ar: 'أطوار القمر وشروقه وغروبه', en: 'Moon phases, moonrise and moonset' },
@@ -161,7 +161,7 @@
       ],
     },
     {
-      id: 'radio', icon: '../radio/icon.svg', name: { ar: 'البث المباشر (مرئي ومسموع)', en: 'Live (watch and listen)' },
+      id: 'radio', badge: true, icon: '../brand/badges/radio-light.svg', name: { ar: 'البث المباشر (مرئي ومسموع)', en: 'Live (watch and listen)' },
       items: [
         {
           what: { ar: 'بث مرئي', en: 'Live TV' },
@@ -210,7 +210,7 @@
       ],
     },
     {
-      id: 'weather', icon: '../weather/icon.svg', name: { ar: 'الطقس', en: 'Weather' },
+      id: 'weather', badge: true, icon: '../brand/badges/weather-light.svg', name: { ar: 'الطقس', en: 'Weather' },
       items: [
         {
           what: { ar: 'بيانات الطقس', en: 'Weather data' },
@@ -340,7 +340,7 @@
       const sec = el('section', 'card group');
       sec.id = `g-${g.id}`;
       const head = el('div', 'group-head');
-      const img = el('img', g.tile ? 'tile' : ''); img.src = g.icon; img.alt = '';
+      const img = el('img', g.tile ? 'tile' : g.badge ? 'badge' : ''); img.src = badgeSrc(g); img.alt = '';
       head.append(img, el('h2', '', L(g.name)));
       sec.appendChild(head);
       const ul = el('ul', 'items');
@@ -353,11 +353,16 @@
 
       const a = el('a', '', '');
       a.href = `#g-${g.id}`;
-      const ji = el('img', g.tile ? 'tile' : ''); ji.src = g.icon; ji.alt = '';
+      const ji = el('img', g.tile ? 'tile' : g.badge ? 'badge' : ''); ji.src = badgeSrc(g); ji.alt = '';
       a.append(ji, document.createTextNode(L(g.name)));
       a.addEventListener('click', (e) => { e.preventDefault(); sec.scrollIntoView({ block: 'start' }); });
       jump.appendChild(a);
     }
+  }
+
+  // Apps show their menu badge (family colour; the deeper dark file in dark mode), as in the apps menu.
+  function badgeSrc(g) {
+    return g.badge && document.documentElement.getAttribute('data-theme') === 'dark' ? g.icon.replace('-light.svg', '-dark.svg') : g.icon;
   }
 
   document.documentElement.lang = lang;
@@ -374,6 +379,9 @@
 
   const BACK = { quran: '../quran/', account: '../#account', menu: '../#menu' };
   $('back-label').textContent = T.back[from] || T.back.menu;
+  // Back to the apps menu uses the same house icon and label as every app; back to the reader
+  // or My account keeps the chevron (design review, Dec 16 2026).
+  if (!BACK[from] || from === 'menu') $('back-btn').querySelector('svg').innerHTML = '<path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/>';
   $('back-btn').addEventListener('click', () => { location.href = BACK[from] || BACK.menu; });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {

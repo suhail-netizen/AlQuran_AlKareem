@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -52 104 104">
-<defs><radialGradient id="g" cx="0" cy="-10" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8e2e33"/><stop offset="1" stop-color="#3a0f12"/></radialGradient>
+<defs><radialGradient id="g" cx="0" cy="-10" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34509e"/><stop offset="1" stop-color="#121d45"/></radialGradient>
 <linearGradient id="au" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ecd296"/><stop offset=".5" stop-color="#d4ae62"/><stop offset="1" stop-color="#a8833c"/></linearGradient></defs>
 <path d="M0.00 -50.00 Q15.31 -36.96 35.36 -35.36 Q36.96 -15.31 50.00 0.00 Q36.96 15.31 35.36 35.36 Q15.31 36.96 0.00 50.00 Q-15.31 36.96 -35.36 35.36 Q-36.96 15.31 -50.00 0.00 Q-36.96 -15.31 -35.36 -35.36 Q-15.31 -36.96 0.00 -50.00Z" fill="url(#au)"/>
 <path d="M0.00 -46.50 Q14.24 -34.37 32.88 -32.88 Q34.37 -14.24 46.50 0.00 Q34.37 14.24 32.88 32.88 Q14.24 34.37 0.00 46.50 Q-14.24 34.37 -32.88 32.88 Q-34.37 14.24 -46.50 0.00 Q-34.37 -14.24 -32.88 -32.88 Q-14.24 -34.37 0.00 -46.50Z" fill="url(#g)"/>
@@ -7,7 +7,7 @@
 <rect x="-30" y="-30" width="60" height="60" fill="none" stroke="#d4ae62" stroke-width=".7" opacity=".55" transform="rotate(45)"/>
 <rect x="-30" y="-30" width="60" height="60" fill="none" stroke="#d4ae62" stroke-width=".7" opacity=".55"/>
 <g fill="#d4ae62"><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(0)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(45)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(90)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(135)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(180)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(225)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(270)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(315)"/></g>
-<g transform="scale(0.95)"><path d="M-4 -20 A18 18 0 1 0 14 8 A14 14 0 1 1 -4 -20Z" fill="#D4AE62"/>
-   <g fill="none" stroke="#D4AE62" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-   <path d="M2 20 V10 Q2 2 10 -1 Q18 2 18 10 V20 Z"/><path d="M10 -1 V-5"/><path d="M-2 20 H22"/>
-   <path d="M20 20 V-8 M18 -8 H22 M20 -8 L20 -13"/></g></g></svg>
+<g transform="scale(0.95)"><g fill="none" stroke="#D4AE62" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="-19" y="-14" width="38" height="33" rx="3"/><path d="M-19 -5 H19"/><path d="M-10 -19 V-10 M10 -19 V-10"/></g>
+   <g fill="#D4AE62"><circle cx="-12" cy="2" r="2"/><circle cx="-4" cy="2" r="2"/><circle cx="4" cy="2" r="2"/><circle cx="12" cy="2" r="2"/><circle cx="-12" cy="9" r="2"/><circle cx="-4" cy="9" r="2"/><circle cx="4" cy="9" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="-12" cy="15" r="2"/><circle cx="-4" cy="15" r="2"/><circle cx="4" cy="15" r="2"/></g>
+   <path d="M11 10 A5 5 0 1 0 15 18 A4 4 0 1 1 11 10Z" fill="#D4AE62"/></g></svg>

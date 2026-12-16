@@ -66,7 +66,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
   will-change: transform;
+  transition: opacity 0.8s ease;
 }
+.welcome-logo.over { opacity: 0.22; }   /* fainter while it crosses the prayer clock or list */
 .welcome-inner { position: relative; z-index: 1; }
 .welcome-inner {
   margin: auto;
@@ -288,7 +290,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #fff;
 }
 .menu-head { flex: 1; min-width: 0; text-align: center; }
-.menu-title { font-size: clamp(1.2rem, 3vmin, 1.6rem); font-weight: 600; }
+.menu-title { font-size: clamp(1.2rem, 3vmin, 1.6rem); font-weight: 700; color: var(--gold); }
 /* The app's name, Tasama, as the apps menu heading */
 .menu-title.app-title { font-size: clamp(1.5rem, 4vmin, 2.1rem); font-weight: 700; color: var(--gold); line-height: 1.2; }
 /* About the name card in My account */
@@ -358,7 +360,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app-badge { display: block; width: 176px; height: 176px; flex: none; transition: transform 0.2s; }
 .app-badge img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
 .app-tile:hover .app-badge { transform: translateY(-2px); }
-/* Green badges in light mode, burgundy in dark mode */
+/* Family-coloured badges: the light file in light mode, the deeper dark file in dark mode */
 .app-badge .badge-dark, :root[data-theme="dark"] .app-badge .badge-light { display: none; }
 :root[data-theme="dark"] .app-badge .badge-dark { display: block; }
 :root[data-theme="dark"] .app-badge img { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)); }

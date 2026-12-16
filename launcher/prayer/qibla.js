@@ -339,14 +339,16 @@
     $('q-tip-head').textContent = t.tipHead;
     $('q-tip-note').textContent = t.tipNote;
 
-    // Diagnostic line, so the tablet's owner can see whether a compass was found.
+    // Compass check line, so the tablet's owner can see whether a compass was found. The raw sensor
+    // counts show only with ?debug=1 in the address (design review, Dec 16 2026).
     const extra = `deviceorientationabsolute: ${'ondeviceorientationabsolute' in window ? compass.abs : '–'}, deviceorientation: ${compass.rel}${compass.relNull ? ` (${compass.relNull} empty)` : ''}`;
     const st = { checking: t.dChecking, live: t.dLive(compass.src), none: t.dNone, needtap: t.dNeedTap, denied: t.dDenied, insecure: t.dInsecure }[compass.state];
-    $('q-diag').replaceChildren(t.diag + st, document.createElement('br'), Object.assign(document.createElement('span'), { dir: 'ltr', textContent: extra }));
+    $('q-diag').replaceChildren(t.diag + st, ...(DEBUG ? [document.createElement('br'), Object.assign(document.createElement('span'), { dir: 'ltr', textContent: extra })] : []));
     $('q-perm').hidden = compass.state !== 'needtap';
     $('q-perm').textContent = t.useCompass;
   }
 
+  const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
   let lastDraw = 0, timer = null, lang = 'ar';
   function show(l) {
     lang = l;
