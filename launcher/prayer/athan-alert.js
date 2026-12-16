@@ -2,6 +2,7 @@
 // Prayer-time alert: when a prayer's time comes in, a banner shows on top of whatever screen is open
 // (start screen, apps, screensaver clock, Quran reader) and a short chime plays.
 // Each of the five prayers has its own choice, set in Prayer times > Settings > Alerts:
+//   'takbir' = banner and the opening Takbir (sounds/takbir.mp3, the Athan's first 12 s, faded out),
 //   'athan' = banner and the full Athan (sounds/athan.mp3, about 3.5 min; the banner button stops it),
 //   'sound' = banner and chime (default), 'banner' = banner only, 'off' = nothing.
 // Saved on the tablet in localStorage 'athan.alerts' (kept until the user chooses Delete my data).
@@ -24,8 +25,9 @@
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/prayer\/athan-alert\.js.*$/, '');
   const CHIME = ROOT + 'prayer/sounds/chime.mp3';
   const ATHAN = ROOT + 'prayer/sounds/athan.mp3';
+  const TAKBIR = ROOT + 'prayer/sounds/takbir.mp3';
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  const CHOICES = ['athan', 'sound', 'banner', 'off'];
+  const CHOICES = ['athan', 'takbir', 'sound', 'banner', 'off'];
   // The recording has no «الصلاة خير من النوم», so it is not offered for Fajr. Add a Fajr recording, then empty this list.
   const NO_ATHAN = ['fajr'];
   const allowed = (p, v) => CHOICES.includes(v) && !(v === 'athan' && NO_ATHAN.includes(p));
@@ -69,7 +71,7 @@
   let audio = null, fullyPlaying = false, saverPaused = false;
   const player = () => { if (!audio) { audio = new Audio(); audio.preload = 'auto'; audio.addEventListener('ended', ended); } return audio; };
   function play(kind) {
-    const url = kind === 'athan' ? ATHAN : CHIME;
+    const url = kind === 'athan' ? ATHAN : kind === 'takbir' ? TAKBIR : CHIME;
     stopSound();
     const a = player();
     a.src = url;
@@ -189,9 +191,10 @@
       if (shownKey !== due.key) {
         show(due.p, due.t, due.key);
         // Sound once per prayer, when its time comes (not again on every screen it is seen on).
-        if ((alerts[due.p] === 'sound' || alerts[due.p] === 'athan') && get('athan.sounded') !== due.key) {
+        const kind = { sound: 'chime', takbir: 'takbir', athan: 'athan' }[alerts[due.p]];
+        if (kind && get('athan.sounded') !== due.key) {
           set('athan.sounded', due.key);
-          play(alerts[due.p] === 'athan' ? 'athan' : 'chime');
+          play(kind);
           setButton();
         }
         try { if (window.fully && typeof fully.turnScreenOn === 'function') fully.turnScreenOn(); } catch (e) { /* ignore */ }
@@ -203,12 +206,12 @@
     timer = setTimeout(check, wait);
   }
 
-  // Shows the banner now and plays the chime or the Athan, for the Try buttons in settings.
+  // Shows the banner now and plays the chime, the Takbir or the Athan, for the Try buttons in settings.
   function preview(p = 'asr', kind = 'chime') {
     const P = window.Prayer;
     if (!P) return;
     show(p, new Date(), '');
-    play(kind === 'athan' ? 'athan' : 'chime');
+    play(['athan', 'takbir'].includes(kind) ? kind : 'chime');
     setButton();
   }
 

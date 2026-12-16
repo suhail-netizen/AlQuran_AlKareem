@@ -15,7 +15,7 @@ const FILES = [
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
   './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',
-  './prayer/qibla.js', './prayer/athan-alert.js', './prayer/sounds/chime.mp3', './prayer/sounds/athan.mp3', './prayer/prayer-clock-ornaments.js', './prayer/prayer-clock.js', './prayer/prayer-clock.css', './clock/', './clock/index.html', './clock/clock.css', './clock/clock.js', './clock/saver.js',
+  './prayer/qibla.js', './prayer/athan-alert.js', './prayer/sounds/chime.mp3', './prayer/sounds/athan.mp3', './prayer/sounds/takbir.mp3', './prayer/prayer-clock-ornaments.js', './prayer/prayer-clock.js', './prayer/prayer-clock.css', './clock/', './clock/index.html', './clock/clock.css', './clock/clock.js', './clock/saver.js',
   './weather/', './weather/index.html', './weather/weather.css', './weather/weather.js', './weather/weather-core.js', './weather/icon.svg',
   './calendar/', './calendar/index.html', './calendar/calendar.css', './calendar/calendar.js', './calendar/moon.js', './calendar/moon.webp', './calendar/icon.svg',
   './calendar/vendor/astronomy.browser.min.js',
