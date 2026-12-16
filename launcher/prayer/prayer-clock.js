@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Prayer clock: today's prayer times on a 24-hour dial (one turn a day), 00:00 at the top.
 // Thin separation lines run from the centre to the rim along the edges of each prayer's slice (where it starts and
-// ends); the five prayers are labelled outside. Time marks sit
+// ends); each prayer's name sits inside its slice and its start time outside the dial. Time marks sit
 // outside the rim: hours, longer every 3 hours, and minor marks every 15 minutes. Each prayer's time is a soft pie slice from the centre; the gold hand is the time now in the prayer city.
 // The ornamental star bezel (the default) comes from prayer-clock-ornaments.js; ?dial=plain draws the original dial.
 // Used by the welcome screen and the screensaver page (clock/). Styles: prayer/prayer-clock.css. Needs prayer-core.js.
@@ -72,14 +72,28 @@
   // Numbers every 3 hours (0-23, Western digits), inside the dial.
   // On the star bezel they sit in the ring itself, so the separation lines never cross them (Suhail, Dec 16 2026).
   for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, ds === 'plain' ? R - 34 : R + 12.5); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
-  // Prayer names and times outside the dial, at each prayer's start.
+  // Each prayer's name inside its slice (Suhail, Dec 16 2026), and its start time outside the dial at the start line.
   for (const p of P.LIST) {
     const h = hourOf(t[p]);
-    // the star bezel is wider, so labels sit further out, most at the sides where the words are widest
-    const [x, y] = pt(h, ds === 'plain' ? R + 38 : R + 50 + 14 * Math.abs(Math.sin(h * Math.PI / 12)));
-    const time = P.formatTime(t[p], L, s);
-    svg += `<text class="pk-label${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y - 8)}">${esc(P.NAMES[L][p])}</text>`;
-    svg += `<text class="pk-time${p === n.next ? ' next' : ''}" x="${f(x)}" y="${f(y + 12)}">${esc(time)}</text>`;
+    const nx = p === n.next ? ' next' : '';
+    const name = P.NAMES[L][p];
+    const e = t[until[p]];
+    if (e) {
+      const span = (hourOf(e) - h + 24) % 24, hm = h + span / 2, r = R * 0.64;
+      const [x, y] = pt(hm, r);
+      // roughly how wide the name is (viewBox units), against the slice's width at that radius
+      const wide = name.length * (L === 'ar' ? 8.5 : 9.5) + 10;
+      if (2 * Math.PI * r * span / 24 >= wide) {
+        svg += `<text class="pk-name${nx}" x="${f(x)}" y="${f(y)}">${esc(name)}</text>`;
+      } else {
+        // a narrow slice: the name runs along the slice, from the centre outwards, kept upright on the left half
+        const deg = hm * 15 % 360, rot = deg > 180 ? deg + 90 : deg - 90;
+        svg += `<text class="pk-name${nx}" x="${f(x)}" y="${f(y)}" transform="rotate(${f(rot)} ${f(x)} ${f(y)})">${esc(name)}</text>`;
+      }
+    }
+    // the star bezel is wider, so times sit further out, most at the sides where they are widest
+    const [x, y] = pt(h, ds === 'plain' ? R + 30 : R + 42 + 20 * Math.abs(Math.sin(h * Math.PI / 12)));
+    svg += `<text class="pk-time${nx}" x="${f(x)}" y="${f(y)}">${esc(P.formatTime(t[p], L, s))}</text>`;
   }
   // The hand: the time now in the prayer city.
   const [hx, hy] = pt(hourOf(now), R - 18);
