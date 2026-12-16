@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -52 104 104">
+<defs><radialGradient id="g" cx="0" cy="-10" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#26397a"/><stop offset="1" stop-color="#0c1430"/></radialGradient>
+<linearGradient id="au" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ecd296"/><stop offset=".5" stop-color="#d4ae62"/><stop offset="1" stop-color="#a8833c"/></linearGradient></defs>
+<path d="M0.00 -50.00 Q15.31 -36.96 35.36 -35.36 Q36.96 -15.31 50.00 0.00 Q36.96 15.31 35.36 35.36 Q15.31 36.96 0.00 50.00 Q-15.31 36.96 -35.36 35.36 Q-36.96 15.31 -50.00 0.00 Q-36.96 -15.31 -35.36 -35.36 Q-15.31 -36.96 0.00 -50.00Z" fill="url(#au)"/>
+<path d="M0.00 -46.50 Q14.24 -34.37 32.88 -32.88 Q34.37 -14.24 46.50 0.00 Q34.37 14.24 32.88 32.88 Q14.24 34.37 0.00 46.50 Q-14.24 34.37 -32.88 32.88 Q-34.37 14.24 -46.50 0.00 Q-34.37 -14.24 -32.88 -32.88 Q-14.24 -34.37 0.00 -46.50Z" fill="url(#g)"/>
+<path d="M0.00 -42.50 Q13.01 -31.41 30.05 -30.05 Q31.41 -13.01 42.50 0.00 Q31.41 13.01 30.05 30.05 Q13.01 31.41 0.00 42.50 Q-13.01 31.41 -30.05 30.05 Q-31.41 13.01 -42.50 0.00 Q-31.41 -13.01 -30.05 -30.05 Q-13.01 -31.41 0.00 -42.50Z" fill="none" stroke="#d4ae62" stroke-width=".9"/>
+<rect x="-30" y="-30" width="60" height="60" fill="none" stroke="#d4ae62" stroke-width=".7" opacity=".55" transform="rotate(45)"/>
+<rect x="-30" y="-30" width="60" height="60" fill="none" stroke="#d4ae62" stroke-width=".7" opacity=".55"/>
+<g fill="#d4ae62"><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(0)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(45)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(90)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(135)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(180)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(225)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(270)"/><path d="M0 -40 L2 -37 L0 -34 L-2 -37Z" transform="rotate(315)"/></g>
+<g transform="scale(0.95)"><g fill="none" stroke="#D4AE62" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="-19" y="-14" width="38" height="33" rx="3"/><path d="M-19 -5 H19"/><path d="M-10 -19 V-10 M10 -19 V-10"/></g>
+   <g fill="#D4AE62"><circle cx="-12" cy="2" r="2"/><circle cx="-4" cy="2" r="2"/><circle cx="4" cy="2" r="2"/><circle cx="12" cy="2" r="2"/><circle cx="-12" cy="9" r="2"/><circle cx="-4" cy="9" r="2"/><circle cx="4" cy="9" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="-12" cy="15" r="2"/><circle cx="-4" cy="15" r="2"/><circle cx="4" cy="15" r="2"/></g>
+   <path d="M11 10 A5 5 0 1 0 15 18 A4 4 0 1 1 11 10Z" fill="#D4AE62"/></g></svg>

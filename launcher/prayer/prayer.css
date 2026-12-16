@@ -24,14 +24,14 @@ button, select { font: inherit; color: inherit; }
   gap: 8px;
   min-height: 64px;
   padding: calc(env(safe-area-inset-top) + 4px) 10px 4px;
-  background: var(--green);
+  background: var(--bar-bg);
   color: #fff;
 }
 .bar-title { flex: 1; min-width: 0; text-align: center; }
-.bar-title h1 { font-size: clamp(0.95rem, 2.4vmin, 1.15rem); font-weight: 600; opacity: 0.9; }
-.bar-title h1 { line-height: 1.2; }
-/* City and country: large and clear */
-.bar-sub { font-size: clamp(1.05rem, 3vmin, 1.35rem); font-weight: 600; color: var(--gold); line-height: 1.25; overflow-wrap: anywhere; }
+/* Top bar (same in every app): app name in the title font and gold, optional context line below in small cream type */
+.bar-title h1 { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 700; color: var(--gold); line-height: 1.25; }
+/* City and country: clear (Suhail wants it large), cream under the gold app name */
+.bar-sub { font-size: clamp(1rem, 2.8vmin, 1.2rem); font-weight: 600; opacity: 0.88; line-height: 1.3; overflow-wrap: anywhere; }
 .bar-btn {
   flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem;
@@ -80,7 +80,8 @@ body[data-view="month"] .content { overflow: hidden; }
 
 /* Today */
 .dates { text-align: center; }
-.hijri { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--title); }
+.hijri { font-family: var(--font-title); font-size: clamp(1.3rem, 3.6vmin, 1.7rem); font-weight: 700; color: var(--title); }   /* page headings in the title font, like the Calendar (design review) */
+:lang(en) .hijri { font-family: var(--font-title-en); }
 .greg { color: var(--muted); margin-top: 2px; }
 .next { text-align: center; margin: clamp(14px, 3vh, 26px) 0; }
 .next-label { color: var(--muted); font-size: 0.95rem; }
@@ -144,9 +145,10 @@ body[data-view="month"] .content { overflow: hidden; }
   position: fixed; z-index: 11; inset: auto 0 0 0; margin: 0 auto;
   width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
   background: var(--surface); color: var(--ink); border-radius: 20px 20px 0 0; box-shadow: var(--shadow);
+  border-top: 3px solid var(--gold);   /* dialogs: gold top rule and a title in the title font (design review) */
   padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px;
 }
-.settings h2 { font-size: 1.25rem; }
+.settings h2 { font-size: 1.5rem; color: var(--title); }
 .row { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
 .row select { font-weight: 400; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--cream); font-size: 1rem; }
 /* Prayer-time alerts in settings */
@@ -156,6 +158,7 @@ body[data-view="month"] .content { overflow: hidden; }
 .set-tabs .view-btn { min-height: 44px; font-size: 0.98rem; }
 .set-pane { display: flex; flex-direction: column; gap: 12px; }
 .set-pane[hidden] { display: none; }
+.alert-tries { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .settings #settings-close { margin-top: auto; }
 .alert-list { display: flex; flex-direction: column; gap: 8px; }
 .alert-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; font-weight: 600; }
@@ -205,7 +208,7 @@ body[data-view="month"] .content { overflow: hidden; }
 .q-arrow { stroke: var(--green); stroke-width: 5; stroke-linecap: round; }
 .q-head { fill: var(--green); }
 :root[data-theme="dark"] .q-arrow { stroke: #5fbf8a; }
-:root[data-theme="dark"] .q-head { fill: #5fbf8a; }
+:root[data-theme="dark"] .q-head { fill: #8fa6e0; }   /* light brand blue: Prayer times is in the blue (time) family */
 .q-kaaba { fill: #151515; stroke: var(--gold); stroke-width: 1; }
 .q-kaaba-band { fill: var(--gold); }
 .q-hub { fill: var(--gold); }

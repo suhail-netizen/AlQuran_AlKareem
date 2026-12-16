@@ -12,11 +12,12 @@ button { font: inherit; color: inherit; }
 
 .bar {
   flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px;
-  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--green); color: #fff;
+  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--bar-bg); color: #fff;
 }
 .bar-title { flex: 1; min-width: 0; text-align: center; }
-.bar-title h1 { font-size: clamp(0.95rem, 2.4vmin, 1.15rem); font-weight: 600; opacity: 0.9; line-height: 1.2; }
-.bar-sub { font-size: clamp(1.05rem, 3vmin, 1.35rem); font-weight: 600; color: var(--gold); line-height: 1.25; overflow-wrap: anywhere; }
+/* Top bar (same in every app): app name in the title font and gold, optional context line below in small cream type */
+.bar-title h1 { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 700; color: var(--gold); line-height: 1.25; }
+.bar-sub { font-size: clamp(0.8rem, 2vmin, 0.95rem); font-weight: 500; opacity: 0.88; line-height: 1.3; overflow-wrap: anywhere; }
 .bar-btn {
   flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8rem;
@@ -36,20 +37,25 @@ button { font: inherit; color: inherit; }
 
 /* Icons */
 .wx-icon { width: 40px; height: 40px; flex: none; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.wx-sun { stroke: #e0a316; fill: none; }
-.wx-sun:is(circle) { fill: #f6c445; }
-.wx-moon { stroke: #8a93c7; fill: #c9cdf0; }
-.wx-cloud { stroke: #7f8c93; fill: #e3e9ec; }
-.wx-rain { stroke: var(--rain); }
-.wx-fog { stroke: #9aa5ab; }
-.wx-snow { fill: #7fb8e6; stroke: none; }
-.wx-bolt { stroke: #e0a316; stroke-width: 2.8; }
-:root[data-theme="dark"] .wx-cloud { fill: #46535a; stroke: #9aa5ab; }
+/* Line icons in the brand style (like the menu badges): gold sun and moon, ink-line clouds on paper,
+   brand-blue rain. Dark mode lightens the lines. */
+.wx-sun { stroke: #c29a45; fill: none; }
+.wx-sun:is(circle) { fill: rgba(212, 174, 98, 0.22); }
+.wx-moon { stroke: #c29a45; fill: rgba(212, 174, 98, 0.16); }
+.wx-cloud { stroke: #5f6f68; fill: var(--surface); }
+.wx-rain { stroke: #22387a; }
+.wx-fog { stroke: #8c958f; }
+.wx-snow { fill: #22387a; stroke: none; }
+.wx-bolt { stroke: #c29a45; stroke-width: 2.8; }
+:root[data-theme="dark"] .wx-sun, :root[data-theme="dark"] .wx-moon, :root[data-theme="dark"] .wx-bolt { stroke: #d4ae62; }
+:root[data-theme="dark"] .wx-cloud { stroke: #cfc6b0; }
+:root[data-theme="dark"] .wx-rain { stroke: #8fa6e0; }
+:root[data-theme="dark"] .wx-snow { fill: #8fa6e0; }
 
 /* Now */
 .now-main { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 36px); }
 .now-icon .wx-icon { width: clamp(90px, 22vmin, 150px); height: auto; aspect-ratio: 1; }
-.now-temp { font-size: clamp(3.4rem, 13vmin, 6rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.now-temp { font-family: var(--font-title-en); color: var(--title); font-size: clamp(3.8rem, 14vmin, 6.6rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .now-text { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; color: var(--title); margin-top: 4px; }
 .now-hilo { color: var(--muted); margin-top: 2px; }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: clamp(14px, 3vh, 24px); }

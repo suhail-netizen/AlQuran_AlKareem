@@ -14,24 +14,24 @@
       title: 'المصادر والشكر',
       copyright: '© 2026 وقف مُتسامي. جميع الحقوق محفوظة.',
       intro: 'نشكر كل من أتاح عمله ليُستخدم في هذه التطبيقات. هنا مصدر كل نص وصورة وخط وبيانات، وترخيص كل منها، مرتّبة حسب التطبيق. نص القرآن الكريم لا يُغيَّر، وكل عمل يُعرض كما نشره أصحابه.',
-      back: { quran: 'المصحف', account: 'حسابي', menu: 'التطبيقات' },
+      back: { quran: 'المصحف', account: 'حسابي', menu: 'الرئيسية' },
       what: 'المحتوى', licence: 'الترخيص', source: 'المصدر', checked: 'المراجعة',
-      tafsirHead: 'التفسير والترجمة (تنزيل اختياري)',
+      tafsirHead: 'التفسير والترجمة (تُحمَّل عند القراءة)',
     },
     en: {
       title: 'Credits and sources',
       copyright: '© 2026 Mutasami Endowment. All rights reserved.',
       intro: 'With thanks to everyone whose work is used in these apps. Here is where every text, image, font and piece of data comes from, and its licence, grouped by app. The Quranic text is never altered, and every work is shown as its authors published it.',
-      back: { quran: 'Quran', account: 'My account', menu: 'Apps' },
+      back: { quran: 'Quran', account: 'My account', menu: 'Home' },
       what: 'Content', licence: 'Licence', source: 'Source', checked: 'Checked',
-      tafsirHead: 'Tafsir and translation (optional download)',
+      tafsirHead: 'Tafsir and translation (loaded as you read)',
     },
   }[lang];
 
   // Each item: what it is, its name, who made it, its licence, a note, and a link (plain text in kiosk mode).
   const GROUPS = [
     {
-      id: 'quran', icon: '../quran/icons/icon-192.png', name: { ar: 'القرآن الكريم', en: 'Al-Quran Al-Kareem' },
+      id: 'quran', badge: true, icon: '../brand/badges/quran-light.svg', name: { ar: 'القرآن الكريم', en: 'Al-Quran Al-Kareem' },
       items: [
         {
           what: { ar: 'صفحات المصحف', en: 'Mushaf pages' },
@@ -85,7 +85,7 @@
       ],
     },
     {
-      id: 'hadith', icon: '../hadith/icon.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
+      id: 'hadith', badge: true, icon: '../brand/badges/hadith-light.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
       items: [
         {
           what: { ar: 'نص الأربعين النووية', en: "Arabic text of An-Nawawi's Forty" },
@@ -104,7 +104,7 @@
       ],
     },
     {
-      id: 'prayer', icon: '../prayer/icon.svg', name: { ar: 'مواقيت الصلاة', en: 'Prayer times' },
+      id: 'prayer', badge: true, icon: '../brand/badges/prayer-light.svg', name: { ar: 'مواقيت الصلاة', en: 'Prayer times' },
       items: [
         {
           what: { ar: 'حساب المواقيت', en: 'Prayer time calculation' },
@@ -134,10 +134,16 @@
           lic: { ar: 'MIT', en: 'MIT' },
           link: 'https://github.com/cosinekitty/astronomy',
         },
+        {
+          what: { ar: 'الأذان', en: 'The Athan' },
+          name: { ar: 'تسجيل الأذان في تنبيه دخول وقت الصلاة', en: 'The Athan recording in the prayer-time alert' },
+          by: { ar: 'بصوت محمد بن مروان قصاص', en: 'Voice of Muhammad bin Marwan Qassas' },
+          lic: { ar: 'قدّمه وقف مُتسامي لهذا التطبيق.', en: 'Provided by the Mutasami Endowment for this app.' },
+        },
       ],
     },
     {
-      id: 'calendar', icon: '../calendar/icon.svg', name: { ar: 'التقويم', en: 'Calendar' },
+      id: 'calendar', badge: true, icon: '../brand/badges/calendar-light.svg', name: { ar: 'التقويم', en: 'Calendar' },
       items: [
         {
           what: { ar: 'أطوار القمر وشروقه وغروبه', en: 'Moon phases, moonrise and moonset' },
@@ -161,7 +167,7 @@
       ],
     },
     {
-      id: 'radio', icon: '../radio/icon.svg', name: { ar: 'البث المباشر (مرئي ومسموع)', en: 'Live (watch and listen)' },
+      id: 'radio', badge: true, icon: '../brand/badges/radio-light.svg', name: { ar: 'البث المباشر (مرئي ومسموع)', en: 'Live (watch and listen)' },
       items: [
         {
           what: { ar: 'بث مرئي', en: 'Live TV' },
@@ -210,7 +216,7 @@
       ],
     },
     {
-      id: 'weather', icon: '../weather/icon.svg', name: { ar: 'الطقس', en: 'Weather' },
+      id: 'weather', badge: true, icon: '../brand/badges/weather-light.svg', name: { ar: 'الطقس', en: 'Weather' },
       items: [
         {
           what: { ar: 'بيانات الطقس', en: 'Weather data' },
@@ -287,7 +293,8 @@
       const [src, chk] = L(w.shown).split(' · ');
       const note = [src, chk].filter(Boolean).join(lang === 'ar' ? '، ' : '; ');
       return {
-        what: { ar: w.kind === 'translation' ? 'ترجمة معاني القرآن' : 'تفسير', en: w.kind === 'translation' ? 'Translation of the meanings' : 'Tafsir' },
+        what: w.kind === 'translation' ? { ar: 'ترجمة معاني القرآن', en: 'Translation of the meanings' }
+          : w.kind === 'words' ? { ar: 'معاني الكلمات', en: 'Word meanings' } : { ar: 'تفسير', en: 'Tafsir' },
         name: w.name, by: w.by, lic: w.licence, note: { ar: note, en: note },
       };
     });
@@ -297,17 +304,38 @@
   const TAFSIR_FALLBACK = [
     {
       kind: 'tafsir',
-      name: { ar: 'التفسير الميسر', en: 'Al-Tafsir Al-Muyassar (Arabic)' },
-      by: { ar: 'مجمع الملك فهد لطباعة المصحف الشريف', en: 'King Fahd Glorious Quran Printing Complex' },
-      licence: { ar: 'من إصدار مجمع الملك فهد لطباعة المصحف الشريف. يُعرض كما هو دون تعديل، مع ذكر المصدر.', en: 'Published by the King Fahd Glorious Quran Printing Complex. Shown unchanged, with attribution.' },
-      shown: { ar: 'المصدر: Tanzil.net · رُوجع مع نسخة Quran.com', en: 'Source: Tanzil.net · checked against Quran.com' },
+      name: {ar: "التفسير الميسر", en: "Al-Tafsir Al-Muyassar (Arabic)"},
+      by: {ar: "مجمع الملك فهد لطباعة المصحف الشريف", en: "King Fahd Glorious Quran Printing Complex"},
+      licence: {ar: "من إصدار مجمع الملك فهد لطباعة المصحف الشريف. يُعرض كما هو دون تعديل، مع ذكر المصدر.", en: "Published by the King Fahd Glorious Quran Printing Complex. Shown unchanged, with attribution."},
+      shown: {ar: "المصدر: Tanzil.net · رُوجع مع نسخة Quran.com", en: "Source: Tanzil.net · checked against Quran.com"},
+    },
+    {
+      kind: 'tafsir',
+      name: {ar: "المختصر في تفسير القرآن الكريم", en: "Al-Mukhtasar in Interpreting the Noble Quran (Arabic)"},
+      by: {ar: "مركز تفسير للدراسات القرآنية", en: "Tafsir Center for Quranic Studies"},
+      licence: {ar: "من إصدار مركز تفسير للدراسات القرآنية عبر موسوعة القرآن الكريم (QuranEnc.com)، التي تأذن بإعادة نشره دون تعديل مع ذكر الناشر والمصدر.", en: "Published by the Tafsir Center for Quranic Studies on QuranEnc.com, which allows republishing without changes, naming the publisher and the source."},
+      shown: {ar: "المصدر: QuranEnc.com · رُوجع مع نسخة Quran.com", en: "Source: QuranEnc.com · checked against Quran.com"},
+    },
+    {
+      kind: 'tafsir',
+      name: {ar: "تفسير الجلالين", en: "Tafsir Al-Jalalayn (Arabic)"},
+      by: {ar: "جلال الدين المحلي وجلال الدين السيوطي", en: "Jalal al-Din al-Mahalli and Jalal al-Din al-Suyuti"},
+      licence: {ar: "تفسير تراثي (القرن التاسع الهجري) في الملك العام. النص الرقمي من Tanzil.net، يُعرض كما هو مع ذكر المصدر.", en: "A classical tafsir (15th century), in the public domain. Digital text from Tanzil.net, shown unchanged with attribution."},
+      shown: {ar: "المصدر: Tanzil.net · رُوجع مع نسخة Quran.com", en: "Source: Tanzil.net · checked against Quran.com"},
+    },
+    {
+      kind: 'words',
+      name: {ar: "السراج في بيان غريب القرآن", en: "Al-Siraj: meanings of difficult words (Arabic)"},
+      by: {ar: "د. محمد بن عبد العزيز الخضيري", en: "Dr. Muhammad ibn Abdulaziz al-Khudairi"},
+      licence: {ar: "منشور في موسوعة القرآن الكريم (QuranEnc.com)، التي تأذن بإعادة نشره دون تعديل مع ذكر الناشر والمصدر.", en: "Published on QuranEnc.com, which allows republishing without changes, naming the publisher and the source."},
+      shown: {ar: "المصدر: QuranEnc.com · رُوجع مع نسخة fawazahmed0", en: "Source: QuranEnc.com · checked against the fawazahmed0 copy"},
     },
     {
       kind: 'translation',
-      name: { ar: 'صحيح انترناشونال (ترجمة إنجليزية)', en: 'Saheeh International (English translation)' },
-      by: { ar: 'صحيح انترناشونال، دار أبي القاسم', en: 'Saheeh International, Dar Abul-Qasim' },
-      licence: { ar: '© صحيح انترناشونال. للاستخدام غير التجاري مع ذكر المصدر ودون تعديل (شروط Tanzil.net).', en: '© Saheeh International. Non-commercial use with attribution and without changes (Tanzil.net terms).' },
-      shown: { ar: 'المصدر: Tanzil.net · رُوجع مع نسخة QuranEnc.com', en: 'Source: Tanzil.net · checked against QuranEnc.com' },
+      name: {ar: "صحيح انترناشونال (ترجمة إنجليزية)", en: "Saheeh International (English translation)"},
+      by: {ar: "صحيح انترناشونال، دار أبي القاسم", en: "Saheeh International, Dar Abul-Qasim"},
+      licence: {ar: "© صحيح انترناشونال. للاستخدام غير التجاري مع ذكر المصدر ودون تعديل (شروط Tanzil.net).", en: "© Saheeh International. Non-commercial use with attribution and without changes (Tanzil.net terms)."},
+      shown: {ar: "المصدر: Tanzil.net · رُوجع مع نسخة QuranEnc.com", en: "Source: Tanzil.net · checked against QuranEnc.com"},
     },
   ];
 
@@ -318,7 +346,7 @@
       const sec = el('section', 'card group');
       sec.id = `g-${g.id}`;
       const head = el('div', 'group-head');
-      const img = el('img', g.tile ? 'tile' : ''); img.src = g.icon; img.alt = '';
+      const img = el('img', g.tile ? 'tile' : g.badge ? 'badge' : ''); img.src = badgeSrc(g); img.alt = '';
       head.append(img, el('h2', '', L(g.name)));
       sec.appendChild(head);
       const ul = el('ul', 'items');
@@ -331,11 +359,16 @@
 
       const a = el('a', '', '');
       a.href = `#g-${g.id}`;
-      const ji = el('img', g.tile ? 'tile' : ''); ji.src = g.icon; ji.alt = '';
+      const ji = el('img', g.tile ? 'tile' : g.badge ? 'badge' : ''); ji.src = badgeSrc(g); ji.alt = '';
       a.append(ji, document.createTextNode(L(g.name)));
       a.addEventListener('click', (e) => { e.preventDefault(); sec.scrollIntoView({ block: 'start' }); });
       jump.appendChild(a);
     }
+  }
+
+  // Apps show their menu badge (family colour; the deeper dark file in dark mode), as in the apps menu.
+  function badgeSrc(g) {
+    return g.badge && document.documentElement.getAttribute('data-theme') === 'dark' ? g.icon.replace('-light.svg', '-dark.svg') : g.icon;
   }
 
   document.documentElement.lang = lang;
@@ -352,6 +385,9 @@
 
   const BACK = { quran: '../quran/', account: '../#account', menu: '../#menu' };
   $('back-label').textContent = T.back[from] || T.back.menu;
+  // Back to the apps menu uses the same house icon and label as every app; back to the reader
+  // or My account keeps the chevron (design review, Dec 16 2026).
+  if (!BACK[from] || from === 'menu') $('back-btn').querySelector('svg').innerHTML = '<path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/>';
   $('back-btn').addEventListener('click', () => { location.href = BACK[from] || BACK.menu; });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {

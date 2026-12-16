@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-family="blue">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1f5c3f">
+  <meta name="theme-color" content="#22387a">
   <title>مواقيت الصلاة</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../theme.css">
@@ -150,7 +150,10 @@
     <section id="pane-alerts" class="set-pane" role="tabpanel" hidden>
       <p class="hint" data-t="alertsNote"></p>
       <div id="alert-list" class="alert-list"></div>
-      <button id="alert-try" class="link" type="button" data-t="alertTry"></button>
+      <div class="alert-tries">
+        <button id="takbir-try" class="link" type="button" data-t="takbirTry"></button>
+        <button id="athan-try" class="link" type="button" data-t="athanTry"></button>
+      </div>
     </section>
     <button id="settings-close" class="primary" type="button" data-t="done"></button>
   </aside>

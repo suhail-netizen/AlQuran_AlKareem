@@ -5,16 +5,17 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v69';
+const VERSION = 'v78';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
   './brand/logo-gold.svg', './brand/logo-watermark.svg', './brand/logo-watermark-cream.svg', './brand/logo-watermark-darkpage.svg', './brand/band.svg', './brand/bismillah.svg', './brand/star-tile.svg',
+  './brand/badges/quran-light.svg', './brand/badges/quran-dark.svg', './brand/badges/hadith-light.svg', './brand/badges/hadith-dark.svg', './brand/badges/prayer-light.svg', './brand/badges/prayer-dark.svg', './brand/badges/calendar-light.svg', './brand/badges/calendar-dark.svg', './brand/badges/radio-light.svg', './brand/badges/radio-dark.svg', './brand/badges/weather-light.svg', './brand/badges/weather-dark.svg',
   './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2', './fonts/cormorant-garamond-latin-500-normal.woff2', './fonts/cormorant-garamond-latin-600-normal.woff2', './fonts/cormorant-garamond-latin-ext-500-normal.woff2', './fonts/cormorant-garamond-latin-ext-600-normal.woff2',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
   './prayer/icon.svg', './prayer/vendor/adhan.umd.min.js', './prayer/cities.json',
-  './prayer/qibla.js', './prayer/athan-alert.js', './prayer/sounds/chime.mp3', './prayer/prayer-clock-ornaments.js', './prayer/prayer-clock.js', './prayer/prayer-clock.css', './clock/', './clock/index.html', './clock/clock.css', './clock/clock.js', './clock/saver.js',
+  './prayer/qibla.js', './prayer/athan-alert.js', './prayer/sounds/athan.mp3', './prayer/sounds/takbir.mp3', './prayer/prayer-clock-ornaments.js', './prayer/prayer-clock.js', './prayer/prayer-clock.css', './clock/', './clock/index.html', './clock/clock.css', './clock/clock.js', './clock/saver.js',
   './weather/', './weather/index.html', './weather/weather.css', './weather/weather.js', './weather/weather-core.js', './weather/icon.svg',
   './calendar/', './calendar/index.html', './calendar/calendar.css', './calendar/calendar.js', './calendar/moon.js', './calendar/moon.webp', './calendar/icon.svg',
   './calendar/vendor/astronomy.browser.min.js',

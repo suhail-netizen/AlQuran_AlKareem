@@ -12,9 +12,10 @@ button { font: inherit; color: inherit; }
 
 .bar {
   flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px;
-  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--green); color: #fff;
+  padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; background: var(--bar-bg); color: #fff;
 }
 .bar-title { flex: 1; min-width: 0; text-align: center; }
+/* Top bar (same in every app): app name in the title font and gold, optional context line below in small cream type */
 .bar-title h1 { font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 700; color: var(--gold); line-height: 1.25; }
 .bar-btn {
   flex: none; min-width: 72px; height: 54px; border: none; border-radius: 12px; background: none; cursor: pointer;
@@ -65,6 +66,8 @@ button { font: inherit; color: inherit; }
 .item-link { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
 .item-link a { color: var(--title); }
 .item bdi { unicode-bidi: isolate; }
+/* App badges are 8-point stars: no rounded corners */
+img.badge { border-radius: 0; object-fit: contain; }
 /* The waqf logo is wide and gold: sit it on a green tile like the app icons */
 img.tile { background: var(--green); object-fit: contain; padding: 3px; }
 .group-head img.tile { padding: 6px; }

@@ -2,7 +2,9 @@
 // Start screen for the kiosk tablets: welcome -> language -> name and email -> apps menu.
 //
 // To add an app, add an entry to APPS. `url` is relative to this page; apps on the same site share
-// the chosen language through localStorage ('app.lang': 'ar' or 'en').
+// the chosen language through localStorage ('app.lang': 'ar' or 'en'). Its menu button is the badge
+// brand/badges/<id>-light.svg (light mode) and <id>-dark.svg (dark mode), in the app's family colour: add an icon for it in
+// tools/make_badges.py and run that script. `icon` is the plain app icon, used where there is no badge.
 //
 // Settings, read once from the Start URL and remembered on the tablet:
 //   ?kiosk=1      kiosk mode (Fully Kiosk): hides links that leave the app, saves the whole Mushaf
@@ -239,7 +241,10 @@ function renderApps() {
     a.className = 'app-tile';
     a.href = app.url;
     a.dataset.app = app.id;
-    a.innerHTML = `<img alt="" src="${app.icon}">
+    // Classical badge in the app's family colour, a deeper shade in dark mode (launcher.css shows one of the two).
+    a.innerHTML = `<span class="app-badge"><img class="badge-light" alt="" src="brand/badges/${app.id}-light.svg"
+      onerror="this.onerror=null;this.src='${app.icon}'"><img class="badge-dark" alt="" src="brand/badges/${app.id}-dark.svg"
+      onerror="this.onerror=null;this.src='${app.icon}'"></span>
       <div><div class="app-name"></div><div class="app-desc"></div><div class="app-status"></div></div>`;
     a.querySelector('.app-name').textContent = app.name[lang];
     a.querySelector('.app-desc').textContent = app.desc[lang];
@@ -673,7 +678,8 @@ if (location.hash) history.replaceState(null, '', location.pathname + location.s
   if (!logo || !screen) return;
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SPEED = 25;
-  let x = -1, y = -1, dx = SPEED * 0.8, dy = SPEED * 0.6, last = 0;
+  let x = -1, y = -1, dx = SPEED * 0.8, dy = SPEED * 0.6, last = 0, lastCheck = 0;
+  const strip = $('prayer-strip');
   const bounds = () => ({ w: screen.clientWidth - logo.offsetWidth, h: screen.clientHeight - logo.offsetHeight });
   const place = () => { logo.style.transform = `translate(${x}px, ${y}px)`; };
   function rest() { const b = bounds(); x = Math.max(0, b.w - 24); y = Math.max(0, b.h - 24); place(); }
@@ -687,6 +693,12 @@ if (location.hash) history.replaceState(null, '', location.pathname + location.s
       if (x <= 0) { x = 0; dx = Math.abs(dx); } else if (x >= b.w) { x = Math.max(0, b.w); dx = -Math.abs(dx); }
       if (y <= 0) { y = 0; dy = Math.abs(dy); } else if (y >= b.h) { y = Math.max(0, b.h); dy = -Math.abs(dy); }
       place();
+      // Fade while passing over the prayer clock or list, so their labels stay easy to read (design review).
+      if (t - lastCheck > 250) {
+        lastCheck = t;
+        const r = logo.getBoundingClientRect(), c = strip && !strip.hidden ? strip.getBoundingClientRect() : null;
+        logo.classList.toggle('over', !!c && r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top);
+      }
     }
     requestAnimationFrame(step);
   }
