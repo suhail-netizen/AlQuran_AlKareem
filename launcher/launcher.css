@@ -499,39 +499,3 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .menu-bar { gap: 4px; padding-inline: 8px; }
 }
 
-/* ------------------------------------------------------------------
-   Light mode on the start screens (welcome, language, sign-up backdrop): cream with the gold star pattern, like
-   the menu and the apps, with green and gold-ink text. Dark mode keeps the brand green above. The splash stays green.
-   ------------------------------------------------------------------ */
-:root[data-theme="light"] .welcome, :root[data-theme="light"] .lang {
-  color: var(--ink);
-  background:
-    radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.18), transparent 55%),
-    var(--page-bg);
-}
-:root[data-theme="light"] .lang {
-  background:
-    url("brand/logo-watermark-cream.svg") 50% 50% / min(88vw, 900px) auto no-repeat,
-    radial-gradient(circle at 50% 38%, rgba(212, 174, 98, 0.18), transparent 55%),
-    var(--page-bg);
-}
-:root[data-theme="light"] .email {
-  background:
-    radial-gradient(circle at 50% 30%, rgba(212, 174, 98, 0.16), transparent 55%),
-    var(--page-bg);
-}
-:root[data-theme="light"] .email-card { background: var(--surface); box-shadow: 0 10px 30px rgba(31, 92, 63, 0.14); border: 1px solid var(--line); }
-/* Gold calligraphy a little deeper so it reads on cream */
-:root[data-theme="light"] .welcome .bismillah { filter: brightness(0.72) saturate(1.25); }
-:root[data-theme="light"] .welcome-logo { filter: brightness(0.8) saturate(1.2); opacity: 0.6; }
-:root[data-theme="light"] .clock-time, :root[data-theme="light"] .clock-day { color: var(--green); }
-:root[data-theme="light"] .clock-dates { color: var(--ink); opacity: 0.85; }
-:root[data-theme="light"] .clock-weather { color: var(--gold-ink); }
-:root[data-theme="light"] .start-btn { color: var(--green); border-color: #b8913f; background: rgba(212, 174, 98, 0.16); }
-:root[data-theme="light"] .lang-title, :root[data-theme="light"] .lang-name { color: var(--green); }
-:root[data-theme="light"] .lang-btn { border-color: rgba(31, 92, 63, 0.25); background: var(--glass, rgba(252, 250, 245, 0.7)); }
-:root[data-theme="light"] .lang-btn:hover, :root[data-theme="light"] .lang-btn:focus-visible { border-color: #b8913f; background: rgba(212, 174, 98, 0.16); }
-:root[data-theme="light"] .lang-float { color: var(--green); border-color: rgba(31, 92, 63, 0.3); background: rgba(252, 250, 245, 0.75); }
-:root[data-theme="light"] .prayer-cells li > span { border-bottom-color: rgba(31, 92, 63, 0.12); }
-:root[data-theme="light"] .prayer-cells .pc-end { color: var(--end); }
-:root[data-theme="light"] .prayer-cells li.next > span:not(.pc-end) { color: var(--gold-ink); }

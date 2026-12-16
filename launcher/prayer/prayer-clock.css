@@ -50,26 +50,6 @@
 .pk-star .pk-slice { opacity: 0.28; }
 .pk-star .pk-slice.now { opacity: 0.55; }
 
-/* Light mode on the welcome screen (cream page): pale green ring, brand green lines and numbers, deeper gold stars.
-   The screensaver is always dark, so it keeps the colours above. */
-:root[data-theme="light"] .welcome .pk-star {
-  --pk-bezel: rgba(31, 92, 63, 0.1);
-  --pk-rim: #4c7d65;
-  --pk-orn: #b8913f;
-  --pk-face: rgba(31, 92, 63, 0.05);
-  --pk-num: #1f5c3f;
-}
-:root[data-theme="light"] .welcome .pko-hand { fill: #b8913f; }
-:root[data-theme="light"] .welcome .pko-hub-eye { fill: #f5efe3; }
-:root[data-theme="light"] .welcome .pk-slice { opacity: 0.4; }
-:root[data-theme="light"] .welcome .pk-slice.now { opacity: 0.65; }
-:root[data-theme="light"] .welcome .pk-label, :root[data-theme="light"] .welcome .pk-time { fill: var(--ink); }
-:root[data-theme="light"] .welcome .pk-label.next, :root[data-theme="light"] .welcome .pk-time.next { fill: var(--gold-ink); }
-:root[data-theme="light"] .welcome .pk-face { fill: rgba(31, 92, 63, 0.05); stroke: rgba(31, 92, 63, 0.4); }
-:root[data-theme="light"] .welcome .pk-hour, :root[data-theme="light"] .welcome .pk-min, :root[data-theme="light"] .welcome .pk-quarter { stroke: rgba(31, 92, 63, 0.55); }
-:root[data-theme="light"] .welcome .pk-num { fill: var(--green); }
-
 /* Thin separation lines along the slice edges (start and end of each prayer's time) */
 .pk-sep { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.2; }
 .pk-star .pk-sep { stroke: var(--pk-rim); opacity: 0.85; }
-:root[data-theme="light"] .welcome .pk-sep { stroke: rgba(31, 92, 63, 0.75); }
