@@ -70,7 +70,8 @@
     else svg += line(h, R, h % 3 ? R + 9 : R + 13, h % 3 ? 'pk-min' : 'pk-hour');
   }
   // Numbers every 3 hours (0-23, Western digits), inside the dial.
-  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R - 34); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
+  // On the star bezel they sit in the ring itself, so the separation lines never cross them (Suhail, Dec 16 2026).
+  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, ds === 'plain' ? R - 34 : R + 12.5); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
   // Prayer names and times outside the dial, at each prayer's start.
   for (const p of P.LIST) {
     const h = hourOf(t[p]);

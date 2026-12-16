@@ -31,8 +31,6 @@
 .pk-star {
   --pk-bezel: rgba(200, 230, 212, 0.18);  /* the ring between the two rim lines */
   --pk-rim: #cfe8d9;                      /* rim lines, small stars and dots: pale mint */
-  --pk-s0: #f5efe3;                       /* big stars at 0, 6, 12, 18: brand cream */
-  --pk-s1: #ead9b0;                       /* big stars at 3, 9, 15, 21: light gold */
   --pk-face: rgba(207, 232, 217, 0.08);
   --pk-num: #e4f2ea;
 }
@@ -41,14 +39,12 @@
 .pko-bezel { fill: var(--pk-bezel); }
 .pko-line { fill: none; stroke: var(--pk-rim); }
 .pko-line.thin { opacity: 0.6; }
-.pko-bigstar.pko-s0 { fill: var(--pk-s0); }
-.pko-bigstar.pko-s1 { fill: var(--pk-s1); }
 .pko-smallstar { fill: none; stroke: var(--pk-rim); }
 .pko-dot { fill: var(--pk-rim); }
 .pko-dot.dim { opacity: 0.6; }
 .pko-hand { fill: var(--gold, #d4ae62); }
 .pko-hub-eye { fill: #1f5c3f; }
-.pk-star .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 600; font-size: 21px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--pk-num); }
+.pk-star .pk-num { font-family: var(--font-title-en, Georgia, serif); font-weight: 700; font-size: 20px; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; fill: var(--pk-num); }
 .pk-star .pk-slice { opacity: 0.28; }
 .pk-star .pk-slice.now { opacity: 0.55; }
 
@@ -57,8 +53,6 @@
 :root[data-theme="light"] .welcome .pk-star {
   --pk-bezel: rgba(31, 92, 63, 0.07);
   --pk-rim: #5c9e7c;
-  --pk-s0: #1f5c3f;
-  --pk-s1: #b8913f;
   --pk-face: rgba(31, 92, 63, 0.05);
   --pk-num: #1f5c3f;
 }
