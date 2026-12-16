@@ -68,10 +68,11 @@
 :root[data-theme="light"] .welcome .pk-slice.now { opacity: 0.65; }
 :root[data-theme="light"] .welcome .pk-label, :root[data-theme="light"] .welcome .pk-time { fill: var(--ink); }
 :root[data-theme="light"] .welcome .pk-label.next, :root[data-theme="light"] .welcome .pk-time.next { fill: var(--gold-ink); }
-:root[data-theme="light"] .welcome .pk-end { stroke: var(--end); }
-:root[data-theme="light"] .welcome .pk-prayer { stroke: #2e9a5c; }
 :root[data-theme="light"] .welcome .pk-face { fill: rgba(31, 92, 63, 0.05); stroke: rgba(31, 92, 63, 0.4); }
 :root[data-theme="light"] .welcome .pk-hour, :root[data-theme="light"] .welcome .pk-min, :root[data-theme="light"] .welcome .pk-quarter { stroke: rgba(31, 92, 63, 0.55); }
 :root[data-theme="light"] .welcome .pk-num { fill: var(--green); }
-:root[data-theme="light"] .welcome .pk-legend { color: var(--ink); }
-:root[data-theme="light"] .welcome .lg-end::before { background: var(--end); }
+
+/* Thin separation lines along the slice edges (start and end of each prayer's time) */
+.pk-sep { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.2; }
+.pk-star .pk-sep { stroke: var(--pk-rim); opacity: 0.85; }
+:root[data-theme="light"] .welcome .pk-sep { stroke: rgba(31, 92, 63, 0.75); }

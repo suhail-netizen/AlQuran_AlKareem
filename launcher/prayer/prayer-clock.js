@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Prayer clock: today's prayer times on a 24-hour dial (one turn a day), 00:00 at the top.
-// Short ticks inside the rim, where the slices meet: green where the five prayers start (labelled
-// outside), blue where Fajr, Maghrib and Isha end (sunrise, red twilight, midnight). Time marks sit
+// Thin separation lines run from the centre to the rim along the edges of each prayer's slice (where it starts and
+// ends); the five prayers are labelled outside. Time marks sit
 // outside the rim: hours, longer every 3 hours, and minor marks every 15 minutes. Each prayer's time is a soft pie slice from the centre; the gold hand is the time now in the prayer city.
 // The ornamental star bezel (the default) comes from prayer-clock-ornaments.js; ?dial=plain draws the original dial.
 // Used by the welcome screen and the screensaver page (clock/). Styles: prayer/prayer-clock.css. Needs prayer-core.js.
@@ -55,6 +55,13 @@
     const now = n.current === p && b > at;
     svg += `<path class="pk-slice pk-${p}${now ? ' now' : ''}" d="M${C},${C} L${f(x1)},${f(y1)} A${R},${R} 0 ${span > 12 ? 1 : 0} 1 ${f(x2)},${f(y2)} Z"/>`;
   }
+  // Thin separation lines from the centre to the rim along each slice's edges, where a prayer's time starts and ends
+  // (Suhail, Dec 16 2026: they replace the green start and blue end ticks).
+  const seps = new Set();
+  for (const p of P.LIST) {
+    for (const d of [t[p], t[until[p]]]) if (d) seps.add(hourOf(d).toFixed(3));
+  }
+  for (const h of seps) svg += line(Number(h), 0, R, 'pk-sep');
   if (ds !== 'plain') svg += O.over(g);
   // Time marks on the outside of the rim: every hour, longer every 3 hours, and minor marks every 15 minutes.
   else for (let q = 0; q < 96; q++) {
@@ -64,11 +71,9 @@
   }
   // Numbers every 3 hours (0-23, Western digits), inside the dial.
   for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R - 34); svg += `<text class="pk-num" x="${f(x)}" y="${f(y)}">${h}</text>`; }
-  // Short ticks inside the rim where the slices meet: end times (blue), then prayers (green, labelled outside the dial).
-  for (const p of Object.keys(P.END_OF)) { const e = t[P.END_OF[p]]; if (e) svg += line(hourOf(e), R - 16, R - 1, 'pk-end'); }
+  // Prayer names and times outside the dial, at each prayer's start.
   for (const p of P.LIST) {
     const h = hourOf(t[p]);
-    svg += line(h, R - 16, R - 1, 'pk-prayer' + (p === n.next ? ' next' : ''));
     // the star bezel is wider, so labels sit further out, most at the sides where the words are widest
     const [x, y] = pt(h, ds === 'plain' ? R + 38 : R + 50 + 14 * Math.abs(Math.sin(h * Math.PI / 12)));
     const time = P.formatTime(t[p], L, s);
@@ -81,10 +86,7 @@
   else svg += `<line class="pk-hand" x1="${C}" y1="${C}" x2="${f(hx)}" y2="${f(hy)}"/><circle class="pk-hub" cx="${C}" cy="${C}" r="7"/>`;
   return svg + '</svg>';
   }
-  function legend(L) {
-    return L === 'ar'
-      ? '<div class="pk-legend"><span class="lg-prayer">دخول الوقت</span><span class="lg-end">انتهاء الوقت</span></div>'
-      : '<div class="pk-legend"><span class="lg-prayer">Prayer time</span><span class="lg-end">Time ends</span></div>';
-  }
+  // No legend: the separation lines need no key (kept so callers still work).
+  function legend() { return ''; }
   window.PrayerClock = { svg, legend, STYLES };
 })();
