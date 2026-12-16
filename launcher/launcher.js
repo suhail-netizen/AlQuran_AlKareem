@@ -2,7 +2,9 @@
 // Start screen for the kiosk tablets: welcome -> language -> name and email -> apps menu.
 //
 // To add an app, add an entry to APPS. `url` is relative to this page; apps on the same site share
-// the chosen language through localStorage ('app.lang': 'ar' or 'en').
+// the chosen language through localStorage ('app.lang': 'ar' or 'en'). Its menu button is the badge
+// brand/badges/<id>-green.svg (light mode) and <id>-burgundy.svg (dark mode): add an icon for it in
+// tools/make_badges.py and run that script. `icon` is the plain app icon, used where there is no badge.
 //
 // Settings, read once from the Start URL and remembered on the tablet:
 //   ?kiosk=1      kiosk mode (Fully Kiosk): hides links that leave the app, saves the whole Mushaf
@@ -239,7 +241,10 @@ function renderApps() {
     a.className = 'app-tile';
     a.href = app.url;
     a.dataset.app = app.id;
-    a.innerHTML = `<img alt="" src="${app.icon}">
+    // Classical badge: green in light mode, burgundy in dark mode (launcher.css shows one of the two).
+    a.innerHTML = `<span class="app-badge"><img class="badge-light" alt="" src="brand/badges/${app.id}-green.svg"
+      onerror="this.onerror=null;this.src='${app.icon}'"><img class="badge-dark" alt="" src="brand/badges/${app.id}-burgundy.svg"
+      onerror="this.onerror=null;this.src='${app.icon}'"></span>
       <div><div class="app-name"></div><div class="app-desc"></div><div class="app-status"></div></div>`;
     a.querySelector('.app-name').textContent = app.name[lang];
     a.querySelector('.app-desc').textContent = app.desc[lang];
