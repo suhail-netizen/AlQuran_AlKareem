@@ -140,11 +140,6 @@
           by: { ar: 'بصوت محمد بن مروان قصاص', en: 'Voice of Muhammad bin Marwan Qassas' },
           lic: { ar: 'قدّمه وقف مُتسامي لهذا التطبيق.', en: 'Provided by the Mutasami Endowment for this app.' },
         },
-        {
-          what: { ar: 'نغمة التنبيه', en: 'Alert chime' },
-          name: { ar: 'نغمة قصيرة صُنعت لهذا التطبيق', en: 'A short chime made for this app' },
-          lic: { ar: 'من عمل التطبيق، دون ترخيص خارجي.', en: 'Made for the app; no outside licence.' },
-        },
       ],
     },
     {

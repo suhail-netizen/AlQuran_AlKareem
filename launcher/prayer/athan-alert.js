@@ -1,19 +1,20 @@
 // ------------------------------------------------------------------
 // Prayer-time alert: when a prayer's time comes in, a banner shows on top of whatever screen is open
-// (start screen, apps, screensaver clock, Quran reader) and a short chime plays.
+// (start screen, apps, screensaver clock, Quran reader) and the Takbir or the full Athan plays.
 // Each of the five prayers has its own choice, set in Prayer times > Settings > Alerts:
-//   'takbir' = banner and the opening Takbir (sounds/takbir.mp3, the Athan's first 12 s, faded out),
+//   'takbir' = banner and the opening Takbir (default) (sounds/takbir.mp3, the Athan's first 12 s, faded out),
 //   'athan' = banner and the full Athan (sounds/athan.mp3, about 3.5 min; the banner button stops it),
-//   'sound' = banner and chime (default), 'banner' = banner only, 'off' = nothing.
+//   'banner' = banner only, 'off' = nothing. Takbir is the default. (A chime used before Dec 16 2026, saved as
+//   'sound', now counts as Takbir.)
 // Saved on the tablet in localStorage 'athan.alerts' (kept until the user chooses Delete my data).
 // Start URL preset (applied once, like the prayer presets): &alerts=sound|banner|off for all five,
 // or per prayer, e.g. &alerts=fajr:off,dhuhr:athan,asr:sound,maghrib:banner,isha:sound
 //
-// The banner stays for 10 minutes or until OK is tapped, also when moving between screens. The chime plays
+// The banner stays for 10 minutes or until OK is tapped, also when moving between screens. The sound plays
 // once, at the prayer time. Sound needs Fully Kiosk's "Autoplay audio" setting (Web Content settings);
 // otherwise browsers play it only after the first tap on the page. With Fully's JavaScript Interface
 // turned on, the screen is also switched on at the prayer time.
-// The chime (sounds/chime.mp3) is made by tools/make_chime.py. The Athan recording (sounds/athan.mp3) was provided
+// The Athan recording (sounds/athan.mp3) was provided
 // by the waqf (voice: Muhammad bin Marwan Qassas), credited on the Credits page.
 // Load on every page: <script src="(root)/prayer/athan-alert.js" defer></script>. It loads Adhan and
 // prayer-core.js itself if the page has not. Exposes window.AthanAlert.
@@ -23,11 +24,10 @@
   // No alerts for reviewers who opened the Quran reader through the review link (app.review, see quran/app.js).
   try { if (sessionStorage.getItem('app.review') === '1') return; } catch (e) { /* ignore */ }
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/prayer\/athan-alert\.js.*$/, '');
-  const CHIME = ROOT + 'prayer/sounds/chime.mp3';
   const ATHAN = ROOT + 'prayer/sounds/athan.mp3';
   const TAKBIR = ROOT + 'prayer/sounds/takbir.mp3';
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  const CHOICES = ['athan', 'takbir', 'sound', 'banner', 'off'];
+  const CHOICES = ['athan', 'takbir', 'banner', 'off'];
   // The recording has no «الصلاة خير من النوم», so it is not offered for Fajr. Add a Fajr recording, then empty this list.
   const NO_ATHAN = ['fajr'];
   const allowed = (p, v) => CHOICES.includes(v) && !(v === 'athan' && NO_ATHAN.includes(p));
@@ -46,7 +46,7 @@
     let a = {};
     try { a = JSON.parse(get('athan.alerts') || '{}') || {}; } catch (e) { a = {}; }
     const out = {};
-    LIST.forEach((p) => { out[p] = allowed(p, a[p]) ? a[p] : 'sound'; });
+    LIST.forEach((p) => { out[p] = allowed(p, a[p]) ? a[p] : 'takbir'; });
     return out;
   }
   function setAlert(p, v) {
@@ -67,11 +67,11 @@
   } catch (e) { /* ignore */ }
 
   // ---- Sound ----
-  // One player for the chime and the Athan. Files come through the service worker, so they play offline.
+  // One player for the Takbir and the Athan. Files come through the service worker, so they play offline.
   let audio = null, fullyPlaying = false, saverPaused = false;
   const player = () => { if (!audio) { audio = new Audio(); audio.preload = 'auto'; audio.addEventListener('ended', ended); } return audio; };
   function play(kind) {
-    const url = kind === 'athan' ? ATHAN : kind === 'takbir' ? TAKBIR : CHIME;
+    const url = kind === 'athan' ? ATHAN : TAKBIR;
     stopSound();
     const a = player();
     a.src = url;
@@ -103,7 +103,7 @@
   document.addEventListener('pointerdown', function unlock() {
     try {
       const a = player();
-      if (!a.src) a.src = CHIME;
+      if (!a.src) a.src = TAKBIR;
       if (!a.paused) return;
       a.muted = true;
       const p = a.play();
@@ -191,7 +191,7 @@
       if (shownKey !== due.key) {
         show(due.p, due.t, due.key);
         // Sound once per prayer, when its time comes (not again on every screen it is seen on).
-        const kind = { sound: 'chime', takbir: 'takbir', athan: 'athan' }[alerts[due.p]];
+        const kind = { takbir: 'takbir', athan: 'athan' }[alerts[due.p]];
         if (kind && get('athan.sounded') !== due.key) {
           set('athan.sounded', due.key);
           play(kind);
@@ -206,12 +206,12 @@
     timer = setTimeout(check, wait);
   }
 
-  // Shows the banner now and plays the chime, the Takbir or the Athan, for the Try buttons in settings.
-  function preview(p = 'asr', kind = 'chime') {
+  // Shows the banner now and plays the Takbir or the Athan, for the Try buttons in settings.
+  function preview(p = 'asr', kind = 'takbir') {
     const P = window.Prayer;
     if (!P) return;
     show(p, new Date(), '');
-    play(['athan', 'takbir'].includes(kind) ? kind : 'chime');
+    play(kind === 'athan' ? 'athan' : 'takbir');
     setButton();
   }
 

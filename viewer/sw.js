@@ -23,12 +23,12 @@ const SHELL_FILES = [
   './vendor/swiper-bundle.min.css', './vendor/swiper-bundle.min.js',
   // Shared light/dark colours from the start screen (site root)
   '../theme.css', '../theme.js',
-  // Prayer-time alert (banner and chime) from the start screen's prayer app
-  '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/chime.mp3', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3',
+  // Prayer-time alert (banner, Takbir and Athan) from the start screen's prayer app
+  '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3',
   // Brand title fonts that theme.css loads
   '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2',
 ];
-const SHARED = ['../theme.css', '../theme.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/chime.mp3', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
+const SHARED = ['../theme.css', '../theme.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
