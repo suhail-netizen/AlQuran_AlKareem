@@ -137,7 +137,7 @@
         {
           what: { ar: 'الأذان', en: 'The Athan' },
           name: { ar: 'تسجيل الأذان في تنبيه دخول وقت الصلاة', en: 'The Athan recording in the prayer-time alert' },
-          by: { ar: 'بصوت محمد مروان قصاص', en: 'Voice of Muhammad Marwan Qassas' },
+          by: { ar: 'بصوت محمد بن مروان قصاص', en: 'Voice of Muhammad bin Marwan Qassas' },
           lic: { ar: 'قدّمه وقف مُتسامي لهذا التطبيق.', en: 'Provided by the Mutasami Endowment for this app.' },
         },
         {

@@ -13,7 +13,7 @@
 // otherwise browsers play it only after the first tap on the page. With Fully's JavaScript Interface
 // turned on, the screen is also switched on at the prayer time.
 // The chime (sounds/chime.mp3) is made by tools/make_chime.py. The Athan recording (sounds/athan.mp3) was provided
-// by the waqf (voice: Muhammad Marwan Qassas), credited on the Credits page.
+// by the waqf (voice: Muhammad bin Marwan Qassas), credited on the Credits page.
 // Load on every page: <script src="(root)/prayer/athan-alert.js" defer></script>. It loads Adhan and
 // prayer-core.js itself if the page has not. Exposes window.AthanAlert.
 // ------------------------------------------------------------------
