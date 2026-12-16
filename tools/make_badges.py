@@ -15,12 +15,19 @@ def badge_path(r, c):
         x,y=pts[k%8]; d+=f' Q{cx:.2f} {cy:.2f} {x:.2f} {y:.2f}'
     return d+'Z'
 ICONS={
- 'quran': f'''<g fill="none" stroke="{G}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-   <path d="M-20 0 Q-10 -6 0 0 Q10 -6 20 0 V11 Q10 5 0 11 Q-10 5 -20 11 Z"/><path d="M0 0V11"/>
-   <path d="M-15 3Q-8 0 -3 3M-15 7Q-8 4 -3 7M3 3Q8 0 15 3M3 7Q8 4 15 7" stroke-width="1.2"/>
-   <path d="M-14 13 L10 23 M14 13 L-10 23"/>
-   <path d="M-7 -12L-11 -15M7 -12L11 -15M0 -22V-26M-10 -19L-14 -20M10 -19L14 -20" stroke-width="1.4"/></g>
-   <path d="M0 -21 L2 -16 L7 -14 L2 -12 L0 -7 L-2 -12 L-7 -14 L-2 -16Z" fill="{G}"/>''',
+ 'quran': f'''<g transform="translate(0 -6)" stroke="{G}" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M-17 12 L15 30 M17 12 L-15 30" stroke-width="3"/>
+   <path d="M0 20 L3 23 L0 26 L-3 23Z" fill="FILLB" stroke-width="1.2"/>
+   <g fill="FILLB" stroke-width="2.2">
+     <path d="M0 -4 C-8 -11 -17 -11 -25 -6 L-23 10 C-15 5 -7 6 0 13 Z"/>
+     <path d="M0 -4 C8 -11 17 -11 25 -6 L23 10 C15 5 7 6 0 13 Z"/>
+   </g>
+   <g fill="none" stroke-width="1.1">
+     <path d="M-3 -1 C-9 -6 -16 -6 -21 -3 M-3 3 C-9 -2 -16 -2 -21 1 M-3 7 C-9 2 -15 2 -20 5"/>
+     <path d="M3 -1 C9 -6 16 -6 21 -3 M3 3 C9 -2 16 -2 21 1 M3 7 C9 2 15 2 20 5"/>
+   </g>
+   <path d="M0 13 C-7 8 -15 8 -24 12 M0 13 C7 8 15 8 24 12" fill="none" stroke-width="1.6"/>
+   <path d="M0 -4 V13" stroke-width="1.6"/></g>''',
  'hadith': f'''<g fill="none" stroke="{G}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
    <path d="M-18 -16 H6 V16 H-18 Z"/><path d="M-18 -16 a3 3 0 0 0 0 6 M6 16 a3 3 0 0 0 0 -6"/>
    <path d="M-13 -8H1M-13 -3H1M-13 2H1M-13 7H-4" stroke-width="1.4"/>
