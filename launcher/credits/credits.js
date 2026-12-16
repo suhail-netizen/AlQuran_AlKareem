@@ -134,6 +134,17 @@
           lic: { ar: 'MIT', en: 'MIT' },
           link: 'https://github.com/cosinekitty/astronomy',
         },
+        {
+          what: { ar: 'الأذان', en: 'The Athan' },
+          name: { ar: 'تسجيل الأذان في تنبيه دخول وقت الصلاة', en: 'The Athan recording in the prayer-time alert' },
+          by: { ar: 'بصوت محمد مروان قصاص', en: 'Voice of Muhammad Marwan Qassas' },
+          lic: { ar: 'قدّمه وقف مُتسامي لهذا التطبيق.', en: 'Provided by the Mutasami Endowment for this app.' },
+        },
+        {
+          what: { ar: 'نغمة التنبيه', en: 'Alert chime' },
+          name: { ar: 'نغمة قصيرة صُنعت لهذا التطبيق', en: 'A short chime made for this app' },
+          lic: { ar: 'من عمل التطبيق، دون ترخيص خارجي.', en: 'Made for the app; no outside licence.' },
+        },
       ],
     },
     {

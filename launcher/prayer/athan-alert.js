@@ -1,17 +1,19 @@
 // ------------------------------------------------------------------
 // Prayer-time alert: when a prayer's time comes in, a banner shows on top of whatever screen is open
 // (start screen, apps, screensaver clock, Quran reader) and a short chime plays.
-// Each of the five prayers has its own choice, set in Prayer times > Settings:
+// Each of the five prayers has its own choice, set in Prayer times > Settings > Alerts:
+//   'athan' = banner and the full Athan (sounds/athan.mp3, about 3.5 min; the banner button stops it),
 //   'sound' = banner and chime (default), 'banner' = banner only, 'off' = nothing.
 // Saved on the tablet in localStorage 'athan.alerts' (kept until the user chooses Delete my data).
 // Start URL preset (applied once, like the prayer presets): &alerts=sound|banner|off for all five,
-// or per prayer, e.g. &alerts=fajr:off,dhuhr:sound,asr:sound,maghrib:banner,isha:sound
+// or per prayer, e.g. &alerts=fajr:off,dhuhr:athan,asr:sound,maghrib:banner,isha:sound
 //
 // The banner stays for 10 minutes or until OK is tapped, also when moving between screens. The chime plays
 // once, at the prayer time. Sound needs Fully Kiosk's "Autoplay audio" setting (Web Content settings);
 // otherwise browsers play it only after the first tap on the page. With Fully's JavaScript Interface
 // turned on, the screen is also switched on at the prayer time.
-// The chime (sounds/chime.mp3) is made by tools/make_chime.py; no recorded Athan yet.
+// The chime (sounds/chime.mp3) is made by tools/make_chime.py. The Athan recording (sounds/athan.mp3) was provided
+// by the waqf (voice: Muhammad Marwan Qassas), credited on the Credits page.
 // Load on every page: <script src="(root)/prayer/athan-alert.js" defer></script>. It loads Adhan and
 // prayer-core.js itself if the page has not. Exposes window.AthanAlert.
 // ------------------------------------------------------------------
@@ -21,16 +23,17 @@
   try { if (sessionStorage.getItem('app.review') === '1') return; } catch (e) { /* ignore */ }
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/prayer\/athan-alert\.js.*$/, '');
   const CHIME = ROOT + 'prayer/sounds/chime.mp3';
+  const ATHAN = ROOT + 'prayer/sounds/athan.mp3';
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  const CHOICES = ['sound', 'banner', 'off'];
+  const CHOICES = ['athan', 'sound', 'banner', 'off'];
   const SHOW_MS = 10 * 60000;
   const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
   const lang = () => (get('app.lang') === 'en' ? 'en' : 'ar');
 
   const T = {
-    ar: { now: (p) => `حان الآن وقت صلاة ${p}`, ok: 'حسناً', title: 'تنبيه الصلاة' },
-    en: { now: (p) => `It is time for ${p} prayer`, ok: 'OK', title: 'Prayer alert' },
+    ar: { now: (p) => `حان الآن وقت صلاة ${p}`, ok: 'حسناً', stop: 'إيقاف الأذان', title: 'تنبيه الصلاة' },
+    en: { now: (p) => `It is time for ${p} prayer`, ok: 'OK', stop: 'Stop Athan', title: 'Prayer alert' },
   };
 
   function getAlerts() {
@@ -58,27 +61,48 @@
   } catch (e) { /* ignore */ }
 
   // ---- Sound ----
-  let audio = null;
-  function chime() {
+  // One player for the chime and the Athan. Files come through the service worker, so they play offline.
+  let audio = null, fullyPlaying = false, saverPaused = false;
+  const player = () => { if (!audio) { audio = new Audio(); audio.preload = 'auto'; audio.addEventListener('ended', ended); } return audio; };
+  function play(kind) {
+    const url = kind === 'athan' ? ATHAN : CHIME;
+    stopSound();
+    const a = player();
+    a.src = url;
+    a.currentTime = 0;
+    // While the Athan plays, the start screen does not switch to the screensaver (which would cut it off).
+    if (kind === 'athan' && window.ClockSaver && ClockSaver.pause) { ClockSaver.pause(true); saverPaused = true; }
     try {
-      if (!audio) { audio = new Audio(CHIME); audio.preload = 'auto'; }
-      audio.currentTime = 0;
-      const p = audio.play();
-      if (p && p.catch) p.catch(() => fullySound());
-    } catch (e) { fullySound(); }
+      const p = a.play();
+      if (p && p.catch) p.catch(() => fullySound(url));
+    } catch (e) { fullySound(url); }
   }
   // Fully Kiosk can play a sound even when the page may not (needs its JavaScript Interface).
-  function fullySound() {
-    try { if (window.fully && typeof fully.playSound === 'function') fully.playSound(new URL(CHIME, location.href).href, false); } catch (e) { /* ignore */ }
+  function fullySound(url) {
+    try {
+      if (window.fully && typeof fully.playSound === 'function') { fully.playSound(new URL(url, location.href).href, false); fullyPlaying = true; }
+    } catch (e) { /* ignore */ }
   }
+  function stopSound() {
+    if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } }
+    if (fullyPlaying) { try { fully.stopSound(); } catch (e) { /* ignore */ } fullyPlaying = false; }
+    ended();
+  }
+  function ended() {
+    if (saverPaused && window.ClockSaver && ClockSaver.pause) { ClockSaver.pause(false); saverPaused = false; }
+    if (banner) setButton();
+  }
+  const athanPlaying = () => !!(audio && !audio.paused && /athan\.mp3/.test(audio.src || '')) || fullyPlaying;
   // Browsers that block autoplay allow sound after any tap, so the first tap on a page unlocks it.
   document.addEventListener('pointerdown', function unlock() {
     try {
-      if (!audio) { audio = new Audio(CHIME); audio.preload = 'auto'; }
-      audio.muted = true;
-      const p = audio.play();
-      const done = () => { audio.pause(); audio.muted = false; audio.currentTime = 0; };
-      if (p && p.then) p.then(done, () => { audio.muted = false; }); else done();
+      const a = player();
+      if (!a.src) a.src = CHIME;
+      if (!a.paused) return;
+      a.muted = true;
+      const p = a.play();
+      const done = () => { a.pause(); a.muted = false; a.currentTime = 0; };
+      if (p && p.then) p.then(done, () => { a.muted = false; }); else done();
     } catch (e) { /* ignore */ }
   }, { once: true, capture: true, passive: true });
 
@@ -124,12 +148,21 @@
     banner.querySelector('.athan-title').textContent = T[l].now(name);
     banner.querySelector('.athan-sub').textContent = `${P.formatTime(time, l, s)} · ${n.loc.name[l]}`;
     const ok = banner.querySelector('.athan-ok');
-    ok.textContent = T[l].ok;
     // The tap stays on the banner (so the screensaver clock does not also close).
     ['pointerdown', 'click'].forEach((ev) => banner.addEventListener(ev, (e) => e.stopPropagation()));
-    ok.addEventListener('click', () => { if (key) set('athan.seen', key); hide(); });
+    // While the Athan plays the button stops it (the banner stays); otherwise OK closes the banner.
+    ok.addEventListener('click', () => {
+      if (athanPlaying()) { stopSound(); return; }
+      if (key) set('athan.seen', key);
+      hide();
+    });
     document.body.appendChild(banner);
     shownKey = key;
+    setButton();
+  }
+  function setButton() {
+    const ok = banner && banner.querySelector('.athan-ok');
+    if (ok) ok.textContent = athanPlaying() ? T[lang()].stop : T[lang()].ok;
   }
   function hide() { if (banner) { banner.remove(); banner = null; shownKey = ''; } }
 
@@ -152,7 +185,11 @@
       if (shownKey !== due.key) {
         show(due.p, due.t, due.key);
         // Sound once per prayer, when its time comes (not again on every screen it is seen on).
-        if (alerts[due.p] === 'sound' && get('athan.sounded') !== due.key) { set('athan.sounded', due.key); chime(); }
+        if ((alerts[due.p] === 'sound' || alerts[due.p] === 'athan') && get('athan.sounded') !== due.key) {
+          set('athan.sounded', due.key);
+          play(alerts[due.p] === 'athan' ? 'athan' : 'chime');
+          setButton();
+        }
         try { if (window.fully && typeof fully.turnScreenOn === 'function') fully.turnScreenOn(); } catch (e) { /* ignore */ }
       }
     } else if (banner && shownKey) hide();
@@ -162,12 +199,13 @@
     timer = setTimeout(check, wait);
   }
 
-  // Shows the banner now and plays the chime, for the Try button in settings.
-  function preview(p = 'asr') {
+  // Shows the banner now and plays the chime or the Athan, for the Try buttons in settings.
+  function preview(p = 'asr', kind = 'chime') {
     const P = window.Prayer;
     if (!P) return;
     show(p, new Date(), '');
-    chime();
+    play(kind === 'athan' ? 'athan' : 'chime');
+    setButton();
   }
 
   function load(src) {
@@ -183,6 +221,6 @@
     window.addEventListener('storage', (e) => { if (e.key === 'athan.seen' || e.key === 'athan.alerts') check(); });
   }
 
-  window.AthanAlert = { LIST, CHOICES, getAlerts, setAlert, preview, check, hide };
+  window.AthanAlert = { LIST, CHOICES, getAlerts, setAlert, preview, check, hide, stop: stopSound };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

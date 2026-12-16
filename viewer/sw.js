@@ -11,7 +11,7 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v28';
+const SHELL_VERSION = 'v29';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
@@ -24,11 +24,11 @@ const SHELL_FILES = [
   // Shared light/dark colours from the start screen (site root)
   '../theme.css', '../theme.js',
   // Prayer-time alert (banner and chime) from the start screen's prayer app
-  '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/chime.mp3',
+  '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/chime.mp3', '../prayer/sounds/athan.mp3',
   // Brand title fonts that theme.css loads
   '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2',
 ];
-const SHARED = ['../theme.css', '../theme.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/chime.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
+const SHARED = ['../theme.css', '../theme.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/chime.mp3', '../prayer/sounds/athan.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

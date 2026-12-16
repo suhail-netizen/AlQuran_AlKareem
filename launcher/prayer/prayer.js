@@ -22,8 +22,8 @@
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
       ramadanNote: 'في طريقة أم القرى يُؤخَّر العشاء في رمضان إلى 120 دقيقة بعد المغرب تلقائيًا. المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.',
       note: (m, a) => `طريقة الحساب: ${m} · العصر: ${a}`,
-      alertsBtn: 'التنبيهات', tabLocation: 'الموقع', tabMethod: 'طريقة الحساب', tabAlerts: 'التنبيهات', alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة تختارها، مع نغمة قصيرة إن اخترت ذلك.',
-      alertSound: 'تنبيه ونغمة', alertBanner: 'تنبيه بلا صوت', alertOff: 'بدون تنبيه', alertTry: 'تجربة التنبيه',
+      alertsBtn: 'التنبيهات', tabLocation: 'الموقع', tabMethod: 'طريقة الحساب', tabAlerts: 'التنبيهات', alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة تختارها، مع الأذان كاملًا أو نغمة قصيرة إن اخترت ذلك. يمكن إيقاف الأذان من زر التنبيه.',
+      alertAthan: 'تنبيه والأذان', athanTry: 'تجربة الأذان', alertSound: 'تنبيه ونغمة', alertBanner: 'تنبيه بلا صوت', alertOff: 'بدون تنبيه', alertTry: 'تجربة النغمة',
     },
     en: {
       title: 'Prayer times', home: 'Home', settings: 'Settings', nextPrayer: 'Next prayer', remaining: 'in',
@@ -34,8 +34,8 @@
       noGps: 'Could not find the location. Choose a city from the list.',
       ramadanNote: 'With Umm al-Qura, Isha moves to 120 minutes after Maghrib during Ramadan automatically. Times are calculated astronomically and may differ by a minute or two from the official calendar.',
       note: (m, a) => `Method: ${m} · Asr: ${a}`,
-      alertsBtn: 'Alerts', tabLocation: 'Location', tabMethod: 'Method', tabAlerts: 'Alerts', alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when the time of each prayer you choose comes in, with a short chime if you choose it.',
-      alertSound: 'Alert and chime', alertBanner: 'Alert, no sound', alertOff: 'No alert', alertTry: 'Try the alert',
+      alertsBtn: 'Alerts', tabLocation: 'Location', tabMethod: 'Method', tabAlerts: 'Alerts', alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when the time of each prayer you choose comes in, with the full Athan or a short chime if you choose. The Athan can be stopped from the banner.',
+      alertAthan: 'Alert and Athan', athanTry: 'Try the Athan', alertSound: 'Alert and chime', alertBanner: 'Alert, no sound', alertOff: 'No alert', alertTry: 'Try the chime',
     },
   }[lang];
 
@@ -318,7 +318,7 @@
     box.textContent = '';
     if (!A) return;
     const a = A.getAlerts();
-    const labels = { sound: T.alertSound, banner: T.alertBanner, off: T.alertOff };
+    const labels = { athan: T.alertAthan, sound: T.alertSound, banner: T.alertBanner, off: T.alertOff };
     A.LIST.forEach((p) => {
       const row = document.createElement('label');
       row.className = 'alert-row';
@@ -385,7 +385,9 @@
   $('settings-close').addEventListener('click', closeSettings);
   $('scrim').addEventListener('click', closeSettings);
   $('set-gps').addEventListener('click', useLocation);
-  $('alert-try').addEventListener('click', () => window.AthanAlert && AthanAlert.preview(P.now().current && P.LIST.includes(P.now().current) ? P.now().current : 'asr'));
+  const tryPrayer = () => (P.now().current && P.LIST.includes(P.now().current) ? P.now().current : 'asr');
+  $('alert-try').addEventListener('click', () => window.AthanAlert && AthanAlert.preview(tryPrayer(), 'chime'));
+  $('athan-try').addEventListener('click', () => window.AthanAlert && AthanAlert.preview(tryPrayer(), 'athan'));
   $('set-region').addEventListener('change', onRegion);
   $('set-country').addEventListener('change', onCountry);
   $('city-search').addEventListener('input', renderCities);

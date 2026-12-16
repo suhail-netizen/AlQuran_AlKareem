@@ -158,6 +158,7 @@ body[data-view="month"] .content { overflow: hidden; }
 .set-tabs .view-btn { min-height: 44px; font-size: 0.98rem; }
 .set-pane { display: flex; flex-direction: column; gap: 12px; }
 .set-pane[hidden] { display: none; }
+.alert-tries { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .settings #settings-close { margin-top: auto; }
 .alert-list { display: flex; flex-direction: column; gap: 8px; }
 .alert-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; font-weight: 600; }
