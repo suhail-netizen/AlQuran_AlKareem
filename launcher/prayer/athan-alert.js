@@ -26,6 +26,10 @@
   const ATHAN = ROOT + 'prayer/sounds/athan.mp3';
   const LIST = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   const CHOICES = ['athan', 'sound', 'banner', 'off'];
+  // The recording has no «الصلاة خير من النوم», so it is not offered for Fajr. Add a Fajr recording, then empty this list.
+  const NO_ATHAN = ['fajr'];
+  const allowed = (p, v) => CHOICES.includes(v) && !(v === 'athan' && NO_ATHAN.includes(p));
+  const choicesFor = (p) => CHOICES.filter((v) => allowed(p, v));
   const SHOW_MS = 10 * 60000;
   const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
@@ -40,11 +44,11 @@
     let a = {};
     try { a = JSON.parse(get('athan.alerts') || '{}') || {}; } catch (e) { a = {}; }
     const out = {};
-    LIST.forEach((p) => { out[p] = CHOICES.includes(a[p]) ? a[p] : 'sound'; });
+    LIST.forEach((p) => { out[p] = allowed(p, a[p]) ? a[p] : 'sound'; });
     return out;
   }
   function setAlert(p, v) {
-    if (!LIST.includes(p) || !CHOICES.includes(v)) return;
+    if (!LIST.includes(p) || !allowed(p, v)) return;
     set('athan.alerts', JSON.stringify({ ...getAlerts(), [p]: v }));
   }
 
@@ -53,8 +57,8 @@
     const q = new URLSearchParams(location.search).get('alerts');
     if (q && get('athan.preset') !== q) {
       const a = getAlerts();
-      if (CHOICES.includes(q)) LIST.forEach((p) => { a[p] = q; });
-      else q.split(',').forEach((part) => { const [p, v] = part.split(':'); if (LIST.includes(p) && CHOICES.includes(v)) a[p] = v; });
+      if (CHOICES.includes(q)) LIST.forEach((p) => { if (allowed(p, q)) a[p] = q; });
+      else q.split(',').forEach((part) => { const [p, v] = part.split(':'); if (LIST.includes(p) && allowed(p, v)) a[p] = v; });
       set('athan.alerts', JSON.stringify(a));
       set('athan.preset', q);
     }
@@ -221,6 +225,6 @@
     window.addEventListener('storage', (e) => { if (e.key === 'athan.seen' || e.key === 'athan.alerts') check(); });
   }
 
-  window.AthanAlert = { LIST, CHOICES, getAlerts, setAlert, preview, check, hide, stop: stopSound };
+  window.AthanAlert = { LIST, CHOICES, choicesFor, getAlerts, setAlert, preview, check, hide, stop: stopSound };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
