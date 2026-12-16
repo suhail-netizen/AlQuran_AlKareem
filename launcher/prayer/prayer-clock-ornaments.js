@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Ornamental star bezel for the prayer clock (prayer-clock.js), drawn here in the Waqf Mutasami identity with the
-// 8-point star of the brand pattern (no outside artwork). Suhail chose it on Dec 15 2026 in "mint and cream":
-// a pale mint rim set with small 8-point stars on the hours and the hour numbers every 3 hours, a faint star
+// 8-point star of the brand pattern (no outside artwork). Suhail chose it on Dec 15 2026; since Dec 16 its colours
+// follow the four brand roles: a green rim set with small 8-point stars on the hours and the hour numbers every 3 hours, a faint star
 // rosette in the centre and a gold hand with a diamond tip and a star hub.
 // under() is drawn before the prayer slices, over() after them (it replaces the time marks), hand() last.
 // Colours: prayer-clock.css (.pk-star, --pk-*). Loaded before prayer-clock.js; without it the plain dial is drawn.

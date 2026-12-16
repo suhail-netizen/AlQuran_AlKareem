@@ -26,21 +26,23 @@
 .lg-end::before { background: var(--end-on-dark, #a9cde3); }
 
 
-/* Ornamental star bezel (prayer-clock-ornaments.js, the default dial; ?dial=plain for the original). Suhail's "mint and cream"
-   colours, made for the green welcome screen and the black screensaver. */
+/* Ornamental star bezel (prayer-clock-ornaments.js, the default dial; ?dial=plain for the original). Colours follow the
+   app's four roles (Dec 16 2026): the ring and its lines are a tint of the brand green (the start screens' family), the
+   stars, dots and hand are gold (ornament), the hour numbers cream. Made for the dark welcome screen and the screensaver. */
 .pk-star {
-  --pk-bezel: rgba(200, 230, 212, 0.18);  /* the ring between the two rim lines */
-  --pk-rim: #cfe8d9;                      /* rim lines, small stars and dots: pale mint */
-  --pk-face: rgba(207, 232, 217, 0.08);
-  --pk-num: #e4f2ea;
+  --pk-bezel: rgba(31, 92, 63, 0.55);     /* the ring: brand green */
+  --pk-rim: #b1c6bc;                      /* rim and separation lines: a light tint of brand green */
+  --pk-orn: var(--gold, #d4ae62);         /* small stars and dots: brand gold */
+  --pk-face: rgba(177, 198, 188, 0.06);
+  --pk-num: #f5efe3;                      /* hour numbers in the ring: brand cream */
 }
 .pko-face { fill: var(--pk-face); stroke: none; }
 .pko-rosette { fill: none; stroke: var(--pk-rim); stroke-width: 1.2; opacity: 0.3; }
 .pko-bezel { fill: var(--pk-bezel); }
 .pko-line { fill: none; stroke: var(--pk-rim); }
 .pko-line.thin { opacity: 0.6; }
-.pko-smallstar { fill: none; stroke: var(--pk-rim); }
-.pko-dot { fill: var(--pk-rim); }
+.pko-smallstar { fill: none; stroke: var(--pk-orn); }
+.pko-dot { fill: var(--pk-orn); }
 .pko-dot.dim { opacity: 0.6; }
 .pko-hand { fill: var(--gold, #d4ae62); }
 .pko-hub-eye { fill: #1f5c3f; }
@@ -48,11 +50,12 @@
 .pk-star .pk-slice { opacity: 0.28; }
 .pk-star .pk-slice.now { opacity: 0.55; }
 
-/* Light mode on the welcome screen (cream page): deeper mint and green so the bezel, numbers and labels read on cream.
-   The screensaver is always black, so it keeps the colours above. */
+/* Light mode on the welcome screen (cream page): pale green ring, brand green lines and numbers, deeper gold stars.
+   The screensaver is always dark, so it keeps the colours above. */
 :root[data-theme="light"] .welcome .pk-star {
-  --pk-bezel: rgba(31, 92, 63, 0.07);
-  --pk-rim: #5c9e7c;
+  --pk-bezel: rgba(31, 92, 63, 0.1);
+  --pk-rim: #4c7d65;
+  --pk-orn: #b8913f;
   --pk-face: rgba(31, 92, 63, 0.05);
   --pk-num: #1f5c3f;
 }
