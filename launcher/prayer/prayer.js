@@ -22,8 +22,8 @@
       noGps: 'تعذّر تحديد الموقع. اختر المدينة من القائمة.',
       ramadanNote: 'في طريقة أم القرى يُؤخَّر العشاء في رمضان إلى 120 دقيقة بعد المغرب تلقائيًا. المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.',
       note: (m, a) => `طريقة الحساب: ${m} · العصر: ${a}`,
-      alertsBtn: 'التنبيهات', tabLocation: 'الموقع', tabMethod: 'طريقة الحساب', tabAlerts: 'التنبيهات', alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة تختارها، مع التكبير في أول الأذان (12 ثانية) أو الأذان كاملًا، حسب اختيارك. يمكن إيقاف الأذان من زر التنبيه. أذان الفجر غير متاح بعد لأن التسجيل لا يتضمن «الصلاة خير من النوم».',
-      alertAthan: 'تنبيه والأذان', alertTakbir: 'تنبيه والتكبير', athanTry: 'تجربة الأذان', takbirTry: 'تجربة التكبير', alertBanner: 'تنبيه بلا صوت', alertOff: 'بدون تنبيه',
+      alertsBtn: 'التنبيهات', tabLocation: 'الموقع', tabMethod: 'طريقة الحساب', tabAlerts: 'التنبيهات', alertsHead: 'تنبيه دخول وقت الصلاة', alertsNote: 'يظهر تنبيه على الشاشة عند دخول وقت كل صلاة، مع التكبير أو الأذان كاملًا حسب اختيارك. الأذان كاملًا متاح لكل الصلوات عدا الفجر، ويمكن إيقافه من زر التنبيه.',
+      alertAthan: 'تنبيه والأذان كاملًا', alertTakbir: 'تنبيه والتكبير', athanTry: 'تجربة الأذان', takbirTry: 'تجربة التكبير', alertBanner: 'تنبيه بلا صوت', alertOff: 'بدون تنبيه',
     },
     en: {
       title: 'Prayer times', home: 'Home', settings: 'Settings', nextPrayer: 'Next prayer', remaining: 'in',
@@ -34,8 +34,8 @@
       noGps: 'Could not find the location. Choose a city from the list.',
       ramadanNote: 'With Umm al-Qura, Isha moves to 120 minutes after Maghrib during Ramadan automatically. Times are calculated astronomically and may differ by a minute or two from the official calendar.',
       note: (m, a) => `Method: ${m} · Asr: ${a}`,
-      alertsBtn: 'Alerts', tabLocation: 'Location', tabMethod: 'Method', tabAlerts: 'Alerts', alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when the time of each prayer you choose comes in, with the opening Takbir of the Athan (12 s) or the full Athan, as you choose. The Athan can be stopped from the banner. There is no Fajr Athan yet: the recording does not include «al-salatu khayrun min al-nawm».',
-      alertAthan: 'Alert and Athan', alertTakbir: 'Alert and Takbir', athanTry: 'Try the Athan', takbirTry: 'Try the Takbir', alertBanner: 'Alert, no sound', alertOff: 'No alert',
+      alertsBtn: 'Alerts', tabLocation: 'Location', tabMethod: 'Method', tabAlerts: 'Alerts', alertsHead: 'Prayer time alerts', alertsNote: 'A banner shows on screen when each prayer time comes in, with the Takbir or the full Athan, as you choose. The full Athan is available for every prayer except Fajr, and can be stopped from the banner.',
+      alertAthan: 'Alert and full Athan', alertTakbir: 'Alert and Takbir', athanTry: 'Try the Athan', takbirTry: 'Try the Takbir', alertBanner: 'Alert, no sound', alertOff: 'No alert',
     },
   }[lang];
 
