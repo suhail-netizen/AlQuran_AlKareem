@@ -53,6 +53,6 @@
 /* Thin separation lines along the slice edges (start and end of each prayer's time) */
 .pk-sep { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.2; }
 .pk-star .pk-sep { stroke: var(--pk-rim); opacity: 0.85; }
-.pk-name { fill: #fff; font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(10, 36, 26, 0.55); stroke-width: 3px; stroke-linejoin: round; }
-.pk-name.next { fill: var(--gold, #d4ae62); }
-:lang(ar) .pk-name { font-family: var(--font-title, serif); font-size: 19px; }
+.pk-name { fill: #f5efe3; opacity: 0.78; font-size: 15px; font-weight: 500; letter-spacing: 0.02em; text-anchor: middle; dominant-baseline: central; }
+.pk-name.next { fill: var(--gold, #d4ae62); opacity: 0.95; }
+:lang(ar) .pk-name { font-family: var(--font-title, serif); font-size: 17px; font-weight: 400; letter-spacing: 0; }
