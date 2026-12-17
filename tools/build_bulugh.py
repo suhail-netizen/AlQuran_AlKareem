@@ -161,6 +161,131 @@ def split_parts(paras):
     return parts
 
 
+# Who is speaking (Suhail, Dec 15 and 17 2026; the rule of النووية): only the Prophet's own words are in the
+# title colour, everything else (narrator, a companion's question, a later scholar, a book's name) in the
+# narration colour. Each matn part gets "segs": [kind, text] with "p" the Prophet's words, "n" the lead-in
+# before them (shown on its own line), "c" other narration. The book puts the Prophet's words in « »; these
+# rules sort out the rest (words written without vowel marks; letters never change, asserted):
+#  - «…» right after في / عند names a book or collector («الصحيحين», «الموطأ») → narration.
+#  - NOT_PROPHET: quotes that are someone else's words, a phrase of the adhan, a surah's name, or a report
+#    in the narrator's words.
+#  - UNBALANCED: parts where the source's « » don't pair up; the Prophet's words are listed by first and last
+#    words ("END" = to the end of the part, "ALL" = the whole part).
+NOT_PROPHET = {
+    '65': ['أنه رخص'], '153': ['والشمس مرتفعة'], '182': ['حي على الصلاة'], '270': ['سبحانك اللهم'],
+    '450': ['ق والقرآن'], '455': ['هل أتاك'], '803': ['نهى عن بيع وشرط'], '1077': ['أن امرأة ثابت'],
+    '1185': ['لو اشترك'], '1574': ['اللهم إني أسألك'],
+}
+UNBALANCED = {
+    '65': [], '208': [('إذا كان الدرع', 'END')], '277': [('لا تجزي', 'END')], '341': [], '373': [],
+    '599': [('في أربع وعشرين', 'END'), 'ALL'], '603': [('ليس في العبد', 'END')], '629': [],
+    '692': [('لا تصوموا', 'END')], '815': [('إن الله هو المسعر', 'END')], '970': [('إن الله تصدق', 'END')],
+    '1040': [('أيما امرأة', 'END')], '1161': [('أمك', 'أمك'), ('أمك', 'أمك'), ('أمك', 'أمك'), ('أباك', 'END')],
+    '1281': [('اغزوا بسم الله', 'END'), 'ALL'], '1313': [('يجير عليهم', 'END')], '1316': [],
+    '1446': [('المكاتب عبد', 'END')],
+}
+# The Prophet's words where the source has no « » at all (first and last words, as in UNBALANCED).
+NO_QUOTES = {
+    '856': [('من ابتاع نخلا', 'END')], '908': [('الشفعة كحل العقال', 'كحل العقال')],
+    '973': [('من أودع وديعة', 'فليس عليه ضمان')], '1058': [('إذا اجتمع داعيان', 'END')],
+    '1117': [('لا تحد امرأة', 'END')],
+}
+
+
+def bare_map(t):
+    """The text without vowel marks, and for each of its letters the index in t."""
+    b, idx = [], []
+    for i, ch in enumerate(t):
+        if not VOWELS.match(ch):
+            b.append(ch)
+            idx.append(i)
+    return ''.join(b), idx
+
+
+def quote_spans(t, label):
+    """(start, end) of the Prophet's words in t, end exclusive, « » included."""
+    assert t.count('«') == t.count('»'), (label, t[:60])
+    spans, depth, start = [], 0, 0
+    for i, ch in enumerate(t):
+        if ch == '«':
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == '»' and depth:
+            depth -= 1
+            if depth == 0:
+                spans.append((start, i + 1))
+    out = []
+    for a, e in spans:
+        q = bare(t[a + 1:e - 1]).strip()
+        before = bare(t[:a]).rstrip()
+        if re.search(r'(?:^|\s)(?:في|عند)$', before):
+            continue
+        if any(q.startswith(x) for x in NOT_PROPHET.get(label, [])):
+            continue
+        out.append((a, e))
+    return out
+
+
+def listed_spans(t, rules):
+    b, idx = bare_map(t)
+    out, pos = [], 0
+    for r in rules:
+        first, last = r
+        i = b.find(first, pos)
+        assert i >= 0, (first, b[:60])
+        if last == 'END':
+            out.append((idx[i], len(t)))
+            pos = len(b)
+        else:
+            j = b.find(last, i) + len(last)
+            out.append((idx[i], idx[j - 1] + 1))
+            pos = j
+    # Take in the last letter's vowel marks, and the « » around the words where the source has them.
+    wide = []
+    for a, e in out:
+        while e < len(t) and (VOWELS.match(t[e]) or t[e] == '»'):
+            e += 1
+        if a > 0 and t[a - 1] == '«':
+            a -= 1
+        wide.append((a, e))
+    return wide
+
+
+def segs_for(t, spans):
+    segs, at = [], 0
+    for a, e in spans:
+        if a > at:
+            segs.append(['c', t[at:a]])
+        segs.append(['p', t[a:e]])
+        at = e
+    if at < len(t):
+        segs.append(['c', t[at:]])
+    # The lead-in before the Prophet's first words goes on its own line (as in النووية).
+    if len(segs) > 1 and segs[0][0] == 'c' and segs[1][0] == 'p':
+        segs[0][0] = 'n'
+    assert ''.join(x[1] for x in segs) == t
+    return segs
+
+
+def colour(rec):
+    rules = UNBALANCED.get(rec['label']) or NO_QUOTES.get(rec['label'], [])
+    started = False  # 'ALL': the Prophet's words started in an earlier paragraph and go on
+    for q in (q for q in rec['parts'] if q['k'] == 'matn'):
+        t = q['t']
+        here = [r for r in rules if r != 'ALL' and r[0] in bare(t)]
+        if (t.count('«') != t.count('»') or rec['label'] in NO_QUOTES) and here:
+            started = True
+            spans = listed_spans(t, here)
+        elif started and 'ALL' in rules:
+            spans = [(0, len(t))]
+        elif t.count('«') != t.count('»'):
+            assert rec['label'] in UNBALANCED, (rec['label'], t[:60])
+            spans = []
+        else:
+            spans = quote_spans(t, rec['label'])
+        q['segs'] = segs_for(t, spans)
+
 out_hadith = []
 for h in hadith:
     rec = {'n': h['n'], 'label': h['label'], 'title': ''}
@@ -170,11 +295,14 @@ for h in hadith:
             rec['grade'] = (g.group(1) + g.group(2)).replace('جدًا', 'جدا').replace('مرفوعًا', 'مرفوعا').replace('موقوفًا', 'موقوفا')
             break
     rec['parts'] = split_parts(h['paras'])
+    colour(rec)
     out_hadith.append(rec)
 
 # Nothing lost or changed: the parts put back together hold exactly the kept paragraphs' letters.
 ws = lambda s: re.sub(r'\s+', '', s)
 assert ws(''.join(q['t'] for r in out_hadith for q in r['parts'])) == ws(''.join(seen_text)), 'text changed'
+missing = set(UNBALANCED) - {r['label'] for r in out_hadith if any(q['t'].count('«') != q['t'].count('»') for q in r['parts'] if q['k'] == 'matn')}
+assert not missing, missing
 
 # كتاب and باب ranges as hadith numbers.
 out_books = []
