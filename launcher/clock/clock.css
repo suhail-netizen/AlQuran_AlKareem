@@ -13,8 +13,8 @@ html, body { height: 100%; background: url("data:image/svg+xml,<svg xmlns='http:
 .prayer-clock { width: min(100%, 62vh, 760px); }
 .next-line { font-size: clamp(1rem, 2.8vmin, 1.5rem); text-align: center; }
 .next-line b { color: var(--gold); font-weight: 600; }
-/* Waqf Mutasami logo, small and dim like the rest of the screensaver */
-.saver-logo { width: clamp(110px, 18vmin, 190px); height: auto; opacity: 0.7; margin-top: clamp(4px, 1.5vh, 14px); }
+/* Tasama logo, small and dim like the rest of the screensaver */
+.saver-logo { width: clamp(100px, 16vmin, 170px); height: auto; opacity: 0.7; margin-top: clamp(4px, 1.5vh, 14px); }
 .pk-face { fill: rgba(255, 255, 255, 0.03); }
 .pk-legend { display: none; }
 /* Wide screens: dial on one side, time and next prayer on the other */

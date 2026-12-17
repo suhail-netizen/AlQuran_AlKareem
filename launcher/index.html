@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#1f5c3f">
   <title>تسامى</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="quran/icons/favicon.png" type="image/png">
+  <link rel="icon" href="brand/icons/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="brand/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="theme.css">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="launcher.css">
@@ -14,11 +15,12 @@
 </head>
 <body>
 
-  <!-- 0. The app's name, Tasama (تسامى), under the Waqf Mutasami logo for a few seconds when the start screen first opens
-       (once per app session; tap to skip). ?splash=N sets the seconds, ?splash=0 turns it off. -->
+  <!-- 0. The Tasama (تسامى) logo for a few seconds when the start screen first opens, with the Waqf Mutasami logo small
+       beneath it (once per app session; tap to skip). ?splash=N sets the seconds, ?splash=0 turns it off. -->
   <div id="splash" class="splash" aria-label="تسامى · Tasāmā · وقف متسامي · Mutasami Endowment">
-    <img src="brand/logo-gold.svg" alt="وقف متسامي" draggable="false">
-    <p class="splash-name"><span class="splash-name-ar" lang="ar" dir="rtl">تسامى</span><span class="splash-name-en" lang="en" dir="ltr">Tasāmā</span></p>
+    <img class="splash-logo" src="brand/logo-tasama-cream.svg" alt="تسامى" draggable="false">
+    <p class="splash-name"><span class="splash-name-en" lang="en" dir="ltr">Tasāmā</span></p>
+    <img class="splash-waqf" src="brand/logo-gold.svg" alt="وقف متسامي" draggable="false">
     <p class="splash-en" lang="en" dir="ltr">MUTASAMI ENDOWMENT</p>
     <p class="splash-copy"><span lang="ar" dir="rtl">© 2026 وقف مُتسامي. جميع الحقوق محفوظة.</span><span lang="en" dir="ltr">© 2026 Mutasami Endowment. All rights reserved.</span></p>
   </div>
@@ -38,8 +40,8 @@
   <section id="screen-welcome" class="screen welcome active" aria-label="Welcome">
     <!-- Switches the welcome screen (and the rest of the start screen) between Arabic and English -->
     <button id="welcome-lang" class="lang-float" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="lang-other"></span></button>
-    <!-- Waqf Mutasami logo in gold, drifting slowly around the welcome screen behind everything (launcher.js: drift) -->
-    <img id="welcome-logo" class="welcome-logo" src="brand/logo-gold.svg" alt="" aria-hidden="true" draggable="false">
+    <!-- Tasama logo in cream and gold, drifting slowly around the welcome screen behind everything (launcher.js: drift) -->
+    <img id="welcome-logo" class="welcome-logo" src="brand/logo-tasama-cream.svg" alt="" aria-hidden="true" draggable="false">
     <div class="welcome-inner">
       <!-- Calligraphic Bismillah (Warraich Sahib, Wikimedia Commons, CC0); credited on the Credits and sources page (credits/) -->
       <img class="bismillah" src="brand/bismillah.svg" alt="بسم الله الرحمن الرحيم" lang="ar" draggable="false">
