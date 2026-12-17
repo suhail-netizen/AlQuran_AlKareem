@@ -137,3 +137,46 @@ button { font: inherit; color: inherit; }
 .tr-text + .tr-text { margin-top: 8px; }
 .tr-src { margin-top: 10px; color: var(--muted); font-size: 0.92em; }
 .tr-rel { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--gold); color: var(--muted); font-size: 0.9em; }
+
+/* Browse (all sections): search box; النووية keeps its number stars; a collection in books (عمدة الأحكام)
+   shows the books as pills, the chosen book's أبواب as smaller pills, and a box to go to a number. */
+.jump { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+.num-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.browse-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.search, .go-num {
+  min-height: 46px; border: 1px solid var(--line); border-radius: 999px; background: var(--glass, var(--surface)); color: var(--ink);
+  padding: 8px 18px; font: inherit; font-size: 1.05rem;
+}
+.search { flex: 1 1 260px; min-width: 0; font-family: "Amiri", "Traditional Arabic", serif; }
+.search:focus, .go-num:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.go { display: flex; gap: 6px; flex: none; }
+.go-num { width: 9.5em; text-align: center; -moz-appearance: textfield; }
+.go-num::-webkit-inner-spin-button, .go-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.go-btn {
+  min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--green); background: var(--green); color: var(--gold);
+  font-weight: 700; cursor: pointer;
+}
+.book-row, .bab-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.book-btn {
+  min-height: 44px; padding: 6px 16px; border: 1px solid var(--gold); border-radius: 999px; background: var(--glass, var(--surface));
+  color: var(--title); font-family: var(--font-title); font-size: 1.05rem; font-weight: 700; cursor: pointer;
+}
+.book-btn[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--gold); }
+.bab-row { padding-top: 10px; border-top: 1px dashed var(--gold); }
+.bab-row:empty { display: none; }
+.bab-btn {
+  min-height: 40px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--gold-soft);
+  color: var(--title); font-family: "Amiri", "Traditional Arabic", serif; font-size: 1rem; cursor: pointer;
+}
+.book-btn:active, .bab-btn:active { filter: brightness(0.95); }
+.browse-status { text-align: center; color: var(--muted); font-size: 0.85rem; }
+.browse-status:empty { display: none; }
+.intro .edition { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+/* A gloss on a word, after the hadith: smaller, the word in the title colour */
+.gloss {
+  font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1rem, 2.6vmin, 1.15rem); line-height: 1.9; color: var(--muted);
+}
+.gloss b { color: var(--title); font-weight: 700; }
+.matn + .gloss { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--gold); }
+.gloss + .gloss { margin-top: 2px; }
+.gloss + .matn, .gloss + .narr { margin-top: 12px; }
