@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v87';
+const VERSION = 'v88';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -21,7 +21,7 @@ const FILES = [
   './calendar/vendor/astronomy.browser.min.js',
   './radio/', './radio/index.html', './radio/radio.css', './radio/radio.js', './radio/radio-core.js', './radio/live.js', './radio/icon.svg', './radio/vendor/hls.light.min.js',
   './tv/', './tv/index.html', './tv/tv.css', './tv/tv.js', './tv/tv-core.js', './tv/icon.svg',
-  './hadith/', './hadith/index.html', './hadith/hadith.css', './hadith/hadith.js', './hadith/icon.svg', './hadith/data/nawawi.json', './hadith/data/umdah.json', './hadith/data/bulugh.json',
+  './hadith/', './hadith/index.html', './hadith/hadith.css', './hadith/hadith.js', './hadith/icon.svg', './hadith/data/nawawi.json', './hadith/data/umdah.json', './hadith/data/bulugh.json', './hadith/data/chapters-en.json',
   './credits/', './credits/index.html', './credits/credits.css', './credits/credits.js', './quran/tafsir/catalog.json',
 ];
 // Folders this worker leaves to the network: apps with their own service worker (quran/), and the
