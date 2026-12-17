@@ -101,6 +101,13 @@
           lic: { ar: '© Salaf.Com', en: '© Salaf.Com' },
           link: 'https://www.nawawis40hadith.com/nw/',
         },
+        {
+          what: { ar: 'نص عمدة الأحكام', en: 'Arabic text of Umdat al-Ahkam' },
+          name: { ar: 'العمدة في الأحكام، للحافظ عبد الغني المقدسي (متون طالب العلم، تحقيق د. عبد المحسن القاسم)', en: "Al-Umdah fi al-Ahkam by al-Hafiz Abd al-Ghani al-Maqdisi (Mutun Talib al-Ilm, ed. Dr Abd al-Muhsin al-Qasim)" },
+          by: { ar: 'حديث إم في (Hadithmv)', en: 'Hadithmv' },
+          note: { ar: 'النص كما نشره الموقع، ولون كلام النبي ﷺ كما في النسخة المطبوعة.', en: "The text as the site publishes it; the Prophet's words are marked as in the printed edition." },
+          link: 'https://hadithmv.github.io/books-uc/HDT-umdathulAhkam.html',
+        },
       ],
     },
     {

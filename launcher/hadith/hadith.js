@@ -1,4 +1,4 @@
-// Hadith app: collections in sections, one card per hadith.
+// Hadith app: collections in sections (النووية, عمدة الأحكام), one card per hadith, with search.
 // Each section's text is in data/<id>.json, built by tools/build_hadith.py from source_data/hadith/.
 // To add a section: build its JSON the same way and add it to SECTIONS below.
 // The hadith text is Arabic in both languages; only the screen's labels change.
@@ -11,11 +11,13 @@
 
   const SECTIONS = [
     { id: 'nawawi', file: 'data/nawawi.json', name: { ar: 'الأربعون النووية', en: "An-Nawawi's Forty" } },
+    // عمدة الأحكام (Dec 17 2026): 414 hadith in 19 books, built by tools/build_umdah.py
+    { id: 'umdah', file: 'data/umdah.json', name: { ar: 'عمدة الأحكام', en: 'Umdat al-Ahkam' } },
   ];
 
   const T = {
-    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
-    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
+    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, countBooks: (n, b) => `${n} حديثًا في ${b} كتابًا`, search: 'ابحث في الأحاديث', num: 'رقم الحديث', go: 'اذهب', range: (a, b) => `الأحاديث ${a}–${b}`, found: (n) => `${n} نتيجة${n > 100 ? '، تظهر أول 100' : ''}`, none: 'لا توجد نتائج', extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
+    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
   }[lang];
 
   document.documentElement.lang = lang;
@@ -59,6 +61,14 @@
     }
     out.push(p);
     return out;
+  }
+
+  // A gloss on a word of the hadith (عمدة الأحكام): small, the word explained in the title colour.
+  function note(part) {
+    const p = el('p', 'gloss');
+    p.lang = 'ar'; p.dir = 'rtl';
+    part.segs.forEach(([k, t]) => p.append(k === 'p' ? el('b', null, t) : t));
+    return p;
   }
 
   // English text where ⟦ ⟧ mark the Prophet's words (bold on the source site): those go in the title colour.
@@ -107,42 +117,140 @@
       });
       intro.append(ul);
     }
-    intro.append(el('p', 'count', T.count(list.length, extras)));
+    if (data.edition) intro.append(el('p', 'edition', data.edition[lang]));
+    intro.append(el('p', 'count', data.books ? T.countBooks(list.length, data.books.length) : T.count(list.length, extras)));
 
+    // Browse: a search box for every section. A short collection (النووية) lists its numbers as stars.
+    // A collection in books (عمدة الأحكام, 414 hadith) shows one كتاب at a time: the books as pills, the
+    // chosen book's أبواب below them, and a box to go straight to a number.
     const jump = $('jump');
     jump.replaceChildren();
-    list.forEach((h) => {
-      const a = el('a', h.extra ? 'extra' : '', String(h.n));
-      a.href = `#h${h.n}`;
-      a.addEventListener('click', (e) => { e.preventDefault(); $(`h${h.n}`).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      jump.append(a);
-    });
+    jump.classList.toggle('books', !!data.books);
+    const tools = el('div', 'browse-tools');
+    const q = el('input', 'search');
+    q.type = 'search'; q.placeholder = T.search; q.setAttribute('aria-label', T.search); q.dir = 'rtl'; q.lang = 'ar';
+    tools.append(q);
+    let go = null;
+    if (data.books) {
+      const f = el('form', 'go');
+      go = el('input', 'go-num');
+      go.type = 'number'; go.inputMode = 'numeric'; go.min = '1'; go.max = String(list.length);
+      go.placeholder = T.num; go.setAttribute('aria-label', T.num);
+      const gb = el('button', 'go-btn', T.go); gb.type = 'submit';
+      f.append(go, gb);
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const n = parseInt(go.value, 10);
+        if (n >= 1 && n <= list.length) { q.value = ''; showHadith(n); go.blur(); }
+      });
+      tools.append(f);
+    }
+    jump.append(tools);
+
+    const bookRow = el('div', 'book-row');
+    const babRow = el('div', 'bab-row');
+    bookRow.dir = babRow.dir = 'rtl';     // Arabic names, also in English mode
+    const status = el('p', 'browse-status');
+    if (data.books) {
+      data.books.forEach((b, i) => {
+        const a = el('button', 'book-btn', b.name);
+        a.type = 'button'; a.lang = 'ar'; a.dataset.i = String(i);
+        a.addEventListener('click', () => { q.value = ''; showBook(i); scrollTo($('jump')); });
+        bookRow.append(a);
+      });
+      jump.append(bookRow, babRow);
+    } else {
+      list.forEach((h) => {
+        const a = el('a', h.extra ? 'extra' : '', String(h.n));
+        a.href = `#h${h.n}`;
+        a.addEventListener('click', (e) => { e.preventDefault(); if (q.value) { q.value = ''; drawAll(); } scrollTo($(`h${h.n}`)); });
+        bookRow.append(a);
+      });
+      bookRow.className = 'num-row';
+      jump.append(bookRow);
+    }
+    jump.append(status);
 
     const cards = $('cards');
-    cards.replaceChildren();
-    list.forEach((h) => {
-      const card = el('article', 'card hadith');
-      card.id = `h${h.n}`;
-      const head = el('header', 'h-head');
-      head.dir = 'rtl';
-      const num = el('div', 'h-num'); num.append(el('span', null, String(h.n)));
-      const title = el('div', 'h-title');
-      const h3 = el('h3', null, h.title); h3.lang = 'ar';
-      title.append(h3);
-      if (h.subtitle) { const s = el('div', 'h-sub', h.subtitle); s.lang = 'ar'; title.append(s); }
-      head.append(num, title);
-      if (h.extra) head.append(el('span', 'h-tag', T.extra));
-      const body = el('div', 'h-body');
-      body.dir = 'rtl';
-      h.parts.forEach((p) => {
-        if (p.k === 'src') { const s = el('p', 'src', p.t); s.lang = 'ar'; body.append(s); }
-        else body.append(...matn(p));
-      });
-      card.append(head, body);
-      // English: the hadith stays in Arabic, with a button under it that opens the translation.
-      if (lang === 'en' && h.en) card.append(...translation(h.en));
-      cards.append(card);
+    const scrollTo = (e) => { if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    const drawCards = (hs) => { cards.replaceChildren(...hs.map(card)); };
+    const drawAll = () => { status.textContent = ''; drawCards(list); };
+    const bookOf = (n) => data.books.findIndex((b) => n >= b.from && n <= b.to);
+
+    function showBook(i) {
+      const b = data.books[i];
+      put(`hadith.book.${sec.id}`, String(i));
+      bookRow.querySelectorAll('.book-btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.i === String(i))));
+      babRow.replaceChildren();
+      if (b.babs.length > 1 || (b.babs[0] && b.babs[0].name)) {
+        b.babs.forEach((bb) => {
+          const a = el('button', 'bab-btn', bb.name || b.name);
+          a.type = 'button'; a.lang = 'ar';
+          a.addEventListener('click', () => scrollTo($(`h${bb.from}`)));
+          babRow.append(a);
+        });
+      }
+      status.textContent = T.range(b.from, b.to);
+      drawCards(list.filter((h) => h.n >= b.from && h.n <= b.to));
+    }
+    function showHadith(n) {
+      showBook(bookOf(n));
+      requestAnimationFrame(() => scrollTo($(`h${n}`)));
+    }
+
+    // Search ignores vowel marks and the usual spelling variants (أ/إ/آ/ا, ى/ي, ة/ه).
+    const fold = (t) => t.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
+    const plain = new Map(list.map((h) => [h.n, fold([h.title || '', ...h.parts.map((p) => p.t || (p.segs || []).map((x) => x[1]).join(''))].join(' '))]));
+    let timer = null;
+    q.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const t = fold(q.value.trim());
+        if (t.length < 2) {
+          if (data.books) showBook(+get(`hadith.book.${sec.id}`, '0') || 0); else drawAll();
+          return;
+        }
+        const words = t.split(' ');
+        const hits = list.filter((h) => words.every((w) => plain.get(h.n).includes(w)));
+        if (data.books) {
+          bookRow.querySelectorAll('.book-btn').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+          babRow.replaceChildren();
+        }
+        status.textContent = hits.length ? T.found(hits.length) : T.none;
+        drawCards(hits.slice(0, 100));
+      }, 250);
     });
+
+    if (data.books) {
+      const saved = parseInt(get(`hadith.book.${sec.id}`, '0'), 10);
+      showBook(saved >= 0 && saved < data.books.length ? saved : 0);
+    } else drawAll();
+  }
+
+  function card(h) {
+    const c = el('article', 'card hadith');
+    c.id = `h${h.n}`;
+    const head = el('header', 'h-head');
+    head.dir = 'rtl';
+    const num = el('div', 'h-num'); num.append(el('span', null, String(h.n)));
+    const title = el('div', 'h-title');
+    const h3 = el('h3', null, h.title); h3.lang = 'ar';
+    title.append(h3);
+    if (h.subtitle) { const s = el('div', 'h-sub', h.subtitle); s.lang = 'ar'; title.append(s); }
+    head.append(num, title);
+    if (h.extra) head.append(el('span', 'h-tag', T.extra));
+    const body = el('div', 'h-body');
+    body.dir = 'rtl';
+    h.parts.forEach((p) => {
+      if (p.k === 'src') { const s = el('p', 'src', p.t); s.lang = 'ar'; body.append(s); }
+      else if (p.k === 'note') body.append(note(p));
+      else body.append(...matn(p));
+    });
+    c.append(head, body);
+    // English: the hadith stays in Arabic, with a button under it that opens the translation.
+    if (lang === 'en' && h.en) c.append(...translation(h.en));
+    return c;
   }
 
   function open(id) {
@@ -151,7 +259,7 @@
     document.querySelectorAll('.sec-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === sec.id)));
     fetch(sec.file)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => render(sec, d))
+      .then((d) => { render(sec, d); $('content').scrollTop = 0; })
       .catch(() => { $('cards').replaceChildren(el('p', 'load-err', T.err)); });
   }
 
