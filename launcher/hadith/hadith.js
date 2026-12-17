@@ -29,6 +29,29 @@
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = T[e.dataset.t]; });
   if (KIOSK) document.body.classList.add('kiosk');
 
+  // Search folding (vowel marks ignored, أ/إ/آ/ا, ى/ي, ة/ه as one letter); also the key for English names.
+  const fold = (t) => t.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+
+  // English mode: English names of the كتب and أبواب, and of بلوغ المرام's grades, shown beside the Arabic
+  // (data/chapters-en.json, Dec 17 2026). The hadith text stays Arabic.
+  let EN = null;
+  const enLoad = lang === 'en'
+    ? fetch('data/chapters-en.json').then((r) => (r.ok ? r.json() : null)).then((j) => { EN = j; }).catch(() => {})
+    : Promise.resolve();
+  const enName = (bookName, name) => {
+    if (!EN) return '';
+    const b = fold(bookName), n = fold(name || bookName);
+    return EN.chapters[`${b}|${n}`] || EN.chapters[n] || '';
+  };
+  // A pill with the English name and the Arabic under it (English mode), or the Arabic alone.
+  const pillText = (btn, ar, en) => {
+    if (!en) { btn.textContent = ar; return; }
+    const e = document.createElement('span'); e.className = 'pill-en'; e.textContent = en; e.lang = 'en'; e.dir = 'ltr';
+    const a = document.createElement('span'); a.className = 'pill-ar'; a.textContent = ar; a.lang = 'ar';
+    btn.append(e, a);
+  };
+
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -156,7 +179,8 @@
     const status = el('p', 'browse-status');
     if (data.books) {
       data.books.forEach((b, i) => {
-        const a = el('button', 'book-btn', b.name);
+        const a = el('button', 'book-btn');
+        pillText(a, b.name, enName(b.name));
         a.type = 'button'; a.lang = 'ar'; a.dataset.i = String(i);
         a.addEventListener('click', () => { q.value = ''; showBook(i); scrollTo($('jump')); });
         bookRow.append(a);
@@ -174,6 +198,11 @@
     }
     jump.append(status);
 
+    // English heading of each card: its باب (or كتاب), as on the pills.
+    if (EN && data.books) data.books.forEach((b) => b.babs.forEach((bb) => {
+      const en = enName(b.name, bb.name);
+      for (let n = bb.from; n <= bb.to; n++) if (list[n - 1]) list[n - 1].titleEn = en;
+    }));
     const cards = $('cards');
     const scrollTo = (e) => { if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const drawCards = (hs) => { cards.replaceChildren(...hs.map(card)); };
@@ -196,7 +225,8 @@
       babRow.replaceChildren();
       if (b.babs.length > 1 || (b.babs[0] && b.babs[0].name)) {
         b.babs.forEach((bb) => {
-          const a = el('button', 'bab-btn', bb.name || b.name);
+          const a = el('button', 'bab-btn');
+          pillText(a, bb.name || b.name, enName(b.name, bb.name));
           a.type = 'button'; a.lang = 'ar';
           a.addEventListener('click', () => scrollTo($(`h${bb.from}`)));
           babRow.append(a);
@@ -211,8 +241,6 @@
     }
 
     // Search ignores vowel marks and the usual spelling variants (أ/إ/آ/ا, ى/ي, ة/ه).
-    const fold = (t) => t.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
     const plain = new Map(list.map((h) => [h.n, fold([h.title || '', ...h.parts.map((p) => p.t || (p.segs || []).map((x) => x[1]).join(''))].join(' '))]));
     let timer = null;
     q.addEventListener('input', () => {
@@ -252,12 +280,15 @@
     const h3 = el('h3', null, h.title); h3.lang = 'ar';
     title.append(h3);
     if (h.subtitle) { const s = el('div', 'h-sub', h.subtitle); s.lang = 'ar'; title.append(s); }
+    if (h.titleEn) { const s = el('div', 'h-en', h.titleEn); s.lang = 'en'; s.dir = 'ltr'; title.append(s); }
     head.append(num, title);
     if (h.extra) head.append(el('span', 'h-tag', T.extra));
     // بلوغ المرام: the editor's grade (صحيح، حسن، ضعيف …), in the tag's colour for its strength.
     if (h.grade) {
       const g = el('span', `h-tag grade ${/^(صحيح|حسن)/.test(h.grade) ? 'ok' : 'weak'}`, h.grade);
       g.lang = 'ar'; g.title = T.grade;
+      const ge = EN && EN.grades[h.grade];
+      if (ge) { const s = el('span', 'grade-en', ge); s.lang = 'en'; s.dir = 'ltr'; g.append(s); g.title = `${T.grade}: ${ge}`; }
       head.append(g);
     }
     const body = el('div', 'h-body');
@@ -277,8 +308,8 @@
     const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
     put('hadith.section', sec.id);
     document.querySelectorAll('.sec-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === sec.id)));
-    fetch(sec.file)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+    Promise.all([fetch(sec.file), enLoad])
+      .then(([r]) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => { render(sec, d); $('content').scrollTop = 0; })
       .catch(() => { $('cards').replaceChildren(el('p', 'load-err', T.err)); });
   }
