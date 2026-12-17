@@ -11,11 +11,13 @@
 
   const SECTIONS = [
     { id: 'nawawi', file: 'data/nawawi.json', name: { ar: 'الأربعون النووية', en: "An-Nawawi's Forty" } },
+    // A website shown inside the app (Dec 17 2026): the Dorar al-Saniyyah hadith encyclopedia.
+    { id: 'dorar', site: 'https://dorar.net/hadith', name: { ar: 'الموسوعة الحديثية (الدرر السنية)', en: 'Hadith Encyclopedia (Dorar)' } },
   ];
 
   const T = {
-    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
-    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
+    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.', reload: 'إعادة التحميل', siteHome: 'بداية الموسوعة', offline: 'هذه الموسوعة موقع على الإنترنت، وتحتاج إلى اتصال. تحقق من الشبكة ثم أعد المحاولة.', direct: 'إن لم تظهر الصفحة، افتحها كاملة', via: 'موقع الدرر السنية (dorar.net)' },
+    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, extra: 'Ibn Rajab addition', err: 'Could not load the hadith.', reload: 'Reload', siteHome: 'Encyclopedia home', offline: 'This encyclopedia is a website and needs an internet connection. Check the network and try again.', direct: 'If the page does not show, open it in full', via: 'Dorar al-Saniyyah website (dorar.net)' },
   }[lang];
 
   document.documentElement.lang = lang;
@@ -145,10 +147,53 @@
     });
   }
 
+  // A website section: the site in a frame under the section tabs, with Reload and Home buttons.
+  // sandbox: scripts, forms and its own cookies work; opening new windows or taking over the app's page does not.
+  // Touches inside a cross-origin frame can't be seen from here, so the kiosk idle return is off while it is open.
+  let siteIdleOff = false;
+  function renderSite(sec) {
+    siteIdleOff = true;
+    const box = $('site');
+    box.replaceChildren();
+    const tools = el('div', 'site-tools');
+    const reload = el('button', 'tool-btn', T.reload); reload.type = 'button';
+    const home = el('button', 'tool-btn', T.siteHome); home.type = 'button';
+    const via = el('span', 'site-via', T.via); via.lang = 'ar';
+    tools.append(reload, home, via);
+    const frame = el('div', 'site-frame');
+    const msg = el('p', 'load-err', T.offline);
+    const direct = el('button', 'tool-btn site-direct', T.direct); direct.type = 'button';
+    let f = null;
+    const load = () => {
+      msg.hidden = navigator.onLine;
+      if (f) f.remove();
+      if (!navigator.onLine) return;
+      f = document.createElement('iframe');
+      f.src = sec.site; f.title = sec.name[lang];
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+      f.referrerPolicy = 'no-referrer';
+      frame.append(f);
+    };
+    reload.addEventListener('click', load);
+    home.addEventListener('click', load);
+    direct.addEventListener('click', () => { location.href = sec.site; });
+    window.addEventListener('online', load);
+    window.addEventListener('offline', load);
+    box.append(tools, frame, msg, direct);
+    load();
+  }
+
   function open(id) {
     const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
     put('hadith.section', sec.id);
     document.querySelectorAll('.sec-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === sec.id)));
+    const isSite = !!sec.site;
+    document.body.classList.toggle('site-mode', isSite);
+    ['intro', 'jump', 'cards'].forEach((x) => { $(x).hidden = isSite; });
+    $('site').hidden = !isSite;
+    if (isSite) { renderSite(sec); return; }
+    siteIdleOff = false;
+    $('site').replaceChildren();
     fetch(sec.file)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => render(sec, d))
@@ -173,7 +218,7 @@
   const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
   if (IDLE_MIN > 0) {
     let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { if (siteIdleOff) return reset(); location.href = '../'; }, IDLE_MIN * 60000); };
     ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((ev) => document.addEventListener(ev, reset, { passive: true, capture: true }));
     reset();
   }
