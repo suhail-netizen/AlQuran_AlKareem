@@ -304,6 +304,23 @@ assert ws(''.join(q['t'] for r in out_hadith for q in r['parts'])) == ws(''.join
 missing = set(UNBALANCED) - {r['label'] for r in out_hadith if any(q['t'].count('«') != q['t'].count('»') for q in r['parts'] if q['k'] == 'matn')}
 assert not missing, missing
 
+# Arabic punctuation (Suhail, Dec 17 2026): shamela's text uses the Latin ? , ; in the Arabic; shown as ؟ ، ؛.
+# Only these marks change, never a letter (a comma between two digits stays).
+AR_PUNCT = re.compile(r'\?|;|(?<![0-9٠-٩]),|,(?![0-9٠-٩])')
+
+
+def ar_punct(t):
+    return AR_PUNCT.sub(lambda m: {'?': '؟', ';': '؛', ',': '،'}[m.group()], t)
+
+
+for r in out_hadith:
+    for q in r['parts']:
+        q['t'] = ar_punct(q['t'])
+        for sg in q.get('segs', []):
+            sg[1] = ar_punct(sg[1])
+        if 'segs' in q:
+            assert ''.join(x[1] for x in q['segs']) == q['t']
+
 # كتاب and باب ranges as hadith numbers.
 out_books = []
 for bk in books:
