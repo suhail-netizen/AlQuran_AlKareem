@@ -14,8 +14,8 @@ Rules the owner has set, which every change must keep:
 - **Arabic and English**, chosen once after the welcome screen. A language switch button must be on every screen.
 - **Western digits (0–9) everywhere**, in Arabic too. The only exceptions are the Mushaf artwork and ayah-end markers.
 - **Any screen size.** The Redmi Pad 2 is only the test tablet; layouts must work on phones and landscape too.
-- **App name:** «تسامى» in Arabic, “Tasāmā” in English (“Tasama” where the ā can't be shown). It is on the splash under the waqf logo, as the apps menu heading, in the page title and as the installed app name (`launcher/manifest.webmanifest`).
-- **Waqf Mutasami branding:** 3-second logo splash, then the logo as a faint watermark. Colours green `#1F5C3F`, gold `#D4AE62`, cream `#F5EFE3`, cards `#FCFAF5`; Amiri and Cormorant Garamond for titles. Copyright line: “© 2026 Mutasami Endowment”.
+- **App name:** «تسامى» in Arabic, “Tasāmā” in English (“Tasama” where the ā can't be shown). Its calligraphic logo (`launcher/brand/logo-tasama*.svg`, traced from `tools/brand/tasama-logo-source.jpg` by `tools/make_tasama_logo.py`) is on the splash, drifts on the welcome screen, is the watermark on the language, sign-up and menu screens, sits on the screensaver and is the installed app icon (`launcher/brand/icons/`, drawn by `tools/make_tasama_icons.js`). The name is also the apps menu heading, in the page title and as the installed app name (`launcher/manifest.webmanifest`).
+- **Waqf Mutasami branding:** splash with the Tasama logo and the small waqf logo beneath it; the waqf logo also heads the Credits page. Colours green `#1F5C3F`, gold `#D4AE62`, cream `#F5EFE3`, cards `#FCFAF5`; Amiri and Cormorant Garamond for titles. Copyright line: “© 2026 Mutasami Endowment”.
 - **Optional content is opt-in.** Tafsir text is fetched only for the ayah the user opens (one small file per Mushaf page), and a whole work is saved only when the user chooses it, except on kiosk tablets, which save all works (about 8 MB) like the Mushaf. Every source and licence is shown on one Credits and sources page, never as per-app credit lines.
 - **The Qur’anic text is never altered.** Colours and markers are drawn around and beneath it.
 
@@ -41,7 +41,7 @@ It is a static site with no backend: plain HTML, CSS and JavaScript, no framewor
 | `launcher/weather/` | `/weather/` | Now, 24 hours, 7 days for the prayer city from Open-Meteo; cached 30 min. |
 | `launcher/clock/` | `/clock/` | 24-hour prayer clock screensaver (kiosk only). |
 | `launcher/credits/` | `/credits/` | Every source and licence in one page (`GROUPS` in `credits.js`; tafsir from `catalog.json`). |
-| `launcher/brand/`, `launcher/fonts/` |  | Waqf logo, watermarks, Bismillah, star pattern, OFL fonts. |
+| `launcher/brand/`, `launcher/fonts/` |  | Tasama logo (colour variants and watermarks), app icons, waqf logo, Bismillah, star pattern, OFL fonts. |
 | Root `app.py`, `compose_page.py`, `build_pdf.py`, `data/`, `source_data/` | not published | Mushaf generator: draws the 604 pages (and an optional PDF) with theme colours and markers. |
 | `tools/` | not published | Data builders: `build_tafsir.py`, `build_search.py`, `build_cities.py`, marker and label builders, and `signup-sheet.gs` (Google Apps Script). |
 
@@ -184,6 +184,7 @@ This is a living document. Any change that alters how the system is built, hoste
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 17 Dec 2026 | **Tasama logo** (Suhail): the calligraphic «تسامى» logo replaces the waqf logo on the splash, the drifting welcome logo, the start-screen and menu watermarks and the screensaver, and is the new installed icon and favicon of the start screen (the Quran reader keeps its own icon). Traced to SVG with potrace in two layers (ink and gold shadow): `logo-tasama.svg` green ink for light pages, `logo-tasama-cream.svg` cream ink for green and dark pages, `logo-tasama-original.svg` in the supplied navy, plus three watermark files. The small decorative marks around the letters (the ornaments) are drawn in a softer gold without a shadow, so the letters stand out (Suhail). The small waqf logo stays under it on the splash and on the Credits page; a Credits line names the Tasama logo. Old waqf watermark files removed. Launcher service worker v90. | #81 |
 | 17 Dec 2026 | Hadith, بلوغ المرام: Arabic punctuation (Suhail). The source writes the Latin question mark, comma and semicolon in the Arabic text; they now show as ؟ ، ؛ (399, 7,542 and 326 marks). النووية and عمدة الأحكام had none. Service worker v89. | #80 |
 | 17 Dec 2026 | Hadith, بلوغ المرام colours (Suhail): only the Prophet's own words in the title colour, everything else (a companion's question in a dialogue, a book's name, someone else's words, descriptions of what he did) in the narration colour, as in النووية; stored as `segs` by `tools/build_bulugh.py`, with lists for quotes that aren't his and for the source's unpaired or missing « ». | #78 |
 | 17 Dec 2026 | Hadith, English mode (Suhail): English names beside the Arabic for every كتاب and باب of عمدة الأحكام and بلوغ المرام (pills and card headings), and بلوغ المرام's grades in English on the tag. Names in `launcher/hadith/data/chapters-en.json`. Service worker v88. | #78 |

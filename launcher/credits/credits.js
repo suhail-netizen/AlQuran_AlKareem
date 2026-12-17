@@ -251,6 +251,12 @@
           lic: { ar: 'جميع الحقوق محفوظة.', en: 'All rights reserved.' },
         },
         {
+          what: { ar: 'شعار تسامى', en: 'Tasāmā logo' },
+          name: { ar: '«تسامى» بخط عربي', en: '«تسامى» in Arabic calligraphy' },
+          by: { ar: 'وقف مُتسامي', en: 'Mutasami Endowment' },
+          lic: { ar: 'جميع الحقوق محفوظة.', en: 'All rights reserved.' },
+        },
+        {
           what: { ar: 'البسملة في شاشة الترحيب', en: 'Welcome screen Bismillah' },
           name: { ar: 'Bismillah Calligraphy3', en: 'Bismillah Calligraphy3' },
           by: { ar: 'الخطاط Warraich Sahib، من ويكيميديا كومنز', en: 'Calligraphy by Warraich Sahib, Wikimedia Commons' },

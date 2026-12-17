@@ -5,11 +5,11 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v89';
+const VERSION = 'v90';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
-  './brand/logo-gold.svg', './brand/logo-watermark.svg', './brand/logo-watermark-cream.svg', './brand/logo-watermark-darkpage.svg', './brand/band.svg', './brand/bismillah.svg', './brand/star-tile.svg',
+  './brand/logo-gold.svg', './brand/logo-tasama-cream.svg', './brand/logo-tasama.svg', './brand/logo-tasama-watermark.svg', './brand/logo-tasama-watermark-cream.svg', './brand/logo-tasama-watermark-darkpage.svg', './brand/icons/favicon.png', './brand/icons/apple-touch-icon.png', './brand/icons/icon-192.png', './brand/band.svg', './brand/bismillah.svg', './brand/star-tile.svg',
   './brand/badges/quran-light.svg', './brand/badges/quran-dark.svg', './brand/badges/hadith-light.svg', './brand/badges/hadith-dark.svg', './brand/badges/prayer-light.svg', './brand/badges/prayer-dark.svg', './brand/badges/calendar-light.svg', './brand/badges/calendar-dark.svg', './brand/badges/radio-light.svg', './brand/badges/radio-dark.svg', './brand/badges/weather-light.svg', './brand/badges/weather-dark.svg',
   './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2', './fonts/cormorant-garamond-latin-500-normal.woff2', './fonts/cormorant-garamond-latin-600-normal.woff2', './fonts/cormorant-garamond-latin-ext-500-normal.woff2', './fonts/cormorant-garamond-latin-ext-600-normal.woff2',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
