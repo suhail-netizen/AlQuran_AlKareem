@@ -101,6 +101,13 @@
           lic: { ar: '© Salaf.Com', en: '© Salaf.Com' },
           link: 'https://www.nawawis40hadith.com/nw/',
         },
+        {
+          what: { ar: 'الموسوعة الحديثية (تُعرض داخل التطبيق)', en: 'Hadith Encyclopedia (shown inside the app)' },
+          name: { ar: 'موسوعة الدرر السنية الحديثية', en: 'Dorar al-Saniyyah Hadith Encyclopedia' },
+          by: { ar: 'موقع الدرر السنية (dorar.net)', en: 'Dorar al-Saniyyah (dorar.net)' },
+          note: { ar: 'موقع على الإنترنت يُفتح داخل التطبيق ويحتاج إلى اتصال؛ محتواه وحقوقه لأصحابه.', en: 'A website opened inside the app; it needs an internet connection. Its content and rights belong to its owners.' },
+          link: 'https://dorar.net/hadith',
+        },
       ],
     },
     {
