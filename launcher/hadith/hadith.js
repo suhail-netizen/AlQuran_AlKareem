@@ -170,7 +170,9 @@
       if (!navigator.onLine) return;
       f = document.createElement('iframe');
       f.src = sec.site; f.title = sec.name[lang];
-      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation');
+      f.setAttribute('allow', 'fullscreen; autoplay; clipboard-write');
+      f.allowFullscreen = true;
       f.referrerPolicy = 'no-referrer';
       frame.append(f);
     };
