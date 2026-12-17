@@ -47,6 +47,49 @@ def paragraph_segs(par, flags):
     return segs
 
 
+# Keeping the colour rule the same everywhere (Suhail, Dec 17 2026: «the Prophet's saying is highlighted
+# in a different colour ... in some content it is not consistent»). The book's red is the base; these fix
+# the few places where it, or the reading of it, breaks the rule. Checked against the page images.
+MARKS = re.compile('[\u064b-\u065f\u0670\u0640]')
+bare = lambda w: MARKS.sub('', w)
+# Words the PDF reading missed (its word spacing is uneven on those lines): hadith -> word ranges of
+# text.split(), end exclusive. 192: «فَصُمْ يَوْماً وَأَفْطِرْ يَوْماً؛ ... أَفْضَلُ الصِّيَامِ»; 367: «أَلَا أُنَبِّئُكُمْ بِأَكْبَرِ الكَبَائِرِ؟».
+MISSED = {192: [(75, 87)], 367: [(13, 17)]}
+for n_, rr in MISSED.items():
+    for a_, b_ in rr:
+        red[str(n_)].append([a_, b_])
+# A variant's label is never the Prophet's words: «وَفِي لَفْظٍ:», «وَفِي رِوَايَةٍ:», «وَفِيهِ:»
+LABEL = {'لفظ:', 'لفظ', 'رواية:', 'وفيه:', 'أيضا:', 'وفي'}
+# The Prophet's words introduced by «قال رسول الله ﷺ:» and the like, in « »
+INTRO = re.compile(r'(?:ﷺ\s*(?:أنه\s*)?(?:قال|يقول|فقال)\s*:|(?:قال|يقول|فقال)\s*(?:رسول الله|النبي)\s*ﷺ\s*:)\s*$')
+
+
+def consistent(n, par, f, skip):
+    """Word flags of one paragraph, made to follow the rule. `skip` words at the start are the number."""
+    words = par.split()
+    f = list(f)
+    for i, w in enumerate(words):
+        if f[i] and bare(w) in LABEL and (i + 1 < len(words)) and \
+                (words[i + 1].startswith('«') or bare(words[i + 1]) in LABEL):
+            f[i] = False
+    # The closing word of the Prophet's words: its » and full stop are black in the book, so a short
+    # last word («شَاءَ».») can read as black.
+    for i in range(max(1, skip + 1), len(words)):
+        if f[i - 1] and not f[i] and re.search(r'»[.،؛]?$', words[i]) and '«' not in words[i]:
+            f[i] = True
+    # A quotation of the Prophet left black in the book (hadith 176 «تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً»)
+    if not any(f):
+        for i, w in enumerate(words):
+            if i >= skip and w.startswith('«') and INTRO.search(bare(' '.join(words[skip:i]))):
+                j = next((k for k in range(i, len(words)) if '»' in words[k]), None)
+                if j is not None:
+                    f[i:j + 1] = [True] * (j + 1 - i)
+                    FIXED.append(n)
+                break
+    return f
+
+
+FIXED = []
 hadith, books = [], []
 for h in src:
     n, text = h['n'], h['text']
@@ -64,14 +107,14 @@ for h in src:
             par, f = par[m.end():], f[2:]
         if not par.strip():
             continue
+        f = consistent(n, par, f, pi == 0 and 2 or 0)
         segs = paragraph_segs(par, f)
-        # A gloss after the hadith: a paragraph that is not the first, opens with the red word(s)
-        # explained, has no red after its first ":" (the explanation), and quotes nobody.
+        # A gloss or note after the hadith: a paragraph that is not the first, opens with the red
+        # word(s) explained («التَّوْرُ:», «قَوْلُهُ:») and has no red after its first ":".
         first = segs[0]
         colon = par.find(':')
-        red_end = max((par.find(t) + len(t) for k, t in segs if k == 'p'), default=-1)
-        is_note = (pi > 0 and first[0] == 'p' and '«' not in par and colon > 0
-                   and red_end <= colon + 1)
+        is_note = (pi > 0 and first[0] == 'p' and colon > 0
+                   and all(k == 'c' for k, _ in segs[1:]))     # red only at the start
         if not is_note and first[0] == 'c' and len(segs) > 1 and first[1].rstrip().endswith(':'):
             first[0] = 'n'
         parts.append({'k': 'note' if is_note else 'matn', 'segs': segs})
@@ -115,6 +158,7 @@ data = {
     'hadith': hadith,
 }
 OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+print('quotations coloured by the rule (black in the book):', FIXED)
 notes = sum(p['k'] == 'note' for h in hadith for p in h['parts'])
 print(f'{len(hadith)} hadith, {len(books)} books, {notes} glosses -> {OUT.relative_to(ROOT)} '
       f'({OUT.stat().st_size // 1024} KB)')
