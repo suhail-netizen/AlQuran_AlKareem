@@ -45,14 +45,14 @@ const APPS = [
     offline: { cache: 'quran-pages-v2', total: 604 },
   },
   {
-    // Hadith collections in sections (An-Nawawi's Forty, Umdat al-Ahkam), one card per hadith. Data: hadith/data/*.json.
+    // Hadith collections in sections (An-Nawawi's Forty, Umdat al-Ahkam, Bulugh al-Maram), one card per hadith. Data: hadith/data/*.json.
     id: 'hadith',
     url: 'hadith/',
     icon: 'hadith/icon.svg',
     name: { ar: 'الحديث الشريف', en: 'Hadith' },
     desc: {
-      ar: 'الأربعون النووية وعمدة الأحكام، كل حديث في بطاقة، مع البحث',
-      en: "An-Nawawi's Forty and Umdat al-Ahkam, one card per hadith, with search",
+      ar: 'الأربعون النووية وعمدة الأحكام وبلوغ المرام، كل حديث في بطاقة، مع البحث',
+      en: "An-Nawawi's Forty, Umdat al-Ahkam and Bulugh al-Maram, one card per hadith, with search",
     },
   },
   {

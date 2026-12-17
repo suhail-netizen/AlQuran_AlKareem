@@ -108,6 +108,13 @@
           note: { ar: 'النص كما نشره الموقع، ولون كلام النبي ﷺ كما في النسخة المطبوعة.', en: "The text as the site publishes it; the Prophet's words are marked as in the printed edition." },
           link: 'https://hadithmv.github.io/books-uc/HDT-umdathulAhkam.html',
         },
+        {
+          what: { ar: 'نص بلوغ المرام وأحكام أحاديثه', en: 'Arabic text of Bulugh al-Maram and its grades' },
+          name: { ar: 'بلوغ المرام من أدلة الأحكام، للحافظ ابن حجر العسقلاني (تحقيق سمير بن أمين الزهيري، دار الفلق، الرياض)', en: 'Bulugh al-Maram min Adillat al-Ahkam by al-Hafiz Ibn Hajar al-Asqalani (ed. Samir al-Zuhairi, Dar al-Falaq, Riyadh)' },
+          by: { ar: 'المكتبة الشاملة', en: 'al-Maktaba al-Shamila' },
+          note: { ar: 'النص كما في المكتبة الشاملة دون الحواشي، والحكم على كل حديث من حواشي المحقق.', en: "The text as al-Maktaba al-Shamila publishes it, without the footnotes; each hadith's grade is from the editor's footnotes." },
+          link: 'https://shamela.ws/book/9111',
+        },
       ],
     },
     {

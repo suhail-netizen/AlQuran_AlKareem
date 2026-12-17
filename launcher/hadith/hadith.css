@@ -180,3 +180,10 @@ button { font: inherit; color: inherit; }
 .matn + .gloss { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--gold); }
 .gloss + .gloss { margin-top: 2px; }
 .gloss + .matn, .gloss + .narr { margin-top: 12px; }
+/* بلوغ المرام: the book's printed number can be two numbers ("189–190") or an addition ("203 (أ)") */
+.h-num.long span { font-size: 0.62rem; line-height: 1.1; text-align: center; max-width: 40px; }
+/* The editor's grade: sound grades (صحيح، حسن) in green, weak ones in grey */
+.h-tag.grade { font-family: "Amiri", "Traditional Arabic", serif; font-size: 0.85rem; font-weight: 700; padding: 1px 10px; }
+.h-tag.grade.ok { color: var(--green); border-color: var(--green); }
+.h-tag.grade.weak { color: var(--muted); border-color: var(--muted); border-style: dashed; }
+:root[data-theme="dark"] .h-tag.grade.ok { color: #8fbf9f; border-color: #8fbf9f; }

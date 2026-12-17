@@ -13,10 +13,11 @@ Output: launcher/hadith/data/bulugh.json (same schema as the other sections, see
 plus "books" (كتاب and باب ranges, by position in "hadith") for the كتاب / باب pickers:
   books   [{"name", "from", "to", "babs": [{"name", "from", "to"}]}]  from/to are hadith "n" values
   hadith  [{"n", "label", "title", "grade"?, "parts": [{"k": "matn" | "src", "t"}]}]
+          title  its باب (or كتاب when the hadith comes before the first باب), as in عمدة الأحكام
           n      1, 2, 3 … in order (unique, used for links and "go to number")
           label  the number as the book prints it: "1", "189–190" (two in one), "203 (أ)" (al-Zuhairi's additions)
           grade  al-Zuhairi's verdict from his first footnote that gives one (صحيح، حسن، ضعيف …), if any
-The book's words are never changed: only footnote marks and printed-page marks are taken out, and each
+The book's words are never changed: only footnote marks, printed-page marks and the ❮ ❯ style marks are taken out, and each
 hadith is split into the text (matn) and Ibn Hajar's note on who reported it (src). The footnotes
 themselves (al-Zuhairi's takhrij) are not shown; only the grade is taken from them.
 Run: python3 tools/build_bulugh.py
@@ -60,15 +61,16 @@ BAB = re.compile(r'^(?:بَابُ?\s|فَصْلٌ$|أَحَادِيثُ?َ?\s)')
 SKIP = {'يَتْلُوهُ فِي الْجُزْءِ الثَّانِي', 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ'}
 MARKS = re.compile(r'\s*\{\d+\}|\s*⦗[^⦘]*⦘\s*')
 # Ibn Hajar's note on who reported a hadith starts with one of these words.
-SRC_WORDS = ('رواه', 'متفق', 'أخرجه', 'أخرجاه', 'أخرجهما', 'رواهما')
-# A paragraph after the note that gives another wording ("and in Muslim's: …") is hadith text again.
+SRC_WORDS = ('رواه', 'متفق', 'أخرجه', 'أخرجاه', 'أخرجهما', 'رواهما', 'وصححه', 'صححه', 'وضعفه', 'وإسناده', 'ورجاله', 'وسنده', 'وأعله')
+# A paragraph after the note that gives another wording ("and in Muslim's: …") is hadith text again
+# (it has « » or "…:"); one like «وفي آخره إدراج» is a note.
 VARIANT = re.compile(r'^(?:وفي|في|زاد|وزاد|ولل|ول|وله|ولها|ولهما|وعند|وعن|وهو عند)\s?')
 GRADE = re.compile(r'^(?:حديث\s+)?(صحيح|حسن|ضعيف|منكر|موضوع|شاذ)'
                    r'((?:\s+(?:جدا|جدًا|لغيره|بشواهده|بطرقه وشواهده|بطرقه|مرفوعا|مرفوعًا|موقوفا|موقوفًا|بما قبله|بهذا اللفظ))?)')
 
 
 def clean(t):
-    t = MARKS.sub(' ', t)
+    t = MARKS.sub(' ', t).replace('❮', '').replace('❯', '')
     return re.sub(r'\s+', ' ', t).strip()
 
 
@@ -140,7 +142,7 @@ def split_parts(paras):
         if i == 0 or not had_src:
             kind = 'matn'
         else:
-            kind = 'matn' if ('«' in para or VARIANT.match(bare(para))) else 'src'
+            kind = 'matn' if ('«' in para or (VARIANT.match(bare(para)) and ':' in para)) else 'src'
         for s in re.split(r'(?<=\.)\s+', para):
             b = bare(s)
             if b.startswith(SRC_WORDS) or (kind == 'src' and '«' not in s):
@@ -196,6 +198,10 @@ for bk in out_books:
     babs = [dict({'name': name, 'from': s + 1, 'to': e}, **({'note': note} if note else {}))
             for (b2, name, s, e, note) in flat if b2 is bk and e > s]
     final_books.append({'name': bk['name'], 'from': babs[0]['from'], 'to': babs[-1]['to'], 'babs': babs})
+for bk in final_books:
+    for b in bk['babs']:
+        for h in out_hadith[b['from'] - 1:b['to']]:
+            h['title'] = b['name'] or bk['name']
 assert final_books[0]['from'] == 1 and final_books[-1]['to'] == len(out_hadith)
 for a, b in zip(final_books, final_books[1:]):
     assert a['to'] + 1 == b['from'], (a['name'], b['name'])
@@ -203,10 +209,10 @@ for a, b in zip(final_books, final_books[1:]):
 data = {
     'id': 'bulugh',
     'name': {'ar': 'بلوغ المرام من أدلة الأحكام', 'en': 'Bulugh al-Maram'},
-    'author': {'ar': 'الحافظ ابن حجر العسقلاني (ت ٨٥٢هـ)، تحقيق سمير بن أمين الزهيري',
-               'en': 'Ibn Hajar al-Asqalani (d. 852 AH), edited by Samir al-Zuhairi'},
-    'source': {'url': URL, 'ar': 'المكتبة الشاملة، طبعة دار الفلق بالرياض، الطبعة السابعة ١٤٢٤هـ',
-               'en': 'al-Maktaba al-Shamila, Dar al-Falaq edition, Riyadh, 7th ed. 1424 AH'},
+    'author': {'ar': 'الحافظ ابن حجر العسقلاني (ت ٨٥٢ هـ)', 'en': 'Al-Hafiz Ibn Hajar al-Asqalani (d. 852 AH)'},
+    'edition': {'ar': 'تحقيق سمير بن أمين الزهيري، دار الفلق، الرياض، الطبعة السابعة ١٤٢٤ هـ',
+                'en': 'Edited by Samir al-Zuhairi, Dar al-Falaq, Riyadh, 7th ed. 1424 AH'},
+    'source': {'name': {'ar': 'المكتبة الشاملة', 'en': 'al-Maktaba al-Shamila'}, 'url': URL},
     'intro': [
         {'head': {'ar': 'الكتاب', 'en': 'The book'},
          'text': {'ar': 'مختصر جمع فيه ابن حجر أصول أحاديث الأحكام، مرتبة على أبواب الفقه من الطهارة إلى الجامع، وبيّن عقب كل حديث من أخرجه من الأئمة.',
