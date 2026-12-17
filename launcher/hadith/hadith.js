@@ -13,11 +13,14 @@
     { id: 'nawawi', file: 'data/nawawi.json', name: { ar: 'الأربعون النووية', en: "An-Nawawi's Forty" } },
     // عمدة الأحكام (Dec 17 2026): 414 hadith in 19 books, built by tools/build_umdah.py
     { id: 'umdah', file: 'data/umdah.json', name: { ar: 'عمدة الأحكام', en: 'Umdat al-Ahkam' } },
+    // بلوغ المرام (Dec 17 2026): 1,577 hadith in 17 books, al-Zuhairi's edition from shamela.ws/book/9111,
+    // built by tools/build_bulugh.py. Hadith carry the book's printed number ("label") and the editor's grade.
+    { id: 'bulugh', file: 'data/bulugh.json', name: { ar: 'بلوغ المرام', en: 'Bulugh al-Maram' } },
   ];
 
   const T = {
-    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, countBooks: (n, b) => `${n} حديثًا في ${b} كتابًا`, search: 'ابحث في الأحاديث', num: 'رقم الحديث', go: 'اذهب', range: (a, b) => `الأحاديث ${a}–${b}`, found: (n) => `${n} نتيجة${n > 100 ? '، تظهر أول 100' : ''}`, none: 'لا توجد نتائج', extra: 'زيادة ابن رجب', err: 'تعذّر تحميل الأحاديث.' },
-    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', err: 'Could not load the hadith.' },
+    ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, countBooks: (n, b) => `${n} حديثًا في ${b} كتابًا`, search: 'ابحث في الأحاديث', num: 'رقم الحديث', go: 'اذهب', range: (a, b) => `الأحاديث ${a}–${b}`, found: (n) => `${n} نتيجة${n > 100 ? '، تظهر أول 100' : ''}`, none: 'لا توجد نتائج', extra: 'زيادة ابن رجب', grade: 'حكم المحقق', err: 'تعذّر تحميل الأحاديث.' },
+    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', grade: "Editor's grade", err: 'Could not load the hadith.' },
   }[lang];
 
   document.documentElement.lang = lang;
@@ -134,14 +137,14 @@
     if (data.books) {
       const f = el('form', 'go');
       go = el('input', 'go-num');
-      go.type = 'number'; go.inputMode = 'numeric'; go.min = '1'; go.max = String(list.length);
+      go.type = 'number'; go.inputMode = 'numeric'; go.min = '1'; go.max = String(list.length + 10);
       go.placeholder = T.num; go.setAttribute('aria-label', T.num);
       const gb = el('button', 'go-btn', T.go); gb.type = 'submit';
       f.append(go, gb);
       f.addEventListener('submit', (e) => {
         e.preventDefault();
-        const n = parseInt(go.value, 10);
-        if (n >= 1 && n <= list.length) { q.value = ''; showHadith(n); go.blur(); }
+        const n = byNumber(parseInt(go.value, 10));
+        if (n) { q.value = ''; showHadith(n); go.blur(); }
       });
       tools.append(f);
     }
@@ -176,6 +179,15 @@
     const drawCards = (hs) => { cards.replaceChildren(...hs.map(card)); };
     const drawAll = () => { status.textContent = ''; drawCards(list); };
     const bookOf = (n) => data.books.findIndex((b) => n >= b.from && n <= b.to);
+    // بلوغ المرام prints its own numbers ("label": "189–190" for two in one, "203 (أ)" for the editor's
+    // additions), so a typed number finds the hadith with that printed number; other books use n.
+    const labelOf = (h) => h.label || String(h.n);
+    const byNumber = (x) => {
+      if (!(x >= 1)) return 0;
+      if (!list[0].label) return x <= list.length ? x : 0;
+      const h = list.find((k) => { const m = k.label.match(/^(\d+)(?:–(\d+))?/); return x >= +m[1] && x <= +(m[2] || m[1]); });
+      return h ? h.n : 0;
+    };
 
     function showBook(i) {
       const b = data.books[i];
@@ -190,7 +202,7 @@
           babRow.append(a);
         });
       }
-      status.textContent = T.range(b.from, b.to);
+      status.textContent = T.range(labelOf(list[b.from - 1]), labelOf(list[b.to - 1]).replace(/^\d+–/, ''));
       drawCards(list.filter((h) => h.n >= b.from && h.n <= b.to));
     }
     function showHadith(n) {
@@ -233,13 +245,21 @@
     c.id = `h${h.n}`;
     const head = el('header', 'h-head');
     head.dir = 'rtl';
-    const num = el('div', 'h-num'); num.append(el('span', null, String(h.n)));
+    const num = el('div', 'h-num'); num.append(el('span', null, h.label || String(h.n)));
+    num.firstChild.dir = 'ltr';
+    if (h.label && h.label.length > 4) num.classList.add('long');
     const title = el('div', 'h-title');
     const h3 = el('h3', null, h.title); h3.lang = 'ar';
     title.append(h3);
     if (h.subtitle) { const s = el('div', 'h-sub', h.subtitle); s.lang = 'ar'; title.append(s); }
     head.append(num, title);
     if (h.extra) head.append(el('span', 'h-tag', T.extra));
+    // بلوغ المرام: the editor's grade (صحيح، حسن، ضعيف …), in the tag's colour for its strength.
+    if (h.grade) {
+      const g = el('span', `h-tag grade ${/^(صحيح|حسن)/.test(h.grade) ? 'ok' : 'weak'}`, h.grade);
+      g.lang = 'ar'; g.title = T.grade;
+      head.append(g);
+    }
     const body = el('div', 'h-body');
     body.dir = 'rtl';
     h.parts.forEach((p) => {
