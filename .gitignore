@@ -8,3 +8,4 @@ output/
 node_modules/
 _build_html/
 viewer/Pages/
+tools/gemini_check/
