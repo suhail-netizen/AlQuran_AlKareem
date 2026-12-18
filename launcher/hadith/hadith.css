@@ -171,7 +171,6 @@ button { font: inherit; color: inherit; }
 .book-btn:active, .bab-btn:active { filter: brightness(0.95); }
 .browse-status { text-align: center; color: var(--muted); font-size: 0.85rem; }
 .browse-status:empty { display: none; }
-.intro .edition { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 /* A gloss on a word, after the hadith: smaller, the word in the title colour */
 .gloss {
   font-family: "Amiri", "Traditional Arabic", serif; font-size: clamp(1rem, 2.6vmin, 1.15rem); line-height: 1.9; color: var(--muted);

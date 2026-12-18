@@ -1021,10 +1021,10 @@ function renderTafsirList() {
   for (const w of tafsirCatalog) {
     const li = document.createElement('li');
     const saved = tafsirSaved.has(w.id), busy = tafsirBusy.has(w.id);
-    li.innerHTML = '<div class="t-name"></div><div class="t-sub t-by"></div><div class="t-actions"><button type="button"></button><span class="t-status"></span></div>';
+    // Only the work's name: its publisher, source and licence are on the Credits and sources page
+    // (../credits/), the one place in the app for credits and references (Suhail, Dec 18 2026).
+    li.innerHTML = '<div class="t-name"></div><div class="t-actions"><button type="button"></button><span class="t-status"></span></div>';
     li.querySelector('.t-name').textContent = w.name[EN ? 'en' : 'ar'];
-    // Its source and licence are on the Credits and sources page (../credits/).
-    li.querySelector('.t-by').textContent = w.by[EN ? 'en' : 'ar'];
     const b = li.querySelector('button');
     b.textContent = busy ? tx('جارٍ التنزيل…', 'Downloading…') : saved ? tx('حذف من الجهاز', 'Remove from device') : `${tx('حفظ للقراءة دون اتصال', 'Save for offline reading')} (${sizeMB(w.bytes)})`;
     b.disabled = busy;
@@ -1096,9 +1096,8 @@ function renderTafsirPicker() {
       showTafsir();
     });
     const name = document.createElement('span');
-    name.innerHTML = '<b></b><small></small>';
+    name.innerHTML = '<b></b>';   // publisher and source: Credits and sources page only
     name.querySelector('b').textContent = workName(w);
-    name.querySelector('small').textContent = w.by[EN ? 'en' : 'ar'];
     label.append(box, name);
     picker.appendChild(label);
   }
@@ -1159,10 +1158,8 @@ async function showTafsir() {
     const t = document.createElement('div');
     t.className = 'tafsir-text loading';
     t.textContent = tx('جارٍ التحميل…', 'Loading…');
-    const src = document.createElement('p');
-    src.className = 'tafsir-src';
-    src.textContent = w.shown[EN ? 'en' : 'ar'];
-    col.append(t, src);
+    // No source line under the text: every work's source and licence are on the Credits and sources page.
+    col.append(t);
     return col;
   });
   body.replaceChildren(...cols);
