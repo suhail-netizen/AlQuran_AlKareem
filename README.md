@@ -1,6 +1,6 @@
 # AlQuran AlKareem — Madinah Mushaf with thematic colours
 
-> New maintainer? Start with [docs/HANDOVER.md](docs/HANDOVER.md). Keep it current: update it (and its change log) in the same pull request as any change to how the system is built, hosted, configured or run.
+> New maintainer? Start with [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Keep it current: update it (and its change log) in the same pull request as any change to how the system is built, hosted, configured or run.
 
 Three parts built around the 604-page Madinah Mushaf (Ḥafṣ):
 

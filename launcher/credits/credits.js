@@ -85,7 +85,7 @@
       ],
     },
     {
-      id: 'hadith', badge: true, icon: '../brand/badges/hadith-light.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
+      id: 'hadith', badge: true, icon: '../brand/badges/hadith-light.svg', name: { ar: 'الحديث الشريف', en: 'Al-Hadith As-Shareef' },
       items: [
         {
           what: { ar: 'نص الأربعين النووية', en: "Arabic text of An-Nawawi's Forty" },

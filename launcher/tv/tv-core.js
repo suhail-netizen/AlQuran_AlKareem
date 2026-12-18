@@ -3,7 +3,7 @@
 // Sunnah TV (Madinah). The streams are the Globecast distribution feeds of SBA's channels (HLS,
 // H.264 + AAC, 320x256 and 480x384, at most about 0.9 Mbit/s, so about 0.4 GB an hour). SBA's own
 // Aloula links expire within seconds and can't be used from our site. Ask SBA for written permission
-// before a wide rollout (see docs/HANDOVER.md).
+// before a wide rollout (see docs/DEVELOPMENT.md).
 // Used by the TV app and by the start screen (last channel under the tile).
 // ------------------------------------------------------------------
 (function () {

@@ -49,7 +49,7 @@ const APPS = [
     id: 'hadith',
     url: 'hadith/',
     icon: 'hadith/icon.svg',
-    name: { ar: 'الحديث الشريف', en: 'Hadith' },
+    name: { ar: 'الحديث الشريف', en: 'Al-Hadith As-Shareef' },
     desc: {
       ar: 'الأربعون النووية وعمدة الأحكام وبلوغ المرام، كل حديث في بطاقة، مع البحث',
       en: "An-Nawawi's Forty, Umdat al-Ahkam and Bulugh al-Maram, one card per hadith, with search",
@@ -245,9 +245,10 @@ function renderApps() {
     a.innerHTML = `<span class="app-badge"><img class="badge-light" alt="" src="brand/badges/${app.id}-light.svg"
       onerror="this.onerror=null;this.src='${app.icon}'"><img class="badge-dark" alt="" src="brand/badges/${app.id}-dark.svg"
       onerror="this.onerror=null;this.src='${app.icon}'"></span>
-      <div><div class="app-name"></div><div class="app-desc"></div><div class="app-status"></div></div>`;
+      <div><div class="app-name"></div><div class="app-status"></div></div><span class="app-hint" role="tooltip"></span>`;
     a.querySelector('.app-name').textContent = app.name[lang];
-    a.querySelector('.app-desc').textContent = app.desc[lang];
+    // The short description is a hint that shows when the pointer rests on the tile (launcher.css), not a line of text.
+    a.querySelector('.app-hint').textContent = app.desc[lang];
     a.addEventListener('click', () => a.classList.add('opening'));
     if (!app.settings) { grid.appendChild(a); continue; }
     const cell = document.createElement('div');
