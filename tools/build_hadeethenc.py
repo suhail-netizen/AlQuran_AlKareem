@@ -9,7 +9,8 @@ Output: launcher/hadith/data/enc/
   index.json        the topic tree: [{"id", "p" (parent id or null), "ar", "en", "n" (hadith in the topic and
                     its sub-topics)}], in the site's order, plus "count" and "fetched"
   core-ar.json      every hadith as the card shows it: [{"id", "t" title, "h" hadith text, "a" who reported
-                    it (متفق عليه …), "g" grade, "c" [topic ids], "w" 1 if it has word meanings}], by id
+                    it (متفق عليه …), "g" grade, "c" [topic ids], "w" 1 if it has word meanings,
+                    "q" [[start, end]] where the Prophet's own words are, see tools/hadeethenc_colour.py}], by id
   core-en.json      {id: {"t", "h", "a", "g"}} for the hadith that have an English translation; "own": 1 marks
                     the app's own translation (source_data/hadith/hadeethenc/hadeeths-en-tasama.json, made
                     Dec 2026 for the 1,246 hadith HadeethEnc has no English for; not HadeethEnc's words)
@@ -19,10 +20,13 @@ Output: launcher/hadith/data/enc/
 Run: python3 tools/build_hadeethenc.py
 """
 import json
+import sys
 import pathlib
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from hadeethenc_colour import spans_for  # noqa: E402
 SRC = ROOT / 'source_data/hadith/hadeethenc'
 OUT = ROOT / 'launcher/hadith/data/enc'
 CHUNK = 150
@@ -120,6 +124,7 @@ def main():
                'g': clean(h['grade']), 'c': [str(c) for c in h['categories']]}
         if h['words_meanings']:
             rec['w'] = 1
+        rec['q'] = [[a, e] for a, e in spans_for(i, rec['h'])]
         core.append(rec)
         e = en.get(i)
         if e and e.get('hadeeth'):

@@ -439,6 +439,21 @@
     show(saved && byId.has(saved) ? saved : null);
   }
 
+  // The Prophet's words ("q": [[start, end]] from tools/hadeethenc_colour.py) in the title colour, the rest in
+  // the narration colour; the words before his first words go on their own line, as in the other sections.
+  function encSegs(t, q) {
+    const segs = [];
+    let at = 0;
+    q.forEach(([a, e]) => {
+      if (a > at) segs.push(['c', t.slice(at, a)]);
+      segs.push(['p', t.slice(a, e)]);
+      at = e;
+    });
+    if (at < t.length) segs.push(['c', t.slice(at)]);
+    if (segs.length > 1 && segs[0][0] === 'c' && segs[1][0] === 'p' && segs[0][1].trim().length < 300 && !segs[0][1].includes('\n')) segs[0][0] = 'n';
+    return segs;
+  }
+
   function encCard(h, i) {
     const c = el('article', 'card hadith enc');
     c.id = `e${h.id}`;
@@ -459,7 +474,7 @@
     }
     const body = el('div', 'h-body');
     body.dir = 'rtl';
-    body.append(...matn({ t: h.h }));
+    body.append(...matn(h.q ? { segs: encSegs(h.h, h.q) } : { t: h.h }));
     if (h.a) { const s = el('p', 'src', h.a); s.lang = 'ar'; body.append(s); }
     c.append(head, body);
 
