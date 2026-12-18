@@ -85,7 +85,7 @@
       ],
     },
     {
-      id: 'hadith', badge: true, icon: '../brand/badges/hadith-light.svg', name: { ar: 'الحديث الشريف', en: 'Hadith' },
+      id: 'hadith', badge: true, icon: '../brand/badges/hadith-light.svg', name: { ar: 'الحديث الشريف', en: 'Al-Hadith As-Shareef' },
       items: [
         {
           what: { ar: 'نص الأربعين النووية', en: "Arabic text of An-Nawawi's Forty" },
@@ -114,6 +114,14 @@
           by: { ar: 'المكتبة الشاملة', en: 'al-Maktaba al-Shamila' },
           note: { ar: 'النص كما في المكتبة الشاملة دون الحواشي، والحكم على كل حديث من حواشي المحقق.', en: "The text as al-Maktaba al-Shamila publishes it, without the footnotes; each hadith's grade is from the editor's footnotes." },
           link: 'https://shamela.ws/book/9111',
+        },
+        {
+          what: { ar: 'موسوعة الأحاديث: الأحاديث وشروحها وفوائدها وترجمتها الإنجليزية', en: 'Hadith Encyclopedia: the hadith, their explanations, benefits and English translation' },
+          name: { ar: 'موسوعة الأحاديث النبوية المترجمة', en: 'Encyclopedia of Translated Prophetic Hadiths (HadeethEnc)' },
+          by: { ar: 'HadeethEnc.com', en: 'HadeethEnc.com' },
+          lic: { ar: 'يُسمح بالاستخدام دون اتصال مع ذكر المصدر', en: 'Offline use allowed with credit to the source' },
+          note: { ar: 'النصوص كما ينشرها الموقع دون تغيير، ومرتبة على موضوعاته.', en: "The text as the site publishes it, unchanged, arranged by the site's topics." },
+          link: 'https://hadeethenc.com',
         },
       ],
     },

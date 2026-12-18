@@ -16,11 +16,14 @@
     // بلوغ المرام (Dec 17 2026): 1,577 hadith in 17 books, al-Zuhairi's edition from shamela.ws/book/9111,
     // built by tools/build_bulugh.py. Hadith carry the book's printed number ("label") and the editor's grade.
     { id: 'bulugh', file: 'data/bulugh.json', name: { ar: 'بلوغ المرام', en: 'Bulugh al-Maram' } },
+    // موسوعة الأحاديث (Dec 18 2026): HadeethEnc.com by topic, with explanation, benefits and translation.
+    // Built by tools/build_hadeethenc.py into data/enc/; drawn by openEnc() below.
+    { id: 'enc', enc: true, name: { ar: 'موسوعة الأحاديث', en: 'Hadith Encyclopedia' } },
   ];
 
   const T = {
     ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, countBooks: (n, b) => `${n} حديثًا في ${b} كتابًا`, search: 'ابحث في الأحاديث', num: 'رقم الحديث', go: 'اذهب', range: (a, b) => `الأحاديث ${a}–${b}`, found: (n) => `${n} نتيجة${n > 100 ? '، تظهر أول 100' : ''}`, none: 'لا توجد نتائج', extra: 'زيادة ابن رجب', grade: 'حكم المحقق', err: 'تعذّر تحميل الأحاديث.' },
-    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', grade: "Editor's grade", err: 'Could not load the hadith.' },
+    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Al-Hadith As-Shareef', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', grade: "Editor's grade", err: 'Could not load the hadith.' },
   }[lang];
 
   document.documentElement.lang = lang;
@@ -305,10 +308,240 @@
     return c;
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // موسوعة الأحاديث (HadeethEnc.com, Dec 18 2026): about 3,500 hadith filed under topics. The section
+  // opens on the seven main topics as tiles; a tile opens its sub-topics and the hadith filed there.
+  // Each card has the hadith, its grade and who reported it, and buttons for the explanation, the
+  // benefits, word meanings and references (data/enc/det-*.json, loaded when a button is pressed).
+  // English mode: topic names in English with the Arabic under them, a Translation button, and the
+  // explanation and benefits in English where HadeethEnc has them. The words are HadeethEnc's, unchanged,
+  // except for the 1,246 hadith it has no English for: their translation is our own (Dec 2026), marked
+  // "own" in core-en.json and labelled as ours under the text; their explanation stays in Arabic.
+  // ---------------------------------------------------------------------------------------------
+  const E = {
+    ar: { name: 'موسوعة الأحاديث النبوية', topics: 'الموضوعات', count: (n, k) => `${n} حديثًا في ${k} موضوعات رئيسة`, tile: (n) => `${n} حديثًا`, here: (n) => `أحاديث هذا الموضوع: ${n}`, expl: 'الشرح', bens: 'الفوائد', words: 'معاني الكلمات', refs: 'المراجع', loading: 'جارٍ التحميل…', search: 'ابحث في أحاديث الموسوعة',
+      about: [['أحاديث مختارة مشروحة', 'أحاديث نبوية مختارة، لكل حديث درجته ومن رواه، مع شرح ميسّر وفوائد مستنبطة ومعاني الكلمات.'], ['مرتبة على الموضوعات', 'القرآن وعلومه، والحديث وعلومه، والعقيدة، والفقه، والفضائل والآداب، والدعوة، والسيرة؛ ولكل موضوع فروعه.'], ['مترجمة إلى لغات كثيرة', 'تُرجمت الأحاديث وشروحها إلى أكثر من سبعين لغة، ويعرض التطبيق الترجمة الإنجليزية في وضع اللغة الإنجليزية.']] },
+    en: { name: 'Encyclopedia of Translated Hadith', topics: 'Topics', count: (n, k) => `${n} hadith in ${k} main topics`, tile: (n) => `${n} hadith`, here: (n) => `Hadith on this topic: ${n}`, expl: 'Explanation', bens: 'Benefits', words: 'Word meanings', refs: 'References', loading: 'Loading…', search: 'Search the encyclopedia',
+      own: 'Translated by the Tasāmā team, as HadeethEnc has no English for this hadith yet. It awaits review by a qualified scholar; the Arabic is the original.',
+      about: [['Selected hadith, explained', 'Selected Prophetic hadith, each with its grade and who reported it, a plain explanation, lessons drawn from it, and the meanings of its words.'], ['Arranged by topic', "The Qur'an, Hadith, Creed, Fiqh, Virtues and Manners, Da'wah, and the Seerah, each with its sub-topics."], ['Translated into many languages', 'The hadith and their explanations are translated into more than seventy languages; the app shows the English translation in English mode.']] },
+  }[lang];
+  let ENC = null;
+  const encDet = {};
+  const encJson = (f) => fetch(`data/enc/${f}`).then((r) => (r.ok ? r.json() : Promise.reject()));
+
+  function openEnc() {
+    $('cards').replaceChildren(el('p', 'load-err', E.loading));
+    if (ENC) { renderEnc(); return; }
+    Promise.all([encJson('index.json'), encJson('core-ar.json'), lang === 'en' ? encJson('core-en.json') : {}])
+      .then(([idx, core, coreEn]) => {
+        const kids = new Map(), byId = new Map(), pos = new Map(), direct = new Map();
+        idx.cats.forEach((c) => {
+          byId.set(c.id, c);
+          if (!kids.has(c.p)) kids.set(c.p, []);
+          kids.get(c.p).push(c);
+        });
+        core.forEach((h, i) => {
+          pos.set(h.id, i);
+          h.c.forEach((c) => { if (!direct.has(c)) direct.set(c, []); direct.get(c).push(h); });
+        });
+        ENC = { idx, core, coreEn, kids, byId, pos, direct, plain: null };
+        renderEnc();
+      })
+      .catch(() => { $('cards').replaceChildren(el('p', 'load-err', T.err)); });
+  }
+
+  // Explanation, benefits, words and references for one hadith (its chunk is loaded once).
+  function encDetails(id, l) {
+    const n = Math.floor(ENC.pos.get(id) / ENC.idx.chunk), f = `det-${l}-${String(n).padStart(2, '0')}.json`;
+    if (!encDet[f]) encDet[f] = encJson(f).catch(() => { delete encDet[f]; return {}; });
+    return encDet[f].then((d) => d[id] || null);
+  }
+
+  function renderEnc() {
+    const { idx, kids, byId, direct } = ENC;
+    const roots = kids.get(null) || [];
+    const intro = $('intro');
+    intro.replaceChildren();
+    const h2 = el('h2', null, E.name); h2.lang = lang;
+    const ul = el('ul', 'about');
+    E.about.forEach(([b, t]) => { const li = el('li'); li.append(el('b', null, b), ': ', t); ul.append(li); });
+    // HadeethEnc is credited on the Credits and sources page only (one place for all credits; Suhail, Dec 18 2026).
+    intro.append(h2, ul, el('p', 'count', E.count(idx.count, roots.length)));
+
+    const jump = $('jump');
+    jump.replaceChildren();
+    jump.classList.remove('books');
+    const tools = el('div', 'browse-tools');
+    const q = el('input', 'search');
+    q.type = 'search'; q.placeholder = E.search; q.setAttribute('aria-label', E.search);
+    q.dir = lang === 'ar' ? 'rtl' : 'auto';
+    tools.append(q);
+    const crumbs = el('nav', 'crumbs');
+    const tiles = el('div', 'topic-tiles');
+    const status = el('p', 'browse-status');
+    jump.append(tools, crumbs, tiles, status);
+    const cards = $('cards');
+
+    const name = (c) => (lang === 'en' && c.en ? c.en : c.ar);
+    function show(id) {
+      const cat = id ? byId.get(id) : null;
+      put('hadith.enc.cat', cat ? id : '');
+      // Breadcrumb: Topics › main topic › … › this topic (each one goes back up).
+      crumbs.replaceChildren();
+      const path = [];
+      for (let c = cat; c; c = byId.get(c.p)) path.unshift(c);
+      [null, ...path].forEach((c, i) => {
+        if (i) crumbs.append(el('span', 'crumb-sep', lang === 'ar' ? '‹' : '›'));
+        const b = el('button', 'crumb', c ? name(c) : E.topics);
+        b.type = 'button';
+        if (i === path.length) b.setAttribute('aria-current', 'page');
+        else b.addEventListener('click', () => { q.value = ''; show(c ? c.id : null); });
+        crumbs.append(b);
+      });
+      tiles.replaceChildren(...(kids.get(cat ? cat.id : null) || []).map((c) => {
+        const b = el('button', 'topic-tile');
+        b.type = 'button';
+        const t = el('span', 'tile-name');
+        if (lang === 'en' && c.en) pillText(t, c.ar, c.en); else { t.textContent = c.ar; t.lang = 'ar'; }
+        b.append(t, el('span', 'tile-count', E.tile(c.n)));
+        b.addEventListener('click', () => { show(c.id); scrollTo(crumbs); });
+        return b;
+      }));
+      tiles.classList.toggle('roots', !cat);
+      const hs = cat ? direct.get(cat.id) || [] : [];
+      status.textContent = hs.length && (kids.get(cat.id) || []).length ? E.here(hs.length) : '';
+      cards.replaceChildren(...hs.map(encCard));
+    }
+    const scrollTo = (e) => { if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+    let timer = null;
+    q.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const t = fold(q.value.trim()).toLowerCase();
+        if (t.length < 2) { show(get('hadith.enc.cat', '') || null); return; }
+        if (!ENC.plain) {
+          ENC.plain = new Map(ENC.core.map((h) => {
+            const e = ENC.coreEn[h.id];
+            return [h.id, fold(`${h.t} ${h.h}${e ? ` ${e.t} ${e.h}` : ''}`).toLowerCase()];
+          }));
+        }
+        const words = t.split(' ');
+        const hits = ENC.core.filter((h) => words.every((w) => ENC.plain.get(h.id).includes(w)));
+        crumbs.replaceChildren(); tiles.replaceChildren();
+        const back = el('button', 'crumb', E.topics); back.type = 'button';
+        back.addEventListener('click', () => { q.value = ''; show(null); });
+        crumbs.append(back);
+        status.textContent = hits.length ? T.found(hits.length) : T.none;
+        cards.replaceChildren(...hits.slice(0, 100).map(encCard));
+      }, 250);
+    });
+
+    const saved = get('hadith.enc.cat', '');
+    show(saved && byId.has(saved) ? saved : null);
+  }
+
+  // The Prophet's words ("q": [[start, end]] from tools/hadeethenc_colour.py) in the title colour, the rest in
+  // the narration colour; the words before his first words go on their own line, as in the other sections.
+  function encSegs(t, q) {
+    const segs = [];
+    let at = 0;
+    q.forEach(([a, e]) => {
+      if (a > at) segs.push(['c', t.slice(at, a)]);
+      segs.push(['p', t.slice(a, e)]);
+      at = e;
+    });
+    if (at < t.length) segs.push(['c', t.slice(at)]);
+    if (segs.length > 1 && segs[0][0] === 'c' && segs[1][0] === 'p' && segs[0][1].trim().length < 300 && !segs[0][1].includes('\n')) segs[0][0] = 'n';
+    return segs;
+  }
+
+  function encCard(h, i) {
+    const c = el('article', 'card hadith enc');
+    c.id = `e${h.id}`;
+    const head = el('header', 'h-head');
+    head.dir = 'rtl';
+    const num = el('div', 'h-num'); num.append(el('span', null, String(i + 1)));
+    const title = el('div', 'h-title');
+    const h3 = el('h3', null, h.t); h3.lang = 'ar';
+    title.append(h3);
+    const en = ENC.coreEn[h.id];
+    if (en && en.t) { const s = el('div', 'h-en', en.t); s.lang = 'en'; s.dir = 'ltr'; title.append(s); }
+    head.append(num, title);
+    if (h.g) {
+      const g = el('span', `h-tag grade ${/صحيح|حسن/.test(h.g) && !/ضعيف/.test(h.g) ? 'ok' : 'weak'}`, h.g);
+      g.lang = 'ar';
+      if (en && en.g) { const s = el('span', 'grade-en', en.g); s.lang = 'en'; s.dir = 'ltr'; g.append(s); }
+      head.append(g);
+    }
+    const body = el('div', 'h-body');
+    body.dir = 'rtl';
+    body.append(...matn(h.q ? { segs: encSegs(h.h, h.q) } : { t: h.h }));
+    if (h.a) { const s = el('p', 'src', h.a); s.lang = 'ar'; body.append(s); }
+    c.append(head, body);
+
+    // Buttons under the hadith; each opens its own box below (more than one can be open).
+    const bar = el('div', 'tr-bar enc-bar');
+    const boxes = el('div', 'enc-boxes');
+    const add = (label, fill) => {
+      const b = el('button', 'tr-btn', label);
+      b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+      let box = null;
+      b.addEventListener('click', () => {
+        if (!box) {
+          box = el('section', 'enc-box');
+          box.append(el('h4', 'enc-box-title', label), el('p', 'enc-wait', E.loading));
+          boxes.append(box);
+          fill(box);
+        } else box.hidden = !box.hidden;
+        b.setAttribute('aria-expanded', String(!box.hidden));
+      });
+      bar.append(b);
+    };
+    const inLang = (box, isEn) => { box.lang = isEn ? 'en' : 'ar'; box.dir = isEn ? 'ltr' : 'rtl'; };
+    const done = (box) => { const w = box.querySelector('.enc-wait'); if (w) w.remove(); };
+    if (lang === 'en' && en) {
+      add(T.trShow, (box) => {
+        inLang(box, true); done(box);
+        box.append(el('p', 'enc-text', en.h));
+        if (en.a) box.append(el('p', 'tr-src', en.a));
+        // HadeethEnc has no English for about 1,250 of its hadith; those carry our own translation.
+        if (en.own) box.append(el('p', 'tr-rel', E.own));
+      });
+    }
+    // Explanation and benefits: English where HadeethEnc has it (English mode), otherwise Arabic.
+    const both = (id) => Promise.all([encDetails(id, 'ar'), lang === 'en' && en ? encDetails(id, 'en') : null]);
+    add(E.expl, (box) => both(h.id).then(([a, e]) => {
+      const isEn = !!(e && e.x); inLang(box, isEn); done(box);
+      box.append(el('p', 'enc-text', isEn ? e.x : (a && a.x) || ''));
+    }));
+    add(E.bens, (box) => both(h.id).then(([a, e]) => {
+      const isEn = !!(e && e.b && e.b.length); inLang(box, isEn); done(box);
+      const ul = el('ul', 'about enc-list');
+      ((isEn ? e.b : a && a.b) || []).forEach((t) => ul.append(el('li', null, t)));
+      box.append(ul);
+    }));
+    if (h.w) {
+      add(E.words, (box) => encDetails(h.id, 'ar').then((a) => {
+        inLang(box, false); done(box);
+        const dl = el('dl', 'enc-words');
+        ((a && a.w) || []).forEach(([w, m]) => dl.append(el('dt', null, w), el('dd', null, m)));
+        box.append(dl);
+      }));
+    }
+    add(E.refs, (box) => encDetails(h.id, 'ar').then((a) => {
+      inLang(box, false); done(box);
+      box.append(el('p', 'enc-text enc-refs', (a && a.r) || ''));
+    }));
+    c.append(bar, boxes);
+    return c;
+  }
+
   function open(id) {
     const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
     put('hadith.section', sec.id);
     document.querySelectorAll('.sec-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === sec.id)));
+    if (sec.enc) { openEnc(); return; }
     Promise.all([fetch(sec.file), enLoad])
       .then(([r]) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => { render(sec, d); $('content').scrollTop = 0; })

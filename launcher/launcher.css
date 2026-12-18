@@ -345,8 +345,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app-gear:hover, .app-gear:active { border-color: var(--gold); background: var(--gold-soft); }
 .app-gear svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Each app is a classical badge (8-point star with a gold rim, brand/badges/, drawn by tools/make_badges.py)
-   standing free on the page, with its name in Amiri and a short description underneath. No box around it. */
+   standing free on the page, with its name in Amiri underneath. No box around it. The short description is a hint
+   that appears when a mouse pointer rests on the tile (or it has keyboard focus); touch screens show only the name. */
 .app-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -367,7 +369,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :root[data-theme="dark"] .app-badge .badge-dark { display: block; }
 :root[data-theme="dark"] .app-badge img { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)); }
 .app-tile .app-name { font-family: var(--font-title); font-size: 1.6rem; font-weight: 700; color: var(--title); }
-.app-tile .app-desc { font-size: 0.92rem; color: var(--muted); margin-top: 6px; line-height: 1.5; max-width: 270px; margin-inline: auto; }
+.app-hint {
+  position: absolute; z-index: 5; top: calc(100% - 8px); left: 50%;
+  width: max-content; max-width: min(260px, 80vw);
+  padding: 8px 12px; border-radius: 12px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  font-size: 0.88rem; font-weight: 400; line-height: 1.5; text-align: center;
+  opacity: 0; transform: translate(-50%, -4px);
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+@media (hover: hover) {
+  .app-tile:hover .app-hint { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.3s; }
+}
+.app-tile:focus-visible .app-hint { opacity: 1; transform: translate(-50%, 0); }
 .app-tile .app-status { font-size: 0.8rem; color: var(--gold-ink); font-weight: 600; margin-top: 10px; }
 .app-tile .app-status:empty { display: none; }
 .app-tile.opening { opacity: 0.6; }
@@ -380,7 +397,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .app-badge { width: 124px; height: 124px; }
   .app-tile { padding: 4px 4px 12px; gap: 6px; }
   .app-tile .app-name { font-size: 1.2rem; }
-  .app-tile .app-desc { font-size: 0.8rem; }
   .app-gear { padding: 8px; top: 2px; }
   .app-gear span { display: none; }
 }

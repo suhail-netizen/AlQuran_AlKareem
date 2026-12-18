@@ -5,12 +5,12 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v91';
+const VERSION = 'v96';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
   './brand/logo-gold.svg', './brand/logo-tasama-cream.svg', './brand/logo-tasama.svg', './brand/logo-tasama-watermark.svg', './brand/logo-tasama-watermark-cream.svg', './brand/logo-tasama-watermark-darkpage.svg', './brand/icons/favicon.png', './brand/icons/apple-touch-icon.png', './brand/icons/icon-192.png', './brand/band.svg', './brand/bismillah.svg', './brand/star-tile.svg',
-  './brand/badges/quran-light.svg', './brand/badges/quran-dark.svg', './brand/badges/hadith-light.svg', './brand/badges/hadith-dark.svg', './brand/badges/prayer-light.svg', './brand/badges/prayer-dark.svg', './brand/badges/calendar-light.svg', './brand/badges/calendar-dark.svg', './brand/badges/radio-light.svg', './brand/badges/radio-dark.svg', './brand/badges/weather-light.svg', './brand/badges/weather-dark.svg',
+  './brand/badges/quran-light.svg', './brand/badges/quran-dark.svg', './brand/badges/hadith-light.svg', './brand/badges/hadith-dark.svg', './brand/badges/notes-light.svg', './brand/badges/notes-dark.svg', './brand/badges/prayer-light.svg', './brand/badges/prayer-dark.svg', './brand/badges/calendar-light.svg', './brand/badges/calendar-dark.svg', './brand/badges/radio-light.svg', './brand/badges/radio-dark.svg', './brand/badges/weather-light.svg', './brand/badges/weather-dark.svg',
   './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2', './fonts/cormorant-garamond-latin-500-normal.woff2', './fonts/cormorant-garamond-latin-600-normal.woff2', './fonts/cormorant-garamond-latin-ext-500-normal.woff2', './fonts/cormorant-garamond-latin-ext-600-normal.woff2',
   './quran/icons/icon-192.png', './quran/icons/favicon.png', './quran/fonts/KFGQPC-Hafs-V30.ttf',
   './prayer/', './prayer/index.html', './prayer/prayer.css', './prayer/prayer.js', './prayer/prayer-core.js',
@@ -22,6 +22,11 @@ const FILES = [
   './radio/', './radio/index.html', './radio/radio.css', './radio/radio.js', './radio/radio-core.js', './radio/live.js', './radio/icon.svg', './radio/vendor/hls.light.min.js',
   './tv/', './tv/index.html', './tv/tv.css', './tv/tv.js', './tv/tv-core.js', './tv/icon.svg',
   './hadith/', './hadith/index.html', './hadith/hadith.css', './hadith/hadith.js', './hadith/icon.svg', './hadith/data/nawawi.json', './hadith/data/umdah.json', './hadith/data/bulugh.json', './hadith/data/chapters-en.json',
+  // موسوعة الأحاديث (HadeethEnc), about 18 MB, so the section works offline too
+  './hadith/data/enc/core-ar.json', './hadith/data/enc/core-en.json', './hadith/data/enc/det-ar-00.json', './hadith/data/enc/det-ar-01.json', './hadith/data/enc/det-ar-02.json', './hadith/data/enc/det-ar-03.json', './hadith/data/enc/det-ar-04.json', './hadith/data/enc/det-ar-05.json', './hadith/data/enc/det-ar-06.json', './hadith/data/enc/det-ar-07.json', './hadith/data/enc/det-ar-08.json', './hadith/data/enc/det-ar-09.json', './hadith/data/enc/det-ar-10.json', './hadith/data/enc/det-ar-11.json', './hadith/data/enc/det-ar-12.json', './hadith/data/enc/det-ar-13.json', './hadith/data/enc/det-ar-14.json', './hadith/data/enc/det-ar-15.json', './hadith/data/enc/det-ar-16.json', './hadith/data/enc/det-ar-17.json', './hadith/data/enc/det-ar-18.json', './hadith/data/enc/det-ar-19.json', './hadith/data/enc/det-ar-20.json', './hadith/data/enc/det-ar-21.json', './hadith/data/enc/det-ar-22.json', './hadith/data/enc/det-ar-23.json', './hadith/data/enc/det-en-00.json', './hadith/data/enc/det-en-01.json', './hadith/data/enc/det-en-02.json', './hadith/data/enc/det-en-03.json', './hadith/data/enc/det-en-04.json', './hadith/data/enc/det-en-05.json', './hadith/data/enc/det-en-06.json', './hadith/data/enc/det-en-07.json', './hadith/data/enc/det-en-08.json', './hadith/data/enc/det-en-09.json', './hadith/data/enc/det-en-10.json', './hadith/data/enc/det-en-11.json', './hadith/data/enc/det-en-12.json', './hadith/data/enc/det-en-13.json', './hadith/data/enc/det-en-14.json', './hadith/data/enc/det-en-15.json', './hadith/data/enc/det-en-16.json', './hadith/data/enc/det-en-17.json', './hadith/data/enc/det-en-18.json', './hadith/data/enc/det-en-19.json', './hadith/data/enc/det-en-20.json', './hadith/data/enc/det-en-21.json', './hadith/data/enc/det-en-22.json', './hadith/data/enc/det-en-23.json', './hadith/data/enc/index.json',
+  // Notebook, with the reader's Mushaf text, simple text (for searching ayat) and index, so it works offline
+  './notes/', './notes/index.html', './notes/notes.css', './notes/notes.js', './notes/icon.svg',
+  './quran/data/app_index.js', './quran/data/quran_text.js', './quran/data/search_data.js',
   './credits/', './credits/index.html', './credits/credits.css', './credits/credits.js', './quran/tafsir/catalog.json',
 ];
 // Folders this worker leaves to the network: apps with their own service worker (quran/), and the
@@ -57,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   const shared = FILES.some((f) => new URL(f, self.registration.scope).href === url.href);
   if (inAppFolder(url) && !shared) return;          // the app's own worker (or the network) handles it
   if (req.mode === 'navigate') {
-    // A page of the start screen (./, prayer/, clock/, weather/, calendar/, radio/, tv/, hadith/ or credits/): serve that page; anything else gets the start screen.
+    // A page of the start screen (./, prayer/, clock/, weather/, calendar/, radio/, tv/, hadith/, notes/ or credits/): serve that page; anything else gets the start screen.
     const page = url.pathname.endsWith('/') ? new URL('index.html', url) : url;
     const known = FILES.some((f) => new URL(f, self.registration.scope).href === page.href);
     event.respondWith(staleWhileRevalidate(event, new Request(known ? page : new URL('./index.html', self.registration.scope))));

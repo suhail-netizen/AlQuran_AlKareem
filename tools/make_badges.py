@@ -50,6 +50,11 @@ ICONS={
  'weather': f'''<g fill="none" stroke="{G}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
    <circle cx="-6" cy="-6" r="8"/><path d="M-6 -20V-17M-6 5V8M-20 -6H-17M-18 -16L-16 -14M6 -16L4 -14M-18 4L-16 2"/>
    <path d="M-6 18 H14 A7 7 0 0 0 14 4 A9 9 0 0 0 -3 6 A6 6 0 0 0 -6 18Z" fill="FILLB"/></g>''',
+ 'notes': f'''<g fill="none" stroke="{G}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="-18" y="-20" width="28" height="40" rx="3" fill="FILLB"/>
+   <path d="M-22 -13H-14M-22 -5H-14M-22 3H-14M-22 11H-14" stroke-width="2"/>
+   <path d="M-8 -11H4M-8 -4H4M-8 3H0" stroke-width="1.4"/>
+   <path d="M19 -19 L24 -14 L7 8 L0 11 L2 4 Z" fill="FILLB"/><path d="M15 -14 L20 -9"/></g>''',
 }
 def svg(app, fill):
     grads={'green':('#2a7a54','#123a28'), 'blue':('#34509e','#121d45'), 'red':('#9a3236','#4a1215'),
@@ -67,14 +72,14 @@ def svg(app, fill):
 <g transform="scale(0.95)">{ICONS[app].replace('FILLB', b)}</g></svg>'''
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'launcher', 'brand', 'badges')
 os.makedirs(OUT, exist_ok=True)
-FAMILY={'quran':'green', 'hadith':'green', 'prayer':'blue', 'calendar':'blue', 'radio':'red', 'weather':'red'}
+FAMILY={'quran':'green', 'hadith':'green', 'notes':'green', 'prayer':'blue', 'calendar':'blue', 'radio':'red', 'weather':'red'}
 for app in ICONS:
     fam=FAMILY.get(app, 'green')
     for mode, fill in (('light', fam), ('dark', fam + '-dark')):
         with open(os.path.join(OUT, f'{app}-{mode}.svg'), 'w', encoding='utf-8') as f:
             f.write(svg(app, fill) + '\n')
 # Each app's own icon.svg (browser tab / installed icon) is the same light badge, so an app has one icon everywhere.
-ICON_DIRS={'hadith':['hadith'], 'prayer':['prayer'], 'calendar':['calendar'], 'radio':['radio', 'tv'], 'weather':['weather']}
+ICON_DIRS={'hadith':['hadith'], 'notes':['notes'], 'prayer':['prayer'], 'calendar':['calendar'], 'radio':['radio', 'tv'], 'weather':['weather']}
 LAUNCHER=os.path.join(OUT, '..', '..')
 for app, dirs in ICON_DIRS.items():
     for d in dirs:
