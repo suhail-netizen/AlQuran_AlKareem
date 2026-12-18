@@ -23,7 +23,13 @@ Usage
   python3 tools/gemini_check_translations.py --ids 3057,65228 --recheck
   python3 tools/gemini_check_translations.py --sheet-only    # rebuild the sheet from results.jsonl
 
-The model is chosen with --model or GEMINI_MODEL; by default the newest "pro" model the key can use.
+  # From Saudi Arabia Google Cloud billing goes through CNTXT, which does not take individuals.
+  # OpenRouter (openrouter.ai, prepaid credit) resells Gemini instead; with its key set it is used:
+  export OPENROUTER_API_KEY=...
+  python3 tools/gemini_check_translations.py --recheck-other-models --workers 4
+
+The model is chosen with --model or GEMINI_MODEL. By default: with OPENROUTER_API_KEY, google/gemini-3.1-pro-preview;
+otherwise the newest "pro" model the Gemini key can use (a free-tier key has no Pro quota: pass a flash model).
 Only the Python standard library is needed to run the check; openpyxl is needed for the sheet.
 """
 
@@ -35,6 +41,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -162,9 +169,82 @@ def item_text(i, ar, en):
             f'ENGLISH HADITH: {clean(en.get("h"))}\n')
 
 
+OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions'
+OPENROUTER_MODEL = 'google/gemini-3.1-pro-preview'
+
+
+def use_openrouter():
+    """OpenRouter resells Gemini for people who cannot open Google Cloud billing (e.g. in KSA)."""
+    return bool(os.environ.get('OPENROUTER_API_KEY')) and not os.environ.get('GEMINI_API_KEY_ONLY')
+
+
+def json_schema(s):
+    """Gemini's schema (upper-case types) as standard JSON Schema for OpenRouter."""
+    out = {'type': s['type'].lower()}
+    if 'enum' in s:
+        out['enum'] = s['enum']
+    if 'items' in s:
+        out['items'] = json_schema(s['items'])
+    if 'properties' in s:
+        out['properties'] = {k: json_schema(v) for k, v in s['properties'].items()}
+        out['required'] = s.get('required', list(s['properties']))
+        out['additionalProperties'] = False
+    return out
+
+
+def call_openrouter(body, tries=6):
+    req = urllib.request.Request(
+        OPENROUTER, method='POST', data=json.dumps(body).encode(),
+        headers={'Content-Type': 'application/json',
+                 'Authorization': 'Bearer ' + os.environ['OPENROUTER_API_KEY'],
+                 'X-Title': 'Tasama translation check'})
+    for n in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors='replace')[:500]
+            if e.code in (408, 429, 500, 502, 503, 504) and n < tries - 1:
+                wait = 2 ** n * 5
+                print(f'  HTTP {e.code}, retrying in {wait}s', file=sys.stderr)
+                time.sleep(wait)
+                continue
+            sys.exit(f'OpenRouter error {e.code}: {msg}')
+        except (urllib.error.URLError, TimeoutError) as e:
+            if n < tries - 1:
+                time.sleep(2 ** n * 5)
+                continue
+            sys.exit(f'Network error: {e}')
+
+
+def check_batch_openrouter(model, batch, prompt):
+    wrapped = {'type': 'OBJECT', 'properties': {'results': SCHEMA}, 'required': ['results']}
+    body = {
+        'model': model, 'temperature': 0,
+        'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt}],
+        'response_format': {'type': 'json_schema', 'json_schema': {
+            'name': 'translation_check', 'strict': False, 'schema': json_schema(wrapped)}},
+    }
+    r = call_openrouter(body)
+    try:
+        text = r['choices'][0]['message']['content']
+        text = re.sub(r'^```(?:json)?\s*|\s*```$', '', text.strip())
+        out = json.loads(text)
+        out = out['results'] if isinstance(out, dict) else out
+    except (KeyError, IndexError, TypeError, json.JSONDecodeError):
+        print(f'  unreadable answer for {batch}: {json.dumps(r)[:400]}', file=sys.stderr)
+        return []
+    usage = r.get('usage', {})
+    return [dict(o, model=model, tokens_in=usage.get('prompt_tokens'),
+                 tokens_out=usage.get('completion_tokens'), cost=usage.get('cost'))
+            for o in out if o.get('id') in batch]
+
+
 def check_batch(model, batch, ar, en):
     prompt = ('Check each of the following translations. Return one result per id, in the same order.\n\n'
               + '\n'.join(item_text(i, ar[i], en[i]) for i in batch))
+    if use_openrouter():
+        return check_batch_openrouter(model, batch, prompt)
     body = {
         'systemInstruction': {'parts': [{'text': SYSTEM}]},
         'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
@@ -244,6 +324,9 @@ def main():
     ap.add_argument('--limit', type=int, help='check at most this many new hadith')
     ap.add_argument('--ids', help='comma-separated ids to check')
     ap.add_argument('--recheck', action='store_true', help='check again even if already in results')
+    ap.add_argument('--recheck-other-models', action='store_true',
+                    help='check again the hadith whose last result came from a different model')
+    ap.add_argument('--workers', type=int, default=1, help='requests in parallel (default 1)')
     ap.add_argument('--sheet-only', action='store_true')
     ap.add_argument('--out', default=str(OUT))
     a = ap.parse_args()
@@ -257,25 +340,37 @@ def main():
 
     if not a.sheet_only:
         ids = a.ids.split(',') if a.ids else sorted(en, key=int)
-        todo = [i for i in ids if i in en and i in ar and (a.recheck or i not in results)]
+        model = a.model or (OPENROUTER_MODEL if use_openrouter() else pick_model())
+
+        def needed(i):
+            if a.recheck or i not in results:
+                return True
+            return a.recheck_other_models and results[i].get('model') != model
+        todo = [i for i in ids if i in en and i in ar and needed(i)]
         if a.limit:
             todo = todo[:a.limit]
-        model = a.model or pick_model()
-        print(f'Model {model}; {len(todo)} to check, {len(results)} already done.')
-        with rpath.open('a', encoding='utf-8') as f:
-            for n in range(0, len(todo), a.batch):
-                batch = todo[n:n + a.batch]
-                got = check_batch(model, batch, ar, en)
-                # A batch that came back incomplete is retried one hadith at a time.
-                missing = [i for i in batch if i not in {o['id'] for o in got}]
-                for i in missing:
-                    got += check_batch(model, [i], ar, en)
+        via = 'OpenRouter' if use_openrouter() else 'Gemini API'
+        print(f'Model {model} via {via}; {len(todo)} to check, {len(results)} already in results.')
+        batches = [todo[n:n + a.batch] for n in range(0, len(todo), a.batch)]
+
+        def run(batch):
+            got = check_batch(model, batch, ar, en)
+            # A batch that came back incomplete is retried one hadith at a time.
+            missing = [i for i in batch if i not in {o['id'] for o in got}]
+            for i in missing:
+                got += check_batch(model, [i], ar, en)
+            return got
+
+        done = 0
+        with rpath.open('a', encoding='utf-8') as f, ThreadPoolExecutor(max_workers=a.workers) as pool:
+            for got in pool.map(run, batches):
                 for o in got:
                     results[o['id']] = o
                     f.write(json.dumps(o, ensure_ascii=False) + '\n')
                 f.flush()
+                done += 1
                 flagged = sum(1 for o in got if o['verdict'] != 'ok')
-                print(f'  {min(n + a.batch, len(todo))}/{len(todo)}  ({flagged} flagged in this batch)')
+                print(f'  {min(done * a.batch, len(todo))}/{len(todo)}  ({flagged} flagged in this batch)', flush=True)
 
     counts = write_sheet(results, ar, en, out / 'Gemini check.xlsx')
     print(f"Sheet: {out / 'Gemini check.xlsx'}  major {counts['major']}, minor {counts['minor']}, ok {counts['ok']}")
