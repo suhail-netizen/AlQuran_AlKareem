@@ -143,7 +143,8 @@
       });
       intro.append(ul);
     }
-    if (data.edition) intro.append(el('p', 'edition', data.edition[lang]));
+    // The edition (editor, publisher) is listed on the Credits and sources page only, the one place in
+    // the app for credits and references (Suhail, Dec 18 2026).
     intro.append(el('p', 'count', data.books ? T.countBooks(list.length, data.books.length) : T.count(list.length, extras)));
 
     // Browse: a search box for every section. A short collection (النووية) lists its numbers as stars.

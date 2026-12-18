@@ -613,7 +613,6 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
 .tafsir-picker label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .tafsir-picker input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--bar); flex: none; }
 .tafsir-picker span { display: flex; flex-direction: column; }
-.tafsir-picker small { color: var(--muted); font-size: 0.78rem; }
 .tafsir-picker button { align-self: flex-end; padding: 6px 18px; border: none; border-radius: 8px; background: var(--bar); color: #fff; font: inherit; cursor: pointer; }
 /* The text: one column, or several side by side when comparing (stacked when the screen is narrow) */
 .tafsir-body { font-size: 1.05rem; line-height: 1.9; }
@@ -624,7 +623,6 @@ body.kiosk { -webkit-user-select: none; user-select: none; -webkit-tap-highlight
 .tafsir-text { white-space: pre-line; }
 .tafsir-text.loading { color: var(--muted); font-size: 0.85rem; }
 .tafsir-text.muted { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
-.tafsir-src { color: var(--muted); font-size: 0.72rem; margin: 6px 0 0; }
 .tafsir-body .muted { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
 .tafsir-body button, .tafsir-list button {
   padding: 8px 14px; border: none; border-radius: 8px; background: var(--bar); color: #fff;
