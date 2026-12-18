@@ -56,6 +56,19 @@ const APPS = [
     },
   },
   {
+    // The user's own notes (rich text, ayat by @2:255, hadith, tafsir), kept on this tablet: localStorage 'notes.n.<id>'.
+    id: 'notes',
+    url: 'notes/',
+    icon: 'notes/icon.svg',
+    name: { ar: 'الدفتر', en: 'Notebook' },
+    desc: {
+      ar: 'دوّن ملاحظاتك وأدرج الآيات والأحاديث والتفسير بضغطة',
+      en: 'Write notes and insert ayat, hadith and tafsir in one step',
+    },
+    // Shows how many notes are saved under the tile.
+    status: () => notesStatus(),
+  },
+  {
     id: 'prayer',
     url: 'prayer/',
     icon: 'prayer/icon.svg',
@@ -125,7 +138,7 @@ const T = {
     themeTitle: 'المظهر', themeWhy: 'ألوان التطبيقات: حسب إعداد الجهاز، أو فاتح دائمًا، أو داكن دائمًا.',
     themeAuto: 'حسب الجهاز', themeLight: 'فاتح', themeDark: 'داكن',
     deleteTitle: 'حذف بياناتي',
-    deleteWhy: 'يحذف من هذا الجهاز اسمك وبريدك ولغتك وموضع قراءتك وإعداداتك، ويحذف تسجيلك من قائمتنا. يبقى المصحف المحفوظ على الجهاز.',
+    deleteWhy: 'يحذف من هذا الجهاز اسمك وبريدك ولغتك وموضع قراءتك وإعداداتك وملاحظاتك في الدفتر، ويحذف تسجيلك من قائمتنا. يبقى المصحف المحفوظ على الجهاز.',
     deleteBtn: 'حذف بياناتي', deleteSure: 'هل أنت متأكد؟ لا يمكن التراجع عن الحذف.', deleteYes: 'نعم، احذف', cancel: 'إلغاء',
     copyright: '© 2026 وقف مُتسامي. جميع الحقوق محفوظة.',
     credits: 'المصادر والشكر',
@@ -146,7 +159,7 @@ const T = {
     themeTitle: 'Appearance', themeWhy: 'Colours of the apps: follow the tablet’s setting, always light, or always dark.',
     themeAuto: 'Follow tablet', themeLight: 'Light', themeDark: 'Dark',
     deleteTitle: 'Delete my data',
-    deleteWhy: 'Removes your name, email, language, reading place and settings from this tablet, and removes your sign-up from our list. The saved Mushaf stays on the tablet.',
+    deleteWhy: 'Removes your name, email, language, reading place, settings and Notebook notes from this tablet, and removes your sign-up from our list. The saved Mushaf stays on the tablet.',
     deleteBtn: 'Delete my data', deleteSure: 'Are you sure? This cannot be undone.', deleteYes: 'Yes, delete', cancel: 'Cancel',
     copyright: '© 2026 Mutasami Endowment. All rights reserved.',
     credits: 'Credits and sources',
@@ -266,6 +279,15 @@ function renderApps() {
 }
 
 // The Live tile: the last channel (Video tab) or station (Audio tab), from the tab last open.
+// How many notes the Notebook holds (notes/notes.js keeps one 'notes.n.<id>' key per note).
+function notesStatus() {
+  let n = 0;
+  try { for (let i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || '').startsWith('notes.n.')) n++; } catch (e) { /* ignore */ }
+  if (!n) return '';
+  if (lang === 'en') return n === 1 ? '1 note' : `${n} notes`;
+  return n === 1 ? 'ملاحظة واحدة' : n === 2 ? 'ملاحظتان' : n <= 10 ? `${n} ملاحظات` : `${n} ملاحظة`;
+}
+
 function liveStatus() {
   const tv = window.TV ? TV.short(lang) : '';
   const radio = window.Radio ? Radio.short(lang) : '';

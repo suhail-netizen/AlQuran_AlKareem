@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#1f5c3f">
+  <title>الدفتر</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../theme.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body>
+  <!-- Notebook: the user's own notes, kept on this tablet (localStorage 'notes.n.<id>').
+       Ayat (@2:255 or the Ayah button) come from the Mushaf text the reader uses, hadith from the
+       Hadith app's data, tafsir and translation from the reader's tafsir files. See notes.js. -->
+  <header class="bar">
+    <button id="home-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span data-t="home"></span>
+    </button>
+    <div class="bar-title">
+      <h1 data-t="title"></h1>
+      <div id="count" class="bar-sub"></div>
+    </div>
+    <button id="lang-btn" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      <span id="lang-other"></span>
+    </button>
+  </header>
+
+  <div id="app" class="app show-list">
+    <!-- List of notes, with search across all of them -->
+    <aside class="side">
+      <div class="side-head">
+        <input id="find" class="find" type="search" autocomplete="off" data-ph="findPh">
+        <button id="new-btn" class="new-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="newNote"></span>
+        </button>
+      </div>
+      <ol id="list" class="list"></ol>
+      <p id="empty" class="empty" hidden></p>
+    </aside>
+
+    <!-- The open note -->
+    <section class="sheet-wrap">
+      <div id="tools" class="tools" role="toolbar"></div>
+      <div id="table-tools" class="tools table-tools" role="toolbar" hidden></div>
+      <div class="sheet-scroll" id="sheet-scroll">
+        <article class="sheet" id="sheet">
+          <input id="note-title" class="note-title" type="text" autocomplete="off" dir="auto" data-ph="titlePh">
+          <div id="meta" class="meta"></div>
+          <div id="editor" class="editor" contenteditable="true" spellcheck="false" dir="auto"></div>
+        </article>
+      </div>
+      <div id="hint" class="hint"></div>
+    </section>
+  </div>
+
+  <!-- Suggestions for @ (ayah by reference) and / (commands), shown under the caret -->
+  <div id="pop" class="pop" role="listbox" hidden></div>
+
+  <!-- Insert an ayah: by surah and number, or by searching the text -->
+  <dialog id="ayah-dlg" class="dlg">
+    <form method="dialog" class="dlg-box">
+      <header class="dlg-head"><h2 data-t="insAyah"></h2><button class="x" value="close" type="submit" aria-label="×">×</button></header>
+      <nav class="seg" id="ayah-tabs">
+        <button type="button" data-tab="ref" data-t="byRef" aria-selected="true"></button>
+        <button type="button" data-tab="search" data-t="bySearch" aria-selected="false"></button>
+      </nav>
+      <div class="tab" data-pane="ref">
+        <div class="ref-row">
+          <label><span data-t="surah"></span><select id="a-surah"></select></label>
+          <label><span data-t="fromAyah"></span><input id="a-from" type="number" min="1" inputmode="numeric"></label>
+          <label><span data-t="toAyah"></span><input id="a-to" type="number" min="1" inputmode="numeric"></label>
+        </div>
+        <div id="a-preview" class="preview q-font"></div>
+        <label class="check"><input id="a-trans" type="checkbox"><span data-t="withTrans"></span></label>
+        <div class="dlg-foot"><button id="a-insert" class="btn primary" type="button" data-t="insert"></button></div>
+      </div>
+      <div class="tab" data-pane="search" hidden>
+        <input id="a-find" class="find" type="search" autocomplete="off" dir="rtl" data-ph="ayahFindPh">
+        <ol id="a-results" class="results"></ol>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Insert a hadith from the Hadith app's books -->
+  <dialog id="hadith-dlg" class="dlg">
+    <form method="dialog" class="dlg-box">
+      <header class="dlg-head"><h2 data-t="insHadith"></h2><button class="x" value="close" type="submit" aria-label="×">×</button></header>
+      <nav class="chips" id="h-books"></nav>
+      <input id="h-find" class="find" type="search" autocomplete="off" dir="rtl" data-ph="hadithFindPh">
+      <ol id="h-results" class="results"></ol>
+    </form>
+  </dialog>
+
+  <!-- Tafsir and translation of an ayah card -->
+  <dialog id="tafsir-dlg" class="dlg">
+    <form method="dialog" class="dlg-box">
+      <header class="dlg-head"><h2 id="t-head"></h2><button class="x" value="close" type="submit" aria-label="×">×</button></header>
+      <nav class="chips" id="t-works"></nav>
+      <div id="t-body" class="t-body"></div>
+      <div class="dlg-foot"><button id="t-insert" class="btn primary" type="button" data-t="insTafsir"></button></div>
+    </form>
+  </dialog>
+
+  <!-- Confirm before deleting a note -->
+  <dialog id="del-dlg" class="dlg small">
+    <form method="dialog" class="dlg-box">
+      <h2 data-t="delTitle"></h2>
+      <p data-t="delWhy"></p>
+      <div class="dlg-foot">
+        <button class="btn" value="no" data-t="cancel"></button>
+        <button class="btn danger" value="yes" data-t="delYes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="../quran/data/app_index.js"></script>
+  <script src="notes.js"></script>
+  <script src="../prayer/athan-alert.js" defer></script>
+</body>
+</html>
