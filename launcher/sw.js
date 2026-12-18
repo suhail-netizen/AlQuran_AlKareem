@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v96';
+const VERSION = 'v97';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -27,6 +27,9 @@ const FILES = [
   // Notebook, with the reader's Mushaf text, simple text (for searching ayat) and index, so it works offline
   './notes/', './notes/index.html', './notes/notes.css', './notes/notes.js', './notes/icon.svg',
   './quran/data/app_index.js', './quran/data/quran_text.js', './quran/data/search_data.js',
+  // Help pages (the "?" button in every app) and their pictures, about 2.7 MB
+  './help/help.js', './help/help.css',
+  './help/img/account-1-ar.webp', './help/img/account-1-en.webp', './help/img/account-2-ar.webp', './help/img/account-2-en.webp', './help/img/account-3-ar.webp', './help/img/account-3-en.webp', './help/img/account-4-ar.webp', './help/img/account-4-en.webp', './help/img/calendar-1-ar.webp', './help/img/calendar-1-en.webp', './help/img/calendar-2-ar.webp', './help/img/calendar-2-en.webp', './help/img/calendar-3-ar.webp', './help/img/calendar-3-en.webp', './help/img/calendar-4-ar.webp', './help/img/calendar-4-en.webp', './help/img/hadith-1-ar.webp', './help/img/hadith-1-en.webp', './help/img/hadith-2-ar.webp', './help/img/hadith-2-en.webp', './help/img/hadith-3-ar.webp', './help/img/hadith-3-en.webp', './help/img/hadith-4-ar.webp', './help/img/hadith-4-en.webp', './help/img/live-1-ar.webp', './help/img/live-1-en.webp', './help/img/live-2-ar.webp', './help/img/live-2-en.webp', './help/img/live-3-ar.webp', './help/img/live-3-en.webp', './help/img/menu-1-ar.webp', './help/img/menu-1-en.webp', './help/img/menu-2-ar.webp', './help/img/menu-2-en.webp', './help/img/menu-3-ar.webp', './help/img/menu-3-en.webp', './help/img/notes-1-ar.webp', './help/img/notes-1-en.webp', './help/img/notes-2-ar.webp', './help/img/notes-2-en.webp', './help/img/notes-3-ar.webp', './help/img/notes-3-en.webp', './help/img/notes-4-ar.webp', './help/img/notes-4-en.webp', './help/img/notes-5-ar.webp', './help/img/notes-5-en.webp', './help/img/prayer-1-ar.webp', './help/img/prayer-1-en.webp', './help/img/prayer-2-ar.webp', './help/img/prayer-2-en.webp', './help/img/prayer-3-ar.webp', './help/img/prayer-3-en.webp', './help/img/prayer-4-ar.webp', './help/img/prayer-4-en.webp', './help/img/prayer-5-ar.webp', './help/img/prayer-5-en.webp', './help/img/quran-1-ar.webp', './help/img/quran-1-en.webp', './help/img/quran-2-ar.webp', './help/img/quran-2-en.webp', './help/img/quran-3-ar.webp', './help/img/quran-3-en.webp', './help/img/quran-4-ar.webp', './help/img/quran-4-en.webp', './help/img/quran-5-ar.webp', './help/img/quran-5-en.webp', './help/img/quran-6-ar.webp', './help/img/quran-6-en.webp', './help/img/weather-1-ar.webp', './help/img/weather-1-en.webp', './help/img/weather-2-ar.webp', './help/img/weather-2-en.webp', './help/img/weather-3-ar.webp', './help/img/weather-3-en.webp',
   './credits/', './credits/index.html', './credits/credits.css', './credits/credits.js', './quran/tafsir/catalog.json',
 ];
 // Folders this worker leaves to the network: apps with their own service worker (quran/), and the

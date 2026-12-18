@@ -234,35 +234,7 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <!-- First-launch guide -->
-  <div id="help" class="help" hidden>
-    <div class="help-card">
-      <h2 data-en="How to use">طريقة الاستخدام</h2>
-      <ul data-only="ar">
-        <li><b>تقليب الصفحات:</b> اسحب الصفحة يمينًا أو يسارًا، أو استخدم زرَّي «التالية» و«السابقة» في الأسفل.</li>
-        <li><b>الفهرس:</b> زر «الفهرس» أعلى الشاشة يفتح قائمة السور والأجزاء والمحفوظات، ومنه تنتقل إلى أي صفحة.</li>
-        <li><b>حفظ الصفحة:</b> زر «حفظ الصفحة» يضعها في المحفوظات لتعود إليها لاحقًا.</li>
-        <li><b>الآية والتفسير:</b> اضغط مطوّلًا على أي آية لتظهر لك نصّها وموضوعها وتفسيرها. اختر التفسير من الأزرار، أو «مقارنة» لعرض أكثر من تفسير جنبًا إلى جنب، و«اختيار» لتحديد التفاسير الظاهرة. وفي الأعلى أزرار صغيرة للآية السابقة والتالية والنسخ والحفظ.</li>
-        <li><b>البحث:</b> زر «بحث» أعلى الشاشة يبحث في القرآن بكلمة أو بجذر أو باسم السورة ورقمها، ويعمل دون اتصال. اضغط على أي نتيجة للانتقال إلى صفحتها وآيتها.</li>
-        <li><b>علامات الركوع وختم القرآن:</b> اختر من «الفهرس» بين لا شيء، أو علامات الركوع القياسية، أو علامات نهاية الصفحة (تجريبية)، أو علامات ختمة رمضان («الليلة» و«تراويح» و«تهجد»).</li>
-        <li><b>التلوين الموضوعي:</b> ألوان الخلفية تميّز موضوعات الآيات، ويمكن إطفاؤها من مفتاح في «الفهرس» لقراءة صفحة بيضاء.</li>
-        <li><b>ملء الشاشة:</b> زر «ملء الشاشة» أعلى الشاشة يُخفي الأشرطة لتملأ الصفحة الشاشة. المس الصفحة لمسة واحدة لإظهار الأزرار، وتختفي وحدها بعد ثوانٍ. للخروج اضغط «إنهاء ملء الشاشة». يبقى التقليب بالسحب والضغط المطوّل على الآية كما هو.</li>
-        <li><b>متابعة القراءة:</b> يفتح التطبيق دائمًا على آخر صفحة قرأتها.</li>
-      </ul>
-      <ul data-only="en" lang="en" dir="ltr">
-        <li><b>Turning pages:</b> swipe the page left or right, or use the «Next» and «Previous» buttons at the bottom. The Mushaf reads right to left, so the next page is to the left.</li>
-        <li><b>Index:</b> the «Index» button at the top opens the list of surahs, juz and bookmarks. Tap any of them to go to its page.</li>
-        <li><b>Bookmarks:</b> the «Bookmark» button saves the page so you can come back to it later.</li>
-        <li><b>Ayah and tafsir:</b> press and hold any ayah to see its text, theme and tafsir. Pick a tafsir from the buttons, «Compare» to see several side by side, or «Choose» to set which ones show. Small buttons at the top go to the previous or next ayah, copy it or bookmark it.</li>
-        <li><b>Search:</b> the «Search» button at the top searches the Quran by word, by root, or by surah name or number, even offline. Tap a result to go to its page and ayah.</li>
-        <li><b>Ruku and khatm markers:</b> choose in the «Index» between none, the standard ruku markers, the page-end markers (experimental), or the Ramadan khatm markers (night, Taraweeh and Tahajjud).</li>
-        <li><b>Thematic colours:</b> the background colours mark the themes of the ayahs. Turn them off with the switch in the «Index» for a plain white page.</li>
-        <li><b>Full screen:</b> the «Full screen» button at the top hides the bars so the page fills the screen. Tap the page once to bring the buttons back; they hide again by themselves after a few seconds. Tap «Exit full screen» to leave. Swiping and pressing and holding an ayah work as usual.</li>
-        <li><b>Continue reading:</b> the app always opens on the last page you read.</li>
-      </ul>
-      <button id="help-close" data-en="Start reading">ابدأ القراءة</button>
-    </div>
-  </div>
+  <!-- How to use: the shared help page (../help/help.js), from the "?" button, the Index's link, and on first launch -->
 
   <!-- Swiper.js (vendor/, bundled so the app needs no outside site) + generated data (build_app_data.py) -->
   <script src="vendor/swiper-bundle.min.js"></script>
@@ -270,6 +242,7 @@
   <script src="data/quran_text.js" defer></script>
   <script src="app.js" defer></script>
   <script src="search.js" defer></script>
+  <script src="../help/help.js" data-app="quran" defer></script>
   <script src="../prayer/athan-alert.js" defer></script>
 </body>
 </html>

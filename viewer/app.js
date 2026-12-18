@@ -278,18 +278,18 @@ function setupKhatmRadio() {
   }));
 }
 
+// How to use: the shared help page (../help/help.js, which also adds the "?" button to the top bar).
+// It opens from the Index's "How to use" link too, and by itself the first time the reader opens.
 function setupHelp() {
-  const help = $('help');
-  const close = () => {
-    help.hidden = true;
-    try { localStorage.setItem('quran.helpSeen', '1'); } catch (e) { /* ignore */ }
-  };
-  $('help-close').addEventListener('click', close);
-  help.addEventListener('click', (e) => { if (e.target === help) close(); });
-  $('help-open').addEventListener('click', () => { closeDrawer(); help.hidden = false; });
+  const open = () => { if (window.Help) Help.open('quran'); };
+  $('help-open').addEventListener('click', () => { closeDrawer(); open(); });
   let seen = false;
   try { seen = localStorage.getItem('quran.helpSeen') === '1'; } catch (e) { /* ignore */ }
-  if (!seen) help.hidden = false;
+  if (!seen) {
+    try { localStorage.setItem('quran.helpSeen', '1'); } catch (e) { /* ignore */ }
+    // help.js loads with defer, like this file, so it is ready once the page has loaded.
+    if (window.Help) open(); else window.addEventListener('load', open, { once: true });
+  }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -1246,7 +1246,7 @@ function setFullScreen(on, fromUser = true) {
 }
 
 const panelOpen = () => drawerOpen() || $('search-panel').classList.contains('open') || !!selected ||
-  !$('help').hidden;
+  !!(window.Help && Help.isOpen());
 
 function hideBarsLater() {
   clearTimeout(barsTimer);
