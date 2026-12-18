@@ -146,7 +146,8 @@
       });
       intro.append(ul);
     }
-    if (data.edition) intro.append(el('p', 'edition', data.edition[lang]));
+    // The edition (editor, publisher) is listed on the Credits and sources page only, the one place in
+    // the app for credits and references (Suhail, Dec 18 2026).
     intro.append(el('p', 'count', data.books ? T.countBooks(list.length, data.books.length) : T.count(list.length, extras)));
 
     // Browse: a search box for every section. A short collection (النووية) lists its numbers as stars.
@@ -318,9 +319,9 @@
   // "own" in core-en.json and labelled as ours under the text; their explanation stays in Arabic.
   // ---------------------------------------------------------------------------------------------
   const E = {
-    ar: { name: 'موسوعة الأحاديث النبوية', by: 'من موسوعة الأحاديث النبوية المترجمة · HadeethEnc.com', topics: 'الموضوعات', count: (n, k) => `${n} حديثًا في ${k} موضوعات رئيسة`, tile: (n) => `${n} حديثًا`, here: (n) => `أحاديث هذا الموضوع: ${n}`, expl: 'الشرح', bens: 'الفوائد', words: 'معاني الكلمات', refs: 'المراجع', loading: 'جارٍ التحميل…', search: 'ابحث في أحاديث الموسوعة',
+    ar: { name: 'موسوعة الأحاديث النبوية', topics: 'الموضوعات', count: (n, k) => `${n} حديثًا في ${k} موضوعات رئيسة`, tile: (n) => `${n} حديثًا`, here: (n) => `أحاديث هذا الموضوع: ${n}`, expl: 'الشرح', bens: 'الفوائد', words: 'معاني الكلمات', refs: 'المراجع', loading: 'جارٍ التحميل…', search: 'ابحث في أحاديث الموسوعة',
       about: [['أحاديث مختارة مشروحة', 'أحاديث نبوية مختارة، لكل حديث درجته ومن رواه، مع شرح ميسّر وفوائد مستنبطة ومعاني الكلمات.'], ['مرتبة على الموضوعات', 'القرآن وعلومه، والحديث وعلومه، والعقيدة، والفقه، والفضائل والآداب، والدعوة، والسيرة؛ ولكل موضوع فروعه.'], ['مترجمة إلى لغات كثيرة', 'تُرجمت الأحاديث وشروحها إلى أكثر من سبعين لغة، ويعرض التطبيق الترجمة الإنجليزية في وضع اللغة الإنجليزية.']] },
-    en: { name: 'Encyclopedia of Translated Hadith', by: 'From HadeethEnc.com, the Encyclopedia of Translated Prophetic Hadiths', topics: 'Topics', count: (n, k) => `${n} hadith in ${k} main topics`, tile: (n) => `${n} hadith`, here: (n) => `Hadith on this topic: ${n}`, expl: 'Explanation', bens: 'Benefits', words: 'Word meanings', refs: 'References', loading: 'Loading…', search: 'Search the encyclopedia',
+    en: { name: 'Encyclopedia of Translated Hadith', topics: 'Topics', count: (n, k) => `${n} hadith in ${k} main topics`, tile: (n) => `${n} hadith`, here: (n) => `Hadith on this topic: ${n}`, expl: 'Explanation', bens: 'Benefits', words: 'Word meanings', refs: 'References', loading: 'Loading…', search: 'Search the encyclopedia',
       own: 'Translated by the Tasāmā team, as HadeethEnc has no English for this hadith yet. It awaits review by a qualified scholar; the Arabic is the original.',
       about: [['Selected hadith, explained', 'Selected Prophetic hadith, each with its grade and who reported it, a plain explanation, lessons drawn from it, and the meanings of its words.'], ['Arranged by topic', "The Qur'an, Hadith, Creed, Fiqh, Virtues and Manners, Da'wah, and the Seerah, each with its sub-topics."], ['Translated into many languages', 'The hadith and their explanations are translated into more than seventy languages; the app shows the English translation in English mode.']] },
   }[lang];
@@ -364,7 +365,8 @@
     const h2 = el('h2', null, E.name); h2.lang = lang;
     const ul = el('ul', 'about');
     E.about.forEach(([b, t]) => { const li = el('li'); li.append(el('b', null, b), ': ', t); ul.append(li); });
-    intro.append(h2, el('p', 'by', E.by), ul, el('p', 'count', E.count(idx.count, roots.length)));
+    // HadeethEnc is credited on the Credits and sources page only (one place for all credits; Suhail, Dec 18 2026).
+    intro.append(h2, ul, el('p', 'count', E.count(idx.count, roots.length)));
 
     const jump = $('jump');
     jump.replaceChildren();
