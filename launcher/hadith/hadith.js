@@ -20,7 +20,7 @@
 
   const T = {
     ar: { trShow: 'الترجمة', trHide: 'إخفاء الترجمة', title: 'الحديث الشريف', home: 'الرئيسية', count: (n, x) => `${n} حديثًا${x ? `، منها ${x} من زيادات ابن رجب` : ''}`, countBooks: (n, b) => `${n} حديثًا في ${b} كتابًا`, search: 'ابحث في الأحاديث', num: 'رقم الحديث', go: 'اذهب', range: (a, b) => `الأحاديث ${a}–${b}`, found: (n) => `${n} نتيجة${n > 100 ? '، تظهر أول 100' : ''}`, none: 'لا توجد نتائج', extra: 'زيادة ابن رجب', grade: 'حكم المحقق', err: 'تعذّر تحميل الأحاديث.' },
-    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Hadith', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', grade: "Editor's grade", err: 'Could not load the hadith.' },
+    en: { trShow: 'Translation', trHide: 'Hide translation', title: 'Al-Hadith As-Shareef', home: 'Home', count: (n, x) => `${n} hadith${x ? `, including ${x} added by Ibn Rajab` : ''}`, countBooks: (n, b) => `${n} hadith in ${b} books`, search: 'Search the hadith (Arabic)', num: 'Hadith no.', go: 'Go', range: (a, b) => `Hadith ${a}–${b}`, found: (n) => `${n} found${n > 100 ? ', showing the first 100' : ''}`, none: 'Nothing found', extra: 'Ibn Rajab addition', grade: "Editor's grade", err: 'Could not load the hadith.' },
   }[lang];
 
   document.documentElement.lang = lang;
