@@ -394,11 +394,15 @@ const PAGE_EXTRA_CSS = `
   .title-box { background: var(--mushaf-title-bg, linear-gradient(180deg, #fffdf5 0%, #f7ecc8 100%)); }
   .ayahPolygon.selected { fill: #d4ae62; fill-opacity: .35; }
   .ayahPolygon.pressing { fill: #d4ae62; fill-opacity: .2; }
-  /* Zoomed in on a phone (fitPage): the frame would be cut off, so it is left out, and the running
-     header moves in a little from the screen edges. */
+  /* Zoomed in on a phone (fitPage): the frame would be cut off, so it is left out; the running
+     header (surah, juz) and the page number are larger, and the header moves in a little from the
+     screen edges. */
   :host(.fill) .frame { display: none; }
+  :host(.fill) .page-header { top: 96px; }
+  :host(.fill) .page-header img { height: 68px; }
   :host(.fill) .page-header.juz { left: 165px; }
   :host(.fill) .page-header.surah { right: 165px; }
+  :host(.fill) .pagenum img { height: 56px; }
   :host, svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 `;
 
@@ -447,7 +451,7 @@ function unloadPage(p) {
 // reading area (the running header, the text and the page number, as CONTENT_BOX below, in page
 // pixels) and leaves the decorative frame out, so the words come out about a quarter larger.
 // Tablets, landscape and two pages side by side keep the whole framed page.
-const CONTENT_BOX = { x: 150, y: 150, w: PAGE_W - 300, h: PAGE_H - 150 };
+const CONTENT_BOX = { x: 150, y: 132, w: PAGE_W - 300, h: PAGE_H - 132 };
 const FILL_MAX_W = 600;         // CSS px: phones; the tablets are wider
 const FILL_MIN_GAIN = 1.04;     // and only when the text grows by at least 4%
 
