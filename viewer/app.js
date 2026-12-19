@@ -394,6 +394,15 @@ const PAGE_EXTRA_CSS = `
   .title-box { background: var(--mushaf-title-bg, linear-gradient(180deg, #fffdf5 0%, #f7ecc8 100%)); }
   .ayahPolygon.selected { fill: #d4ae62; fill-opacity: .35; }
   .ayahPolygon.pressing { fill: #d4ae62; fill-opacity: .2; }
+  /* Zoomed in on a phone (fitPage): the frame would be cut off, so it is left out; the running
+     header (surah, juz) and the page number are larger, and the header moves in a little from the
+     screen edges. */
+  :host(.fill) .frame { display: none; }
+  :host(.fill) .page-header { top: 96px; }
+  :host(.fill) .page-header img { height: 68px; }
+  :host(.fill) .page-header.juz { left: 165px; }
+  :host(.fill) .page-header.surah { right: 165px; }
+  :host(.fill) .pagenum img { height: 56px; }
   :host, svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 `;
 
@@ -437,6 +446,15 @@ function unloadPage(p) {
   if (slot) slot.replaceChildren();
 }
 
+// On a narrow screen (a phone held upright) the whole page, frame and all, leaves wide empty bands
+// above and below it. There (pages narrower than FILL_MAX_W) the reader zooms in on the page's
+// reading area (the running header, the text and the page number, as CONTENT_BOX below, in page
+// pixels) and leaves the decorative frame out, so the words come out about a quarter larger.
+// Tablets, landscape and two pages side by side keep the whole framed page.
+const CONTENT_BOX = { x: 150, y: 132, w: PAGE_W - 300, h: PAGE_H - 132 };
+const FILL_MAX_W = 600;         // CSS px: phones; the tablets are wider
+const FILL_MIN_GAIN = 1.04;     // and only when the text grows by at least 4%
+
 function fitPage(p) {
   const entry = loaded.get(p);
   if (!entry) return;
@@ -444,11 +462,20 @@ function fitPage(p) {
   const w = slot.clientWidth, h = slot.clientHeight;
   if (!w || !h) return;
   const pad = 8;
-  const scale = Math.min((w - pad * 2) / PAGE_W, (h - pad * 2) / PAGE_H);
-  const sw = PAGE_W * scale;
+  const whole = Math.min((w - pad * 2) / PAGE_W, (h - pad * 2) / PAGE_H);
+  const zoom = Math.min(w / CONTENT_BOX.w, (h - pad * 2) / CONTENT_BOX.h);
+  const fill = !spread && w < FILL_MAX_W && zoom >= whole * FILL_MIN_GAIN;
+  entry.host.classList.toggle('fill', fill);
+  if (fill) {
+    const left = (w - CONTENT_BOX.w * zoom) / 2 - CONTENT_BOX.x * zoom;
+    const top = (h - CONTENT_BOX.h * zoom) / 2 - CONTENT_BOX.y * zoom;
+    entry.host.style.transform = `translate(${left}px, ${top}px) scale(${zoom})`;
+    return;
+  }
+  const sw = PAGE_W * whole;
   let left = (w - sw) / 2;
   if (spread) left = p % 2 === 1 ? 0 : w - sw;   // odd page on the right: hug the spine
-  entry.host.style.transform = `translate(${left}px, ${(h - PAGE_H * scale) / 2}px) scale(${scale})`;
+  entry.host.style.transform = `translate(${left}px, ${(h - PAGE_H * whole) / 2}px) scale(${whole})`;
 }
 
 let selected = null;            // { surah, ayah, page }
