@@ -173,6 +173,10 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--shadow);
   background: #fff;
 }
+/* Zoomed in on a phone (app.js fitPage): the paper runs on to the screen edges, no shadow. */
+.page-host.fill {
+  box-shadow: 0 0 0 4000px var(--mushaf-paper, #fff);
+}
 .page-loading {
   position: absolute;
   inset: 0;
