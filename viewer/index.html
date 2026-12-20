@@ -45,6 +45,11 @@
       <span id="page-num">صفحة 1</span>
     </div>
     <div class="bar-start">
+      <!-- Recitation (recite.js): starts at the first ayah on the page; while it plays, pauses and resumes -->
+      <button id="listen-btn" class="icon-btn labeled" title="الاستماع إلى التلاوة" data-en-title="Listen to the recitation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+        <span data-en="Listen">استماع</span>
+      </button>
       <!-- Switches the buttons and menus between Arabic and English (the Mushaf stays as it is) -->
       <button id="lang-btn" class="icon-btn labeled" title="English" data-en-title="العربية">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
@@ -95,6 +100,7 @@
         <button class="tab" data-tab="juz" role="tab" data-en="Juz">الأجزاء</button>
         <button class="tab" data-tab="bookmarks" role="tab" data-en="Bookmarks">المحفوظات</button>
         <button class="tab" data-tab="tafsir" role="tab" data-en="Tafsir">التفسير</button>
+        <button class="tab" data-tab="recite" role="tab" data-en="Recitation">التلاوة</button>
       </div>
       <fieldset class="radio-group">
         <legend data-en="Ruku and khatm markers">علامات الركوع وختم القرآن</legend>
@@ -142,6 +148,11 @@
       <section id="tab-tafsir" class="tab-panel">
         <p class="tafsir-intro" data-en="Press and hold any ayah to read its tafsir: it loads as you read, so nothing big is downloaded. To read a work without internet, save it on this device here.">اضغط مطوّلًا على أي آية لقراءة تفسيرها؛ يُحمَّل تفسير الآية وحدها عند الطلب دون تنزيل كبير. ولقراءة تفسير دون اتصال، احفظه على الجهاز من هنا.</p>
         <ul id="tafsir-list" class="tafsir-list"></ul>
+      </section>
+      <!-- Recitation: choose the reciter, and save recitations on the tablet (recite.js) -->
+      <section id="tab-recite" class="tab-panel">
+        <p class="tafsir-intro" data-en="Tap Listen at the top, or the play button when you press and hold an ayah. Each ayah you hear is kept on this device. To listen without internet, download a whole recitation or one juz here.">اضغط «استماع» أعلى الشاشة، أو زر التشغيل عند الضغط المطوّل على آية. تُحفظ كل آية تسمعها على الجهاز، وللاستماع دون اتصال نزّل التلاوة كاملة أو جزءًا منها من هنا.</p>
+        <ul id="recite-list" class="tafsir-list recite-list"></ul>
       </section>
     </div>
     <div id="offline-box" class="offline-box" hidden>
@@ -204,6 +215,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
       <span class="sheet-tools">
+        <!-- Listen from this ayah (recite.js); every other recitation control is in the player bar -->
+        <button id="ayah-play" class="icon-btn small" aria-label="الاستماع من هذه الآية" data-en-aria="Listen from this ayah" title="الاستماع من هذه الآية" data-en-title="Listen from this ayah">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
         <button id="ayah-copy" class="icon-btn small" aria-label="نسخ الآية" data-en-aria="Copy ayah" title="نسخ الآية" data-en-title="Copy ayah">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
         </button>
@@ -232,6 +247,55 @@
     </section>
   </div>
 
+  <!-- Player bar (recite.js): shown while a recitation is on -->
+  <div id="player" class="player" dir="rtl" hidden>
+    <button id="pl-stop" class="icon-btn small" aria-label="إيقاف" data-en-aria="Stop" title="إيقاف" data-en-title="Stop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <button id="pl-prev" class="icon-btn small" aria-label="الآية السابقة" data-en-aria="Previous ayah" title="الآية السابقة" data-en-title="Previous ayah">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button id="pl-play" class="icon-btn pl-play" aria-label="تشغيل" title="تشغيل">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M8 5v14M16 5v14"/></svg>
+    </button>
+    <button id="pl-next" class="icon-btn small" aria-label="الآية التالية" data-en-aria="Next ayah" title="الآية التالية" data-en-title="Next ayah">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <button id="pl-who" class="pl-who" type="button" title="تغيير القارئ" data-en-title="Change the reciter">
+      <span id="pl-reciter" dir="auto"></span>
+      <small id="pl-where" dir="auto"></small>
+    </button>
+    <button id="pl-mode" class="pl-pill" type="button" dir="auto" aria-pressed="true" title="آية واحدة أو متواصل" data-en-title="One ayah or continuous"></button>
+    <button id="pl-repeat" class="icon-btn small" aria-pressed="false" aria-label="تكرار الآية" data-en-aria="Repeat ayah" title="تكرار الآية" data-en-title="Repeat ayah">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>
+    </button>
+  </div>
+
+  <!-- First listen (and the reciter's name in the player bar): reciter, one ayah or continuous, download or stream -->
+  <div id="chooser" class="chooser" hidden aria-hidden="true" role="dialog" aria-labelledby="ch-title">
+    <div class="chooser-card">
+      <h2 id="ch-title" data-en="Listen to the recitation">الاستماع إلى التلاوة</h2>
+      <fieldset>
+        <legend data-en="Reciter">القارئ</legend>
+        <div id="ch-reciters"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-en="How it plays">طريقة التشغيل</legend>
+        <label class="ch-row"><input type="radio" name="ch-mode" value="one"><span><b data-en="One ayah">آية واحدة</b><small data-en="Plays the ayah once, then stops">تُتلى الآية مرة ثم يتوقف</small></span></label>
+        <label class="ch-row"><input type="radio" name="ch-mode" value="cont"><span><b data-en="Continuous">متواصل</b><small data-en="Ayah after ayah until you stop it">آية بعد آية حتى تُوقفه</small></span></label>
+      </fieldset>
+      <fieldset>
+        <legend data-en="Saving on this device">الحفظ على الجهاز</legend>
+        <label class="ch-row"><input type="radio" name="ch-save" value="stream" checked><span><b data-en="Listen online">الاستماع بالاتصال</b><small data-en="Each ayah you hear is kept for offline listening">تُحفظ كل آية تسمعها للاستماع دون اتصال</small></span></label>
+        <label class="ch-row"><input type="radio" name="ch-save" value="all"><span><b id="ch-save-all"></b><small data-en="Takes a while; you can listen meanwhile">يستغرق وقتًا، ويمكنك الاستماع أثناءه</small></span></label>
+      </fieldset>
+      <div class="chooser-actions">
+        <button id="ch-cancel" type="button" class="ghost" data-en="Cancel">إلغاء</button>
+        <button id="ch-start" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status"></div>
 
   <!-- How to use: the shared help page (../help/help.js), from the "?" button, the Index's link, and on first launch -->
@@ -242,6 +306,7 @@
   <script src="data/quran_text.js" defer></script>
   <script src="app.js" defer></script>
   <script src="search.js" defer></script>
+  <script src="recite.js" defer></script>
   <script src="../help/help.js" data-app="quran" defer></script>
   <script src="../prayer/athan-alert.js" defer></script>
 </body>

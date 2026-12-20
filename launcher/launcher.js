@@ -377,7 +377,13 @@ function deleteMyData() {
   } catch (e) { /* ignore */ }
   session = null;
   flushOutbox();
-  location.replace('./');     // start again: welcome, language, sign-up
+  // Recitations saved in the Quran reader (quran/recite.js keeps them in "quran-audio-<reciter>").
+  const restart = () => location.replace('./');     // start again: welcome, language, sign-up
+  try {
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('quran-audio-')).map((k) => caches.delete(k))))
+      .then(restart, restart);
+  } catch (e) { restart(); }
 }
 
 function submitEmail(e) {

@@ -571,6 +571,11 @@ button { font: inherit; color: inherit; }
 @media (max-width: 480px) {
   .page-info { font-size: 0.85rem; gap: 5px; }
 }
+/* Portrait tablets: narrower header buttons, so the surah, juz and page still fit beside them */
+@media (max-width: 900px) {
+  .icon-btn.labeled { min-width: 46px; padding: 2px 3px; }
+  .icon-btn.labeled span { font-size: 0.66rem; }
+}
 /* Phones: icons only in the header, and the surah and page number without the juz */
 @media (max-width: 520px) {
   .icon-btn.labeled { min-width: 42px; padding: 2px 4px; }
@@ -716,3 +721,82 @@ body.full.bars .toast { top: calc(var(--bar-h) + 14px); }
 @media (prefers-reduced-motion: reduce) {
   body.full .app-bar, body.full .nav-strip { transition: none; }
 }
+
+/* Recitation (recite.js). The player bar floats above the page strip while a recitation is on; in
+   full-screen reading it sits at the bottom of the screen and moves up when the bars show. */
+.player {
+  position: fixed; z-index: 12; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--strip-h) + 10px + env(safe-area-inset-bottom));
+  width: min(640px, calc(100vw - 16px));
+  display: flex; align-items: center; gap: 2px; padding: 6px 8px;
+  background: var(--bar); color: var(--bar-ink); border: 1.5px solid var(--gold);
+  border-radius: 16px; box-shadow: var(--shadow);
+}
+.player[hidden] { display: none; }
+body.full .player { bottom: calc(12px + env(safe-area-inset-bottom)); }
+body.full.bars .player { bottom: calc(var(--strip-h) + 10px + env(safe-area-inset-bottom)); }
+.player .icon-btn { color: inherit; flex: none; }
+.player .pl-play { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: #1b1b18; }
+.player .pl-play:hover { background: var(--gold); filter: brightness(1.05); }
+.player .pl-play svg { width: 22px; height: 22px; }
+.player .pl-play .i-play { fill: currentColor; }
+.player .pl-play .i-pause { display: none; stroke-width: 3; }
+.player .pl-play.on .i-play { display: none; }
+.player .pl-play.on .i-pause { display: inline; }
+.pl-who {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center;
+  background: none; border: none; color: inherit; cursor: pointer; padding: 2px 6px; border-radius: 10px;
+}
+.pl-who:hover { background: rgba(255, 255, 255, 0.12); }
+.pl-who span, .pl-who small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-who span { font-size: 0.9rem; font-weight: 600; }
+.pl-who small { font-size: 0.78rem; opacity: 0.85; }
+.pl-pill {
+  flex: none; padding: 5px 10px; border-radius: 14px; font-size: 0.8rem; cursor: pointer;
+  background: none; color: inherit; border: 1px solid rgba(255, 255, 255, 0.45); white-space: nowrap;
+}
+#pl-repeat.on { background: var(--gold); color: #1b1b18; }
+@media (max-width: 480px) {
+  .player { gap: 0; padding: 4px 4px; }
+  .pl-pill { padding: 4px 7px; font-size: 0.72rem; }
+}
+
+/* The chooser: a centred card over a dimmed screen */
+.chooser {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.chooser[hidden] { display: none; }
+.chooser-card {
+  width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+  background: var(--surface); color: var(--ink); border-radius: 16px; border: 1.5px solid var(--gold);
+  box-shadow: var(--shadow); padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 12px;
+}
+.chooser-card h2 { font-family: "Amiri", serif; font-size: 1.35rem; color: var(--accent); }
+html[lang="en"] .chooser-card h2 { font-family: "Cormorant Garamond", "Amiri", serif; }
+.chooser fieldset { border: none; display: flex; flex-direction: column; gap: 6px; }
+.chooser legend { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+.ch-row {
+  display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+}
+.ch-row:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.ch-row input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--bar); flex: none; }
+.ch-row span { display: flex; flex-direction: column; }
+.ch-row small { color: var(--muted); font-size: 0.8rem; }
+.chooser-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.chooser-actions button {
+  padding: 9px 20px; border-radius: 10px; border: none; background: var(--bar); color: #fff; font: inherit; cursor: pointer;
+}
+.chooser-actions button.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+
+/* Recitation tab in the Index */
+.recite-list .r-pick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.recite-list .r-pick input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--bar); flex: none; }
+.recite-list .r-pick > span { display: flex; flex-direction: column; }
+.recite-list select {
+  padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.85rem;
+}
+.recite-list button[hidden] { display: none; }
+.recite-list progress { width: 100%; accent-color: var(--accent); }
+.recite-list progress[hidden] { display: none; }

@@ -78,6 +78,8 @@
     a.currentTime = 0;
     // While the Athan plays, the start screen does not switch to the screensaver (which would cut it off).
     if (kind === 'athan' && window.ClockSaver && ClockSaver.pause) { ClockSaver.pause(true); saverPaused = true; }
+    // Other sounds on the page (the Quran reader's recitation, recite.js) pause until it ends.
+    soundEvent(true);
     try {
       const p = a.play();
       if (p && p.catch) p.catch(() => fullySound(url));
@@ -94,7 +96,14 @@
     if (fullyPlaying) { try { fully.stopSound(); } catch (e) { /* ignore */ } fullyPlaying = false; }
     ended();
   }
+  let soundOn = false;
+  function soundEvent(on) {
+    if (on === soundOn) return;
+    soundOn = on;
+    try { window.dispatchEvent(new CustomEvent('app-sound', { detail: { playing: on } })); } catch (e) { /* ignore */ }
+  }
   function ended() {
+    soundEvent(false);
     if (saverPaused && window.ClockSaver && ClockSaver.pause) { ClockSaver.pause(false); saverPaused = false; }
     if (banner) setButton();
   }
