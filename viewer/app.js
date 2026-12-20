@@ -74,7 +74,8 @@ function setupIdle() {
   let timer = null;
   const reset = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { if (!downloading) location.href = '../'; else reset(); }, IDLE_MIN * 60000);
+    // Not while the whole Mushaf is downloading, or while a recitation plays or downloads (recite.js).
+    timer = setTimeout(() => { if (!downloading && !(window.Recite && Recite.busy())) location.href = '../'; else reset(); }, IDLE_MIN * 60000);
   };
   ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
   reset();
@@ -394,6 +395,8 @@ const PAGE_EXTRA_CSS = `
   .title-box { background: var(--mushaf-title-bg, linear-gradient(180deg, #fffdf5 0%, #f7ecc8 100%)); }
   .ayahPolygon.selected { fill: #d4ae62; fill-opacity: .35; }
   .ayahPolygon.pressing { fill: #d4ae62; fill-opacity: .2; }
+  /* The ayah being recited (recite.js). !important: the dark-page ink rule above also matches these paths. */
+  .ayahPolygon.reciting { fill: #d4ae62 !important; fill-opacity: .4; }
   /* Zoomed in on a phone (fitPage): the frame would be cut off, so it is left out; the running
      header (surah, juz) and the page number are larger, and the header moves in a little from the
      screen edges. */
@@ -514,6 +517,7 @@ function bindSvgInteractions(root, page) {
   root.addEventListener('click', (e) => { if (fired) { e.stopPropagation(); fired = false; } });
   root.addEventListener('contextmenu', (e) => e.preventDefault());
   if (selected && selected.page === page) highlight(selected);
+  if (window.Recite) Recite.onPage(root);
 }
 
 function highlight(sel) {

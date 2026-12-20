@@ -11,13 +11,13 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v33';
+const SHELL_VERSION = 'v34';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
 const SHELL_FILES = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
-  './search.js', './data/app_index.js', './data/quran_text.js', './data/search_data.js', './tafsir/catalog.json',
+  './search.js', './recite.js', './data/app_index.js', './data/quran_text.js', './data/search_data.js', './tafsir/catalog.json',
   './fonts/KFGQPC-Hafs-V30.ttf',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png',
   './vendor/swiper-bundle.min.css', './vendor/swiper-bundle.min.js',

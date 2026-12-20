@@ -64,6 +64,12 @@ const APPS = {
       { ring: ['#prev-btn', '#next-btn'], area: 'full' },
       { go: async (p) => { await p.click('#menu-btn'); await wait(p, 700); }, ring: ['#drawer'], area: 'full', after: async (p) => { await p.keyboard.press('Escape'); await wait(p); } },
       { go: async (p) => { await longPress(p, '.swiper-slide-active .ayahPolygon >> nth=4'); await wait(p, 1200); }, ring: ['#ayah-sheet'], area: 'full', after: async (p) => { await p.keyboard.press('Escape'); await wait(p); } },
+      // Listening: the recitation is faked (no sound files needed): every ayah file is an empty answer and
+      // playing is a no-op, so the player bar shows "playing" with the second ayah lit in gold.
+      { go: async (p) => {
+        await p.evaluate(() => { localStorage.setItem('quran.recite.chosen', '1'); HTMLMediaElement.prototype.play = () => Promise.resolve(); });
+        await p.click('#listen-btn'); await wait(p, 500); await p.click('#pl-next'); await wait(p, 400); await p.click('#pl-next'); await wait(p, 800);
+      }, ring: ['#listen-btn', '#player'], area: 'full', after: async (p) => { await p.click('#pl-stop'); await wait(p); } },
       { go: async (p) => { await p.click('#search-btn'); await wait(p, 500); await p.fill('#search-input', 'الصبر'); await wait(p, 1200); }, ring: ['#search-panel'], area: 'full', after: async (p) => { await p.keyboard.press('Escape'); await wait(p); } },
       { ring: ['#bookmark-btn'], area: { top: 0, height: 330 } },
       { ring: ['#full-btn'], area: { top: 0, height: 330 } },
@@ -231,6 +237,7 @@ async function toWebp(p, png) {
         }
         sessionStorage.setItem('app.splashSeen', '1');
       }, lang);
+      await ctx.route('https://audio.mutasami.sa/**', (r) => r.fulfill({ contentType: 'audio/webm', headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }));
       await ctx.route('https://api.open-meteo.com/**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(sampleWeather(r.request().url())) }));
       const p = await ctx.newPage();
       await p.clock.setFixedTime(NOW);
