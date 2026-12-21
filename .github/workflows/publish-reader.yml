@@ -1,8 +1,10 @@
-# Publishes the site to GitHub Pages on every push to main:
+# Publishes the site on every push to main, to GitHub Pages and to Cloudflare (Worker "tasama", wrangler.jsonc):
 #   /        the start screen for the kiosk tablets (launcher/: welcome, language, apps menu)
 #   /quran/  the Mushaf reader (viewer/)
 # The 604 page files are not in git: they are generated here with viewer/build_pages.py.
 # One-time setup: repo Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+# Cloudflare needs the repo secret CLOUDFLARE_API_TOKEN (Account > Workers Scripts > Edit).
+# Run by hand on another branch, only the Cloudflare job runs (to test at the workers.dev address).
 
 name: Publish reader
 
@@ -44,6 +46,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -51,3 +54,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  cloudflare:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: e9522ce558516e17969140098403f575
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: Build the site (same steps as the build job)
+        run: |
+          python viewer/build_pages.py
+          rsync -a --exclude '*.py' --exclude '__pycache__/' launcher/ _site/
+          rsync -a --exclude '*.py' --exclude '__pycache__/' viewer/ _site/quran/
+
+      - name: Deploy to Cloudflare (uploads only changed files)
+        run: npx --yes wrangler@4 deploy
