@@ -5,7 +5,7 @@
 // Bump VERSION when you change which files make up the start screen.
 // ------------------------------------------------------------------
 
-const VERSION = 'v98';
+const VERSION = 'v99';
 const CACHE = `launcher-${VERSION}`;
 const FILES = [
   './', './index.html', './launcher.css', './launcher.js', './manifest.webmanifest', './theme.css', './theme.js',
@@ -36,10 +36,25 @@ const FILES = [
 // review link (review/, which forwards to quran/?review=1; without this it would get the start screen).
 const APP_FOLDERS = ['quran/', 'review/'];
 
+// Cloudflare answers "x.html" and "folder/index.html" with a redirect to "x" and "folder/". The browser
+// follows it, but refuses to show a followed-redirect answer for a page launch, so every answer is
+// copied without its redirect mark before it is stored or served.
+const clean = (res) => (res && res.redirected
+  ? res.blob().then((body) => new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }))
+  : Promise.resolve(res));
+const fetchClean = (req) => fetch(req).then(clean);
+const storeAll = (cache, urls) => Promise.all(urls.map((u) => {
+  const req = new Request(u, { cache: 'reload' });
+  return fetchClean(req).then((res) => {
+    if (!res.ok) throw new TypeError(`${req.url}: ${res.status}`);
+    return cache.put(req, res);
+  });
+}));
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(FILES.map((u) => new Request(u, { cache: 'reload' }))))
+      .then((cache) => storeAll(cache, FILES))
       .then(() => self.skipWaiting()),
   );
 });
@@ -77,7 +92,7 @@ self.addEventListener('fetch', (event) => {
 async function staleWhileRevalidate(event, req) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(req, { ignoreSearch: true });
-  const refresh = fetch(req)
+  const refresh = fetchClean(req)
     .then((res) => { if (res.ok) cache.put(req, res.clone()); return res; })
     .catch(() => null);
   event.waitUntil(refresh);
