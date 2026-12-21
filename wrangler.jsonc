@@ -1,0 +1,15 @@
+// Cloudflare Worker that serves the app (static files only, no Worker script).
+// Deployed by .github/workflows/publish-reader.yml with `wrangler deploy` from the built _site/ folder.
+// Until app.mutasami.sa is routed to it, it is reachable only at its workers.dev address.
+{
+  "name": "tasama",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./_site",
+    // Same addresses as GitHub Pages for folders (folder/ serves folder/index.html). x.html redirects
+    // to x; the service workers drop that redirect mark (clean() in launcher/sw.js and viewer/sw.js).
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
