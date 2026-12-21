@@ -11,7 +11,7 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v34';
+const SHELL_VERSION = 'v35';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
@@ -30,10 +30,25 @@ const SHELL_FILES = [
 ];
 const SHARED = ['../theme.css', '../theme.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
 
+// Cloudflare answers "x.html" and "folder/index.html" with a redirect to "x" and "folder/". The browser
+// follows it, but refuses to show a followed-redirect answer for a page launch, so every answer is
+// copied without its redirect mark before it is stored or served.
+const clean = (res) => (res && res.redirected
+  ? res.blob().then((body) => new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }))
+  : Promise.resolve(res));
+const fetchClean = (req) => fetch(req).then(clean);
+const storeAll = (cache, urls) => Promise.all(urls.map((u) => {
+  const req = new Request(u, { cache: 'reload' });
+  return fetchClean(req).then((res) => {
+    if (!res.ok) throw new TypeError(`${req.url}: ${res.status}`);
+    return cache.put(req, res);
+  });
+}));
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_FILES.map((u) => new Request(u, { cache: 'reload' }))))
+      .then((cache) => storeAll(cache, SHELL_FILES))
       .then(() => self.skipWaiting()),
   );
 });
@@ -86,7 +101,7 @@ async function cacheFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req, { ignoreSearch: true });
   if (hit) return hit;
-  const res = await fetch(req);
+  const res = await fetchClean(req);
   if (res.ok) cache.put(req, res.clone());
   return res;
 }
@@ -94,7 +109,7 @@ async function cacheFirst(req, cacheName) {
 async function staleWhileRevalidate(event, req) {
   const cache = await caches.open(SHELL_CACHE);
   const hit = await cache.match(req, { ignoreSearch: true });
-  const refresh = fetch(req)
+  const refresh = fetchClean(req)
     .then((res) => { if (res.ok) cache.put(req, res.clone()); return res; })
     .catch(() => null);
   event.waitUntil(refresh);
