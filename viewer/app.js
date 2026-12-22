@@ -367,6 +367,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 const loaded = new Map();       // page -> { host, root }
 const pending = new Map();      // page -> Promise
 
+const MARKER_LABEL_OLD_H = 44;  // px, the rak'ah labels' height in the page files (compose_page.py)
+const MARKER_LABEL_H = 58;      // px, the height the reader shows them at
+
 const PAGE_EXTRA_CSS = `
   .text * { pointer-events: none; }            /* glyphs sit above the ayah outlines: let taps through */
   .text .ayahPolygon { pointer-events: all; cursor: pointer; transition: fill-opacity .15s; }
@@ -376,6 +379,13 @@ const PAGE_EXTRA_CSS = `
   .marker-fill-standard { display: var(--standard-display, none); }
   .marker-fill-pagetheme { display: var(--pagetheme-display, none); }
   .marker-fill-ramadan, .marker-label, .night-label { display: var(--ramadan-display, none); }
+  /* Larger than the page files draw them (44 and 48 px): sized here, not in compose_page.py, so the
+     stored pages stay valid and nothing is downloaded again. The rak'ah label keeps its bottom edge
+     just above its circle and grows upwards; spaceDivisionLabels() keeps its neighbours clear. */
+  .marker-label { margin-top: ${MARKER_LABEL_OLD_H - MARKER_LABEL_H}px; }
+  .marker-label img { height: ${MARKER_LABEL_H}px; }
+  .night-label { top: 110px; }
+  .night-label img { height: 64px; }
   /* Thematic colouring: the tinted layer under the text; --theme-display from its menu switch. */
   .text svg.theme-layer { display: var(--theme-display, block); }
   /* Dark pages (style.css sets these on .page-host in dark mode; unset, the page keeps its own colours):
@@ -406,8 +416,32 @@ const PAGE_EXTRA_CSS = `
   :host(.fill) .page-header.juz { left: 165px; }
   :host(.fill) .page-header.surah { right: 165px; }
   :host(.fill) .pagenum img { height: 56px; }
+  :host(.fill) .night-label { top: 90px; }
+  :host(.fill) .night-label img { height: 80px; }
   :host, svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 `;
+
+// compose_page.py leaves LABEL_GAP between a juz/hizb label and a rak'ah label on the same line, at the
+// rak'ah label's old size. Move the juz/hizb label aside by what the larger one takes up.
+const LABEL_GAP = 10;
+async function spaceDivisionLabels(root) {
+  const read = async (el, h) => {
+    const img = el.querySelector('img');
+    await img.decode();
+    const half = img.naturalWidth * h / img.naturalHeight / 2;
+    return { el, half, h, x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+  };
+  const all = (sel, h) => Promise.all([...root.querySelectorAll(sel)].map((el) => read(el, h)));
+  const [marks, divisions] = await Promise.all([all('.marker-label', MARKER_LABEL_H), all('.division-label', 46)]);
+  for (const d of divisions) {
+    for (const m of marks) {
+      const top = m.y + MARKER_LABEL_OLD_H - m.h;
+      if (d.y >= top + m.h || d.y + d.h <= top) continue;
+      const short = m.half + d.half + LABEL_GAP - Math.abs(d.x - m.x);
+      if (short > 0) d.el.style.left = `${d.x + (d.x < m.x ? -short : short)}px`;
+    }
+  }
+}
 
 function loadPageContent(p) {
   if (loaded.has(p)) return Promise.resolve();
@@ -431,6 +465,7 @@ function loadPageContent(p) {
       loaded.set(p, { host, root });
       bindSvgInteractions(root, p);
       fitPage(p);
+      spaceDivisionLabels(root).catch(() => { /* a label image failed: leave the labels where they are */ });
     })
     .catch(() => {
       slot.innerHTML = navigator.onLine
