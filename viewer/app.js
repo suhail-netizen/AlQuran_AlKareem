@@ -198,13 +198,34 @@ function onPageChange() {
   saveLastPage(currentPage);
   refreshBookmarkButton();
 
-  // Load visible pages and neighbours, release the rest to keep memory in check.
-  const lo = pages[0] - (spread ? 2 : 1);
-  const hi = pages[pages.length - 1] + (spread ? 2 : 1);
-  for (let p = lo; p <= hi; p++) if (p >= 1 && p <= TOTAL_PAGES) loadPageContent(p);
-  for (const p of [...loaded.keys()]) {
-    if (p < pages[0] - KEEP_LOADED || p > pages[0] + KEEP_LOADED + 1) unloadPage(p);
-  }
+  // The visible pages and their neighbours are needed now. In ordinary reading they are already there, because
+  // prepareAhead() built them after the last turn, so nothing heavy runs while the page is moving.
+  const step = spread ? 2 : 1;
+  loadRange(pages[0] - step, pages[pages.length - 1] + step);
+  prepareAhead();
+}
+
+function loadRange(lo, hi) {
+  for (let p = Math.max(1, lo); p <= Math.min(TOTAL_PAGES, hi); p++) loadPageContent(p);
+}
+
+// Building a page (about 500 KB of outlines) takes long enough on a tablet to make a turn stutter. So once the
+// page has come to rest, load one step further each way, one page at a time, and release the far ones.
+const REST_MS = 250;
+let aheadTimer = null;
+let fingerDown = false;
+function prepareAhead(wait = REST_MS) {
+  clearTimeout(aheadTimer);
+  aheadTimer = setTimeout(async () => {
+    if (fingerDown || swiper.animating) return prepareAhead();
+    const pages = visiblePages(), last = pages[pages.length - 1], step = spread ? 2 : 1;
+    const far = [...loaded.keys()].find((p) => p < pages[0] - KEEP_LOADED || p > pages[0] + KEEP_LOADED + 1);
+    const next = [];
+    for (let d = step + 1; d <= step * 2; d++) next.push(last + d, pages[0] - d);
+    const p = next.find((n) => n >= 1 && n <= TOTAL_PAGES && !loaded.has(n) && !pending.has(n) && !failed.has(n));
+    if (p) await loadPageContent(p); else if (far) unloadPage(far); else return;
+    prepareAhead(50);
+  }, wait);
 }
 
 function applyLayout() {
@@ -323,6 +344,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   goToPage(startPage);
 
+  // prepareAhead() waits while a finger is on the screen. (Not Swiper's touchEnd: it can be missing after a cancelled touch.)
+  $('reader').addEventListener('touchstart', () => { fingerDown = true; }, { passive: true, capture: true });
+  ['touchend', 'touchcancel'].forEach((ev) => window.addEventListener(ev, (e) => { fingerDown = e.touches.length > 0; }, { passive: true, capture: true }));
+
   new ResizeObserver(() => applyLayout()).observe($('reader'));
   window.addEventListener('resize', () => applyLayout());
 
@@ -367,6 +392,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ------------------------------------------------------------------
 const loaded = new Map();       // page -> { host, root }
 const pending = new Map();      // page -> Promise
+const failed = new Set();       // pages that did not load: prepareAhead() leaves them until they are turned to
 
 const MARKER_LABEL_OLD_H = 44;  // px, the rak'ah labels' height in the page files (compose_page.py)
 const MARKER_LABEL_H = 58;      // px, the height the reader shows them at
@@ -447,6 +473,7 @@ async function spaceDivisionLabels(root) {
 function loadPageContent(p) {
   if (loaded.has(p)) return Promise.resolve();
   if (pending.has(p)) return pending.get(p);
+  failed.delete(p);
 
   const slot = $(`page-slot-${p}`);
   slot.innerHTML = `<div class="page-loading">${tx(`جارٍ تحميل صفحة ${ar(p)}…`, `Loading page ${p}…`)}</div>`;
@@ -469,6 +496,7 @@ function loadPageContent(p) {
       spaceDivisionLabels(root).catch(() => { /* a label image failed: leave the labels where they are */ });
     })
     .catch(() => {
+      failed.add(p);
       slot.innerHTML = navigator.onLine
         ? `<div class="page-loading">${tx(`تعذّر تحميل صفحة ${ar(p)}`, `Could not load page ${p}`)}</div>`
         : `<div class="page-loading">${tx(`صفحة ${ar(p)} غير محفوظة للقراءة دون اتصال`, `Page ${p} is not saved for offline reading`)}</div>`;
