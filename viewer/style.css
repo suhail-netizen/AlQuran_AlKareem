@@ -43,7 +43,7 @@
   touch-action: manipulation;
 }
 
-html, body { height: 100%; }
+html, body { height: 100%; overscroll-behavior: none; }   /* a swipe never pulls to refresh or goes back */
 
 body {
   background-color: var(--bg);

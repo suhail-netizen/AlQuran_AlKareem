@@ -679,6 +679,23 @@ $('set-delete-yes').addEventListener('click', deleteMyData);
 window.addEventListener('themechange', showTheme);
 $('email-lang').addEventListener('click', toggleLang);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
+// The Quran reader was left by Android's Back gesture (a page turn begun at the screen's edge), not by its
+// Home button: reopen it at the page being read (viewer/app.js, setupBackGuard).
+window.addEventListener('pageshow', (e) => {
+  let away = false;
+  try { away = sessionStorage.getItem('quran.backAway') === '1'; sessionStorage.removeItem('quran.backAway'); } catch (err) { /* ignore */ }
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (away && (e.persisted || (nav && nav.type === 'back_forward'))) { location.href = 'quran/'; return; }
+  // Or the reader crashed while being read and the kiosk browser reloaded the Start URL: reopen it, but not
+  // twice within RECOVER_GAP_MS, so a page that keeps crashing can't trap the tablet in a loop.
+  const RECOVER_MS = 60000, RECOVER_GAP_MS = 120000;
+  const openAt = Number(store.get('quran.openAt')) || 0, last = Number(store.get('quran.recoveredAt')) || 0;
+  store.set('quran.openAt', '');
+  if (openAt && Date.now() - openAt < RECOVER_MS && Date.now() - last > RECOVER_GAP_MS) {
+    store.set('quran.recoveredAt', String(Date.now()));
+    location.href = 'quran/';
+  }
+});
 window.addEventListener('pageshow', (e) => {
   // Coming back with the browser's back/forward cache: drop the "opening" look on the tile.
   if (e.persisted) document.querySelectorAll('.app-tile.opening').forEach((t) => t.classList.remove('opening'));
