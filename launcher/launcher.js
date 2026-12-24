@@ -679,6 +679,14 @@ $('set-delete-yes').addEventListener('click', deleteMyData);
 window.addEventListener('themechange', showTheme);
 $('email-lang').addEventListener('click', toggleLang);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
+// The Quran reader was left by Android's Back gesture (a page turn begun at the screen's edge), not by its
+// Home button: reopen it at the page being read (viewer/app.js, setupBackGuard).
+window.addEventListener('pageshow', (e) => {
+  let away = false;
+  try { away = sessionStorage.getItem('quran.backAway') === '1'; sessionStorage.removeItem('quran.backAway'); } catch (err) { /* ignore */ }
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (away && (e.persisted || (nav && nav.type === 'back_forward'))) location.href = 'quran/';
+});
 window.addEventListener('pageshow', (e) => {
   // Coming back with the browser's back/forward cache: drop the "opening" look on the tile.
   if (e.persisted) document.querySelectorAll('.app-tile.opening').forEach((t) => t.classList.remove('opening'));

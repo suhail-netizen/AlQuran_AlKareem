@@ -194,7 +194,7 @@ function onPageChange() {
   $('page-num').textContent = `${tx('صفحة', 'Page')} ${pages.map(num).join('–')}`;
   $('page-slider').value = currentPage;
   document.title = `${lbl.surah} – ${tx('صفحة', 'Page')} ${num(currentPage)}`;
-  history.replaceState(null, '', `#page=${currentPage}`);
+  history.replaceState(history.state, '', `#page=${currentPage}`);   // keep setupBackGuard's mark
   saveLastPage(currentPage);
   refreshBookmarkButton();
 
@@ -346,6 +346,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupTafsirSheet();
   setupIdle();
   setupFullScreen();
+  setupBackGuard();
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', EN ? 'ar' : 'en'); } catch (e) { /* ignore */ }
     // Drop ?lang= so it doesn't undo the switch; the page number is kept in the #hash.
@@ -353,7 +354,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   if (FROM_LAUNCHER) {
     $('home-btn').hidden = false;
-    $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+    $('home-btn').addEventListener('click', goHome);
   }
   window.addEventListener('hashchange', () => {
     const p = parseInt((location.hash.match(/page=(\d+)/) || [])[1], 10);
@@ -1345,4 +1346,64 @@ function setupFullScreen() {
   // Reopen the way the reader was left. The browser's own full screen needs a tap first, so only
   // the app bars are hidden here (Fully Kiosk already fills the screen).
   if (setting('quran.fullscreen') === '1') setFullScreen(true, false);
+}
+
+// ------------------------------------------------------------------
+// 11. The Back gesture
+// ------------------------------------------------------------------
+// On tablets with gesture navigation (the Teclast), a swipe that starts at a side edge of the screen is
+// Android's Back, not a page turn, so turning pages kept dropping the reader onto the start screen.
+// The reader therefore keeps a spare history entry on top of its own. Back lands on the reader's own
+// entry (nothing reloads) and is answered here: it closes whatever is open, or turns the page the way
+// the finger was going. The Home button is the way out; off the kiosk, a Back that follows no touch on
+// the page (a Back button) still goes to the menu.
+// A browser may skip the spare entry and leave anyway: pagehide leaves a note in sessionStorage
+// ('quran.backAway') and ../launcher.js then reopens the reader at the same page.
+const BACK_TOUCH_MS = 1500;     // a Back this soon after a touch on the page came from a swipe
+const BACK_EDGE = 60;           // CSS px from a side edge where Android's Back gesture can start
+let lastTouch = null;           // { x, at, slide }: where the last touch on the page began
+
+const goHome = () => { location.href = '../#menu'; };
+const justTouched = () => !!lastTouch && Date.now() - lastTouch.at < BACK_TOUCH_MS;
+
+function closeTopPanel() {
+  if (window.Help && Help.isOpen()) Help.close();
+  else if (!$('chooser').hidden) $('ch-cancel').click();
+  else if ($('search-panel').classList.contains('open')) $('search-close').click();
+  else if (drawerOpen()) closeDrawer();
+  else if (selected) closeSheet();
+  else return false;
+  return true;
+}
+
+function setupBackGuard() {
+  if (!FROM_LAUNCHER) return;
+  const here = () => `#page=${currentPage}`;
+  const arm = () => history.pushState({ reader: 'spare' }, '', here());
+  if (!(history.state && history.state.reader === 'spare')) {
+    history.replaceState({ reader: 'own' }, '', here());
+    arm();
+  }
+  $('reader').addEventListener('touchstart', (e) => {
+    lastTouch = { x: e.touches[0].clientX, at: Date.now(), slide: swiper.activeIndex };
+  }, { passive: true, capture: true });
+
+  window.addEventListener('popstate', (e) => {
+    if (!(e.state && e.state.reader === 'own')) return;
+    const touch = justTouched() ? lastTouch : null;
+    arm();                      // also puts the current page back in the address
+    if (closeTopPanel()) return;
+    if (!touch) {
+      if (KIOSK) toast(tx('للخروج اضغط «الرئيسية»', 'To leave, tap Home')); else goHome();
+      return;
+    }
+    lastTouch = null;
+    if (swiper.activeIndex !== touch.slide) return;      // the swipe had already turned the page
+    if (touch.x <= BACK_EDGE) swiper.slideNext();        // from the left edge: next page, as any swipe to the right
+    else if (touch.x >= window.innerWidth - BACK_EDGE) swiper.slidePrev();
+  });
+
+  window.addEventListener('pagehide', () => {
+    try { if (KIOSK || justTouched()) sessionStorage.setItem('quran.backAway', '1'); } catch (e) { /* ignore */ }
+  });
 }
