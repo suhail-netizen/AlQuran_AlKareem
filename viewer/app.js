@@ -1351,8 +1351,8 @@ function setupFullScreen() {
 // ------------------------------------------------------------------
 // 11. The Back gesture
 // ------------------------------------------------------------------
-// On tablets with gesture navigation (the Teclast), a swipe that starts at a side edge of the screen is
-// Android's Back, not a page turn, so turning pages kept dropping the reader onto the start screen.
+// On tablets with gesture navigation, a swipe that starts at a side edge of the screen is Android's Back, and a
+// kiosk browser can be set to go back on any sideways swipe. Either one drops the reader onto the start screen.
 // The reader therefore keeps a spare history entry on top of its own. Back lands on the reader's own
 // entry (nothing reloads) and is answered here: it closes whatever is open, or turns the page the way
 // the finger was going. The Home button is the way out; off the kiosk, a Back that follows no touch on
@@ -1403,7 +1403,15 @@ function setupBackGuard() {
     else if (touch.x >= window.innerWidth - BACK_EDGE) swiper.slidePrev();
   });
 
+  // While the reader is open it stamps 'quran.openAt' at every touch and removes it on leaving. A stamp still there
+  // when the start screen loads means the page crashed and the kiosk browser went back to its Start URL.
+  const stamp = () => { try { localStorage.setItem('quran.openAt', String(Date.now())); } catch (e) { /* ignore */ } };
+  stamp();
+  document.addEventListener('pointerdown', stamp, { passive: true, capture: true });
+  window.addEventListener('pageshow', stamp);
+
   window.addEventListener('pagehide', () => {
+    try { localStorage.removeItem('quran.openAt'); } catch (e) { /* ignore */ }
     try { if (KIOSK || justTouched()) sessionStorage.setItem('quran.backAway', '1'); } catch (e) { /* ignore */ }
   });
 }
