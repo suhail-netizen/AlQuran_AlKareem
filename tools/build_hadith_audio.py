@@ -33,11 +33,10 @@ SPOKEN = ROOT / 'source_data/hadith/nawawi-spoken.json'
 MANIFEST = ROOT / 'launcher/hadith/data/audio.json'
 API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
 TTS = 'gemini-3.8-flash-tts'
-STYLE = ('Read this Arabic hadith aloud exactly as vocalised, in formal classical Arabic (fusha), clear and dignified, '
-         'at the natural flowing pace of a teacher reading a hadith to students. No singing or melody. Join the words '
-         'of each phrase without gaps, and pause only at punctuation marks. A word before a punctuation mark is '
-         'written in pausal form: stop on its consonant with sukun, with no vowel and no tanween n after it. '
-         'Read only the text:\n\n')
+# In Arabic on purpose: with English instructions, or the lighter "flash-lite" model, the voice had a foreign accent.
+STYLE = ('اقرأ هذا الحديث الشريف بصوت شيخ عربي من أهل الحجاز، بالعربية الفصحى الخالصة ومخارج حروف عربية صحيحة، '
+         'مع تفخيم الحروف المفخمة وتحقيق العين والحاء والقاف والضاد، دون أي لكنة أجنبية ودون تلحين، بسرعة طبيعية '
+         'متصلة. قف بالسكون عند علامات الترقيم فقط. اقرأ النص وحده كما هو مشكول:\n\n')
 HEAR = ('Transcribe this Arabic audio exactly as heard, with full diacritics for every vowel actually pronounced, '
         'including case endings. Where the speaker stops on a word, listen closely to its end: write sukun if no vowel '
         'is heard, the vowel if one is heard, and tanween only if the n is heard. Do not correct the speaker '
