@@ -33,11 +33,14 @@ SPOKEN = ROOT / 'source_data/hadith/nawawi-spoken.json'
 MANIFEST = ROOT / 'launcher/hadith/data/audio.json'
 API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
 TTS = 'gemini-3.8-flash-tts'
-STYLE = ('Read this Arabic hadith aloud exactly as vocalised, in formal classical Arabic (fusha) with full case '
-         'endings, calm, clear, unhurried and dignified, like a teacher reading a hadith text to students. '
-         'No singing or melody. Pause at commas. Read only the text:\n\n')
+STYLE = ('Read this Arabic hadith aloud exactly as vocalised, in formal classical Arabic (fusha), clear and dignified, '
+         'at the natural flowing pace of a teacher reading a hadith to students. No singing or melody. Join the words '
+         'of each phrase without gaps, and pause only at punctuation marks. A word before a punctuation mark is '
+         'written in pausal form: stop on its consonant with sukun, with no vowel and no tanween n after it. '
+         'Read only the text:\n\n')
 HEAR = ('Transcribe this Arabic audio exactly as heard, with full diacritics for every vowel actually pronounced, '
-        'including case endings; write sukun where the speaker stops without a vowel. Do not correct the speaker '
+        'including case endings. Where the speaker stops on a word, listen closely to its end: write sukun if no vowel '
+        'is heard, the vowel if one is heard, and tanween only if the n is heard. Do not correct the speaker '
         'toward any known text. Output only the transcription.')
 MARKS = '\u064b-\u0652\u0670'
 
@@ -64,10 +67,10 @@ def call(model, body, tries=4):
     raise Quota(f'{model}: no answer after {tries} tries')
 
 
-def record(h, voice, out):
+def record(h, voice, out, tts):
     wav, webm = out / 'wav' / f'{h["n"]:03}.wav', out / f'{h["n"]:03}.webm'
     if not wav.exists():
-        parts = call(TTS, {'contents': [{'parts': [{'text': STYLE + h['text']}]}],
+        parts = call(tts, {'contents': [{'parts': [{'text': STYLE + h['text']}]}],
                            'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {
                                'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}})
         raw = base64.b64decode(parts[0]['inlineData']['data'])
@@ -93,7 +96,7 @@ def words(t):
 
 
 def bare(w):
-    return re.sub(f'[{MARKS}]', '', w).translate(str.maketrans('أإآى', 'اااي'))
+    return re.sub(f'[{MARKS}]', '', w).translate(str.maketrans('أإآىة', 'ااايه'))
 
 
 def sound(w):
@@ -102,7 +105,7 @@ def sound(w):
     w = re.sub('\u064e(\u0651?)(?=[اى](?![\u064b-\u0652]))', r'\1', w)
     w = re.sub('\u0650(\u0651?)(?=ي(?![\u064b-\u0652]))', r'\1', w)
     w = re.sub('\u064f(\u0651?)(?=و(?![\u064b-\u0652]))', r'\1', w)
-    return w.replace('إِ', 'إ').replace('ًا', 'اً').replace('ًى', 'ىً').replace('\u0652', '')
+    return w.replace('ة', 'ه').replace('إِ', 'إ').replace('ًا', 'اً').replace('ًى', 'ىً').replace('\u0652', '')
 
 
 def compare(text, heard):
@@ -141,6 +144,7 @@ def main():
     ap.add_argument('step', choices=['record', 'check', 'approve'])
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--voice', default='Iapetus')
+    ap.add_argument('--tts', default=TTS, help='the model that reads')
     ap.add_argument('--model', default='gemini-3.5-flash', help='the model that listens in "check"')
     ap.add_argument('--only', type=numbers)
     ap.add_argument('--numbers', type=numbers)
@@ -163,7 +167,7 @@ def main():
             if a.step == 'record':
                 if f.exists():
                     continue
-                record(h, a.voice, a.out)
+                record(h, a.voice, a.out, a.tts)
                 s = seconds(f)
                 print(h['n'], f'{s:.0f} s, {len(h["text"].split()) / s * 60:.0f} words a minute', flush=True)
             elif f.exists() and str(h['n']) not in done:

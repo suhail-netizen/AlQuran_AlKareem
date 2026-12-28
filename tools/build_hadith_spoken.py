@@ -8,6 +8,8 @@ Reads launcher/hadith/data/nawawi.json and writes source_data/hadith/nawawi-spok
 vowel, but the source leaves some off («كُنْت») and has a few typos, so the spoken text:
   - writes ﷺ and (رضي الله عنه) out in full, and drops quotation marks and brackets;
   - joins a word ending in sukun to a following hamzat wasl (عَنْ النَّبِيِّ -> عَنِ النَّبِيِّ);
+  - stops the way a reader does (الوقف): before a punctuation mark the last vowel becomes sukun, tanween
+    fath becomes a long a with no n (طَيِّبًا -> طَيِّبَا), and ة becomes هْ (Suhail, Dec 28 2026);
   - completes the endings and corrects the typos listed in FIX, hadith by hadith.
 Only the hadith text is read, not the note on who reported it. The consonants must stay the source's,
 apart from LETTERS; the script stops if anything else differs. A scholar reviews the result.
@@ -77,10 +79,25 @@ FIX = {
 LETTERS = {20: ('ابن مسعود', 'أبي مسعود'), 43: ('ﷺ قال', 'ﷺ')}
 
 
+def pausal(w):
+    """The word as it is read when the reader stops on it."""
+    if re.search('ة[\u064b-\u0652]*$', w):
+        return re.sub('ة[\u064b-\u0652]*$', 'هْ', w)
+    if re.search('[اى]$', w) and '\u064b' in w[-3:]:                        # tanween fath: a long a, no n
+        return w[:-3] + w[-3:].replace('\u064b', '\u064e')
+    return re.sub('[\u064b-\u0650\u0652]+(\u0651?)$', '\\1\u0652', w)
+
+
+def stops(t):
+    # «قالَ: قالَ», «وَقِيلَ: أَبِي» and «أَوْ: تَمْلَأُ» are read on without a stop.
+    t = re.sub(nfc('(قالَ|وَقِيلَ|أَوْ|قالَتْ):(?= (?:قالَ|أَبِي|تَمْلَأُ|سَمِعْتُ|قُلْتُ|أَخَذَ|حَدَّثَنا|وَعَظَنا|كُنْتُ|جاءَ|أَتَيْتُ|أَتَى))'), r'\1', t)
+    return re.sub(f'([\u0621-\u064a{MARKS}]+)(?=[،؛:.؟!])', lambda m: pausal(m.group(1)), t)
+
+
 def skeleton(t):
     """The consonants alone, with the honorifics left out."""
     t = re.sub(f'[{MARKS}\u0640]', '', nfc(t))
-    t = t.replace('صلى الله عليه وسلم', 'ﷺ')
+    t = t.replace('صلى الله عليه وسلم', 'ﷺ').replace('ة', 'ه')
     return re.sub(r'[^\u0621-\u064aﷺ]+', ' ', t).strip()
 
 
@@ -118,7 +135,7 @@ def spoken(n, source):
     t = re.sub(r'،+\s*([،؛:.])', r'\1', t)
     t = re.sub(r'\s+', ' ', t).strip()
     t = re.sub(f'([\u0621-\u064a][\u0621-\u0652\u0670]*)\u0652(\\s+)(?=(ا[\u0621-\u064a]+))', wasl, t)
-    return nfc(t if re.search('[.؟!]$', t) else t + '.')
+    return nfc(stops(nfc(t if re.search('[.؟!]$', t) else t + '.')))
 
 
 def main():
