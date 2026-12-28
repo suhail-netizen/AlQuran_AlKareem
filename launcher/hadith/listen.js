@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Listen: a computer voice reads the hadith aloud, for people who find classical Arabic hard to read
-// (Suhail, Dec 28 2026). Only hadith listed in data/audio.json get the button, and a hadith is listed
-// only after a scholar has listened to its recording and approved it.
+// (Suhail, Dec 28 2026). Only hadith listed in data/audio.json get the button. An-Nawawi's Forty went live
+// on Suhail's word before a scholar's review, so the bar says «under review»: change T.voice once it is done.
 //  - data/audio.json: { "<section>": { "v": "<folder>", "n": [1, 2, ...] } }
 //  - Audio: https://audio.mutasami.sa/hadith/<folder>/NNN.webm (Opus, made by tools/build_hadith_audio.py).
 //    A changed recording goes in a new folder, since the files are cached for good.
@@ -17,8 +17,8 @@ window.HadithListen = (() => {
   const EN = get('app.lang') === 'en';
   const KIOSK = get('app.kiosk') === '1';
   const T = EN
-    ? { play: 'Listen', pause: 'Pause', resume: 'Continue', wait: 'Loading…', voice: 'Computer voice', err: 'Could not load the audio, please try again.', off: 'This hadith is not saved on the device; it needs the internet.' }
-    : { play: 'استمع', pause: 'إيقاف مؤقت', resume: 'متابعة', wait: 'جارٍ التحميل…', voice: 'صوت آلي', err: 'تعذّر تحميل الصوت، حاول مرة أخرى.', off: 'هذا الحديث غير محفوظ على الجهاز، ويحتاج إلى اتصال بالإنترنت.' };
+    ? { play: 'Listen', pause: 'Pause', resume: 'Continue', wait: 'Loading…', voice: 'Computer voice, under review', err: 'Could not load the audio, please try again.', off: 'This hadith is not saved on the device; it needs the internet.' }
+    : { play: 'استمع', pause: 'إيقاف مؤقت', resume: 'متابعة', wait: 'جارٍ التحميل…', voice: 'صوت آلي قيد المراجعة', err: 'تعذّر تحميل الصوت، حاول مرة أخرى.', off: 'هذا الحديث غير محفوظ على الجهاز، ويحتاج إلى اتصال بالإنترنت.' };
   const BASE = (() => {
     try {
       const q = new URLSearchParams(location.search).get('audiobase');

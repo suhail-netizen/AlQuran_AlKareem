@@ -10,8 +10,7 @@ record   reads source_data/hadith/nawawi-spoken.json with Google Gemini TTS into
          so a run stopped by the free tier's daily limit goes on where it stopped.
 check    has another Gemini model write down what it hears and compares it with the text, word by word, into
          <dir>/check.json. It can miss a wrong vowel, since it knows these texts: it does not replace the scholar.
-approve  writes launcher/hadith/data/audio.json with the numbers the scholar approved; only those get the
-         button. Upload the .webm files to the R2 bucket tasama-audio as hadith/<folder>/NNN.webm first.
+approve  writes launcher/hadith/data/audio.json with the approved numbers; only those get the button. Upload the .webm files to the R2 bucket tasama-audio as hadith/<folder>/NNN.webm first.
 <dir>'s name is the folder on the server (e.g. nawawi-iapetus-1); use a new one for changed recordings.
 """
 import argparse
