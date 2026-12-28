@@ -120,6 +120,20 @@ button { font: inherit; color: inherit; }
 }
 .about b { color: var(--title); }
 .intro .count { margin-top: 12px; }
+/* Listen (listen.js): the computer voice's button, progress line and label under the hadith */
+.listen {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  padding: 0 clamp(16px, 3.4vw, 28px) clamp(14px, 3vw, 20px);
+}
+.listen-btn { display: inline-flex; align-items: center; gap: 8px; }
+.listen-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.listen .i-pause, .listen[data-state="pause"] .i-play { display: none; }
+.listen[data-state="pause"] .i-pause { display: inline; }
+.listen-track { flex: 1 1 80px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.listen-line { display: block; width: 0; height: 100%; background: var(--gold); }
+.listen-voice, .listen-msg { color: var(--muted); font-size: 0.85rem; }
+.listen-msg { flex-basis: 100%; }
+.listen-msg:empty { display: none; }
 /* English: a Translation button under each hadith, opening the translation below it */
 .tr-bar { padding: 0 clamp(16px, 3.4vw, 28px) clamp(14px, 3vw, 20px); display: flex; justify-content: center; }
 .tr-btn {
