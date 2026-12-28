@@ -377,11 +377,12 @@ function deleteMyData() {
   } catch (e) { /* ignore */ }
   session = null;
   flushOutbox();
-  // Recitations saved in the Quran reader (quran/recite.js keeps them in "quran-audio-<reciter>").
+  // Recitations saved in the Quran reader (quran/recite.js, "quran-audio-<reciter>") and the Hadith app's
+  // audio (hadith/listen.js, "hadith-audio").
   const restart = () => location.replace('./');     // start again: welcome, language, sign-up
   try {
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('quran-audio-')).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('quran-audio-') || k === 'hadith-audio').map((k) => caches.delete(k))))
       .then(restart, restart);
   } catch (e) { restart(); }
 }

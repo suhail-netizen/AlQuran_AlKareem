@@ -209,7 +209,7 @@
     }));
     const cards = $('cards');
     const scrollTo = (e) => { if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    const drawCards = (hs) => { cards.replaceChildren(...hs.map(card)); };
+    const drawCards = (hs) => { cards.replaceChildren(...hs.map((h) => card(h, sec.id))); };
     const drawAll = () => { status.textContent = ''; drawCards(list); };
     const bookOf = (n) => data.books.findIndex((b) => n >= b.from && n <= b.to);
     // بلوغ المرام prints its own numbers ("label": "189–190" for two in one, "203 (أ)" for the editor's
@@ -272,7 +272,7 @@
     } else drawAll();
   }
 
-  function card(h) {
+  function card(h, secId) {
     const c = el('article', 'card hadith');
     c.id = `h${h.n}`;
     const head = el('header', 'h-head');
@@ -303,6 +303,8 @@
       else body.append(...matn(p));
     });
     c.append(head, body);
+    const listen = HadithListen.bar(secId, h.n);      // only where a recording has been approved (listen.js)
+    if (listen) c.append(listen);
     // English: the hadith stays in Arabic, with a button under it that opens the translation.
     if (lang === 'en' && h.en) c.append(...translation(h.en));
     return c;
@@ -542,9 +544,9 @@
     put('hadith.section', sec.id);
     document.querySelectorAll('.sec-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === sec.id)));
     if (sec.enc) { openEnc(); return; }
-    Promise.all([fetch(sec.file), enLoad])
+    Promise.all([fetch(sec.file), enLoad, HadithListen.ready])
       .then(([r]) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { render(sec, d); $('content').scrollTop = 0; })
+      .then((d) => { render(sec, d); $('content').scrollTop = 0; HadithListen.save(sec.id); })
       .catch(() => { $('cards').replaceChildren(el('p', 'load-err', T.err)); });
   }
 
@@ -567,7 +569,7 @@
   if (IDLE_MIN > 0) {
     let idle = null;
     const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
-    ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((ev) => document.addEventListener(ev, reset, { passive: true, capture: true }));
+    ['pointerdown', 'keydown', 'wheel', 'scroll', 'hadith-listening'].forEach((ev) => document.addEventListener(ev, reset, { passive: true, capture: true }));
     reset();
   }
 })();
