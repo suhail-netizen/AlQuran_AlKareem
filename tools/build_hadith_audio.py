@@ -33,11 +33,11 @@ SPOKEN = ROOT / 'source_data/hadith/nawawi-spoken.json'
 MANIFEST = ROOT / 'launcher/hadith/data/audio.json'
 API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
 TTS = 'gemini-3.8-flash-tts'
-# In Arabic on purpose: with English instructions, or the lighter "flash-lite" model, the voice had a foreign accent.
-STYLE = ('اقرأ هذا الحديث الشريف بصوت شيخ عربي من أهل الحجاز، بالعربية الفصحى الخالصة ومخارج حروف عربية صحيحة، '
-         'مع تفخيم الحروف المفخمة وتحقيق العين والحاء والقاف والضاد، دون أي لكنة أجنبية ودون تلحين، بسرعة طبيعية '
-         'متصلة. قف بالسكون عند علامات الترقيم فقط. اقرأ النص وحده كما هو مشكول:\n\n')
-HEAR = ('Transcribe this Arabic audio exactly as heard, with full diacritics for every vowel actually pronounced, '
+# Gemini 3.8 TTS reads everything in "text" aloud, instructions included: only the hadith may go there.
+# How to read it goes in speech_metadata.style, kept short.
+STYLE = 'calm, clear and dignified, like a teacher reading a hadith to students; no melody'
+HEAR = ('Transcribe this whole audio from its first second exactly as heard, including anything '
+        'said before the hadith, with full diacritics for every vowel actually pronounced, '
         'including case endings. Where the speaker stops on a word, listen closely to its end: write sukun if no vowel '
         'is heard, the vowel if one is heard, and tanween only if the n is heard. Do not correct the speaker '
         'toward any known text. Output only the transcription.')
@@ -69,7 +69,7 @@ def call(model, body, tries=4):
 def record(h, voice, out, tts):
     wav, webm = out / 'wav' / f'{h["n"]:03}.wav', out / f'{h["n"]:03}.webm'
     if not wav.exists():
-        parts = call(tts, {'contents': [{'parts': [{'text': STYLE + h['text']}]}],
+        parts = call(tts, {'contents': [{'role': 'user', 'parts': [{'text': h['text'], 'speech_metadata': {'style': STYLE}}]}],
                            'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {
                                'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}})
         raw = base64.b64decode(parts[0]['inlineData']['data'])
