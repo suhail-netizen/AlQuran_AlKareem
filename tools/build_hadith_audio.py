@@ -5,7 +5,9 @@
     GEMINI_API_KEY=... python3 tools/build_hadith_audio.py check --out <dir> [--only 1,2]
     python3 tools/build_hadith_audio.py approve --out <dir> --numbers 1-50
 
-record   reads source_data/hadith/nawawi-spoken.json with Google Gemini TTS into <dir>/wav/NNN.wav and
+Each step takes --section (nawawi when left out, or umdah).
+
+record   reads source_data/hadith/<section>-spoken.json with Google Gemini TTS into <dir>/wav/NNN.wav and
          <dir>/NNN.webm (Opus 24 kbps mono, silence trimmed, even loudness). Files already there are kept,
          so a run stopped by the free tier's daily limit goes on where it stopped.
 check    has another Gemini model write down what it hears and compares it with the text, word by word, into
@@ -26,10 +28,11 @@ import unicodedata
 import urllib.error
 import urllib.request
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SPOKEN = ROOT / 'source_data/hadith/nawawi-spoken.json'
+SPOKEN = ROOT / 'source_data/hadith'
 MANIFEST = ROOT / 'launcher/hadith/data/audio.json'
 API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
 TTS = 'gemini-3.8-flash-tts'
@@ -70,7 +73,7 @@ def openrouter(tts, voice, text):
     """The same Google model paid through OpenRouter (no daily limit): raw 24 kHz mono PCM."""
     # The cloud environment puts the real key in the header; elsewhere set OPENROUTER_API_KEY.
     body = {'model': f'google/{tts}', 'input': text, 'voice': voice, 'response_format': 'pcm'}
-    for k in range(4):
+    for k in range(8):
         req = urllib.request.Request('https://openrouter.ai/api/v1/audio/speech', json.dumps(body).encode(), {
             'Authorization': 'Bearer ' + os.environ.get('OPENROUTER_API_KEY', 'dummy'), 'Content-Type': 'application/json'})
         try:
@@ -84,7 +87,7 @@ def openrouter(tts, voice, text):
                 raise SystemExit(f'{e.code} {msg[:400]}')
         except (TimeoutError, urllib.error.URLError):
             pass
-        time.sleep(5 * (k + 1))
+        time.sleep(min(5 * 2 ** k, 40))
     raise Quota(f'{tts} through OpenRouter: no answer')
 
 
@@ -177,6 +180,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('step', choices=['record', 'check', 'approve'])
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--section', default='nawawi', choices=['nawawi', 'umdah'])
+    ap.add_argument('--jobs', type=int, default=1, help='recordings made at the same time')
     ap.add_argument('--voice', default='Iapetus')
     ap.add_argument('--tts', default=TTS, help='the model that reads')
     ap.add_argument('--via', choices=['google', 'openrouter'], default='google', help='who is paid for the reading')
@@ -184,28 +189,39 @@ def main():
     ap.add_argument('--only', type=numbers)
     ap.add_argument('--numbers', type=numbers)
     a = ap.parse_args()
-    hs = [h for h in json.loads(SPOKEN.read_text(encoding='utf-8')) if not a.only or h['n'] in a.only]
+    hs = [h for h in json.loads((SPOKEN / f'{a.section}-spoken.json').read_text(encoding='utf-8')) if not a.only or h['n'] in a.only]
     (a.out / 'wav').mkdir(parents=True, exist_ok=True)
     if a.step == 'approve':
         missing = [n for n in a.numbers or [] if not (a.out / f'{n:03}.webm').exists()]
         if missing or not a.numbers:
             raise SystemExit(f'no recording for: {missing}')
         m = json.loads(MANIFEST.read_text(encoding='utf-8'))
-        m['nawawi'] = {'v': a.out.name, 'n': sorted(a.numbers)}
+        m[a.section] = {'v': a.out.name, 'n': sorted(a.numbers)}
         MANIFEST.write_text(json.dumps(m, separators=(',', ':')) + '\n', encoding='utf-8')
         return
     log = a.out / 'check.json'
     done = json.loads(log.read_text(encoding='utf-8')) if log.exists() else {}
+
+    def one(h):
+        f = a.out / f'{h["n"]:03}.webm'
+        if not f.exists():
+            record(h, a.voice, a.out, a.tts, a.via)
+            s = seconds(f)
+            print(h['n'], f'{s:.0f} s, {len(h["text"].split()) / s * 60:.0f} words a minute', flush=True)
+
     try:
+        if a.step == 'record':
+            with ThreadPoolExecutor(a.jobs) as pool:
+                try:
+                    for job in [pool.submit(one, h) for h in hs]:
+                        job.result()
+                except BaseException:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    raise
+            return
         for h in hs:
             f = a.out / f'{h["n"]:03}.webm'
-            if a.step == 'record':
-                if f.exists():
-                    continue
-                record(h, a.voice, a.out, a.tts, a.via)
-                s = seconds(f)
-                print(h['n'], f'{s:.0f} s, {len(h["text"].split()) / s * 60:.0f} words a minute', flush=True)
-            elif f.exists() and str(h['n']) not in done:
+            if f.exists() and str(h['n']) not in done:
                 done[str(h['n'])] = check(h, a.out, a.model)
                 log.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding='utf-8')
                 print(h['n'], done[str(h['n'])]['differences'] or 'matches', flush=True)
