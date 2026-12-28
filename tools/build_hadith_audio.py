@@ -15,6 +15,7 @@ approve  writes launcher/hadith/data/audio.json with the numbers the scholar app
 <dir>'s name is the folder on the server (e.g. nawawi-iapetus-1); use a new one for changed recordings.
 """
 import argparse
+import array
 import base64
 import difflib
 import json
@@ -66,23 +67,58 @@ def call(model, body, tries=4):
     raise Quota(f'{model}: no answer after {tries} tries')
 
 
-def record(h, voice, out, tts):
+def openrouter(tts, voice, text):
+    """The same Google model paid through OpenRouter (no daily limit): raw 24 kHz mono PCM."""
+    # The cloud environment puts the real key in the header; elsewhere set OPENROUTER_API_KEY.
+    body = {'model': f'google/{tts}', 'input': text, 'voice': voice, 'response_format': 'pcm'}
+    for k in range(4):
+        req = urllib.request.Request('https://openrouter.ai/api/v1/audio/speech', json.dumps(body).encode(), {
+            'Authorization': 'Bearer ' + os.environ.get('OPENROUTER_API_KEY', 'dummy'), 'Content-Type': 'application/json'})
+        try:
+            r = urllib.request.urlopen(req, timeout=180)
+            raw = r.read()
+            if r.headers.get_content_type() == 'audio/pcm' and raw:
+                return raw
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()
+            if e.code not in (408, 429, 500, 502, 503) and 'in_flight' not in msg:
+                raise SystemExit(f'{e.code} {msg[:400]}')
+        except (TimeoutError, urllib.error.URLError):
+            pass
+        time.sleep(5 * (k + 1))
+    raise Quota(f'{tts} through OpenRouter: no answer')
+
+
+def record(h, voice, out, tts, via):
     wav, webm = out / 'wav' / f'{h["n"]:03}.wav', out / f'{h["n"]:03}.webm'
     if not wav.exists():
-        parts = call(tts, {'contents': [{'role': 'user', 'parts': [{'text': h['text'], 'speech_metadata': {'style': STYLE}}]}],
-                           'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {
-                               'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}})
-        raw = base64.b64decode(parts[0]['inlineData']['data'])
+        if via == 'openrouter':
+            raw = openrouter(tts, voice, h['text'])
+        else:
+            parts = call(tts, {'contents': [{'role': 'user', 'parts': [{'text': h['text'], 'speech_metadata': {'style': STYLE}}]}],
+                               'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {
+                                   'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}})
+            raw = base64.b64decode(parts[0]['inlineData']['data'])
         if raw[:4] == b'RIFF':
             wav.write_bytes(raw)
         else:
             with wave.open(str(wav), 'wb') as w:
                 w.setnchannels(1), w.setsampwidth(2), w.setframerate(24000)
                 w.writeframes(raw)
-    trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15'
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af',
-                    f'{trim},areverse,{trim},areverse,loudnorm=I=-18:TP=-2', '-ar', '48000', '-ac', '1',
-                    '-c:a', 'libopus', '-b:a', '24k', '-vbr', 'constrained', '-application', 'voip', str(webm)], check=True)
+    # Trim here, not with ffmpeg's silenceremove + areverse, which hung on some files and left them cut short.
+    with wave.open(str(wav)) as w:
+        rate, pcm = w.getframerate(), array.array('h', w.readframes(w.getnframes()))
+    loud = [i for i in range(0, len(pcm), 240) if max(map(abs, pcm[i:i + 240])) > 100]
+    pcm = pcm[max(0, loud[0] - rate * 15 // 100):loud[-1] + 240 + rate * 15 // 100]
+    tmp = webm.with_suffix('.part')
+    subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(rate), '-ac', '1', '-i', '-',
+                    '-af', 'loudnorm=I=-18:TP=-2', '-ar', '48000', '-ac', '1', '-c:a', 'libopus', '-b:a', '24k',
+                    '-vbr', 'constrained', '-application', 'voip', '-f', 'webm', str(tmp)],
+                   input=pcm.tobytes(), check=True, timeout=60)
+    tmp.replace(webm)
+    if abs(seconds(webm) - len(pcm) / rate) > 0.5:
+        webm.unlink()
+        raise SystemExit(f'{webm.name}: cut short while converting')
 
 
 def seconds(f):
@@ -144,6 +180,7 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--voice', default='Iapetus')
     ap.add_argument('--tts', default=TTS, help='the model that reads')
+    ap.add_argument('--via', choices=['google', 'openrouter'], default='google', help='who is paid for the reading')
     ap.add_argument('--model', default='gemini-3.5-flash', help='the model that listens in "check"')
     ap.add_argument('--only', type=numbers)
     ap.add_argument('--numbers', type=numbers)
@@ -166,7 +203,7 @@ def main():
             if a.step == 'record':
                 if f.exists():
                     continue
-                record(h, a.voice, a.out, a.tts)
+                record(h, a.voice, a.out, a.tts, a.via)
                 s = seconds(f)
                 print(h['n'], f'{s:.0f} s, {len(h["text"].split()) / s * 60:.0f} words a minute', flush=True)
             elif f.exists() and str(h['n']) not in done:
