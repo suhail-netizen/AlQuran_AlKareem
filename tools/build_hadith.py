@@ -10,7 +10,8 @@ Output: launcher/hadith/data/nawawi.json, one record per hadith:
   title     the heading as the source gives it, e.g. "الحديث الأول"
   subtitle  a name the source adds after a heading (only hadith 9)
   parts     paragraphs in order, each {"k": "matn" | "src", "t": text}
-The words are never changed here, only split into hadiths and paragraphs.
+The words are never changed here, only split into hadiths and paragraphs, apart from the vowel marks
+listed in VOWELS.
 English translation (hadith 1-42 only): source_data/hadith/nawawi-en-nawawis40hadith.txt, from
 https://www.nawawis40hadith.com/nw/ (© Salaf.Com), copied Dec 15 2026 and checked hadith by hadith
 against the live pages (SHA-256 after NFC). Format: "#n | title | Related by …", then its paragraphs;
@@ -71,6 +72,19 @@ def bare(s):
 # Nothing lost or changed: the records put back together hold exactly the source's letters.
 joined = ''.join(h['title'] + h.get('subtitle', '') + ''.join(p['t'] for p in h['parts']) for h in hadith)
 assert bare(joined) == bare(''.join(lines[2:])), 'text changed while splitting'
+
+# Vowel marks corrected after review: {hadith: [(source, corrected)]}. The letters must stay the same.
+VOWELS = {
+    # Both are valid; kasra is the reported form (النهاية, through مجمع بحار الأنوار). Suhail's review, Dec 28 2026.
+    29: [('بِمَلاكِ', 'بِمِلاكِ')],
+}
+for n, pairs in VOWELS.items():
+    for a, b in pairs:
+        a, b = (unicodedata.normalize('NFC', x) for x in (a, b))
+        assert re.sub('[\u064b-\u0652]', '', a) == re.sub('[\u064b-\u0652]', '', b), 'letters changed'
+        assert sum(p['t'].count(a) for p in hadith[n - 1]['parts']) == 1, f'hadith {n}: {a} not found once'
+        for p in hadith[n - 1]['parts']:
+            p['t'] = p['t'].replace(a, b)
 
 # Who is speaking (Suhail, Dec 15 2026): the Prophet's own words are shown in the title colour and
 # everything else (the narrator, a companion's question, Jibril, a later saying) in the narration

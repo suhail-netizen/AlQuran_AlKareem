@@ -45,6 +45,14 @@ window.HadithListen = (() => {
     return res.blob();
   }
 
+  // Recordings from a replaced folder are never played again, so free their space.
+  ready.then(async () => {
+    const now = Object.values(list).map((s) => `/hadith/${s.v}/`);
+    if (!now.length || !('caches' in window)) return;
+    const cache = await caches.open(CACHE);
+    for (const r of await cache.keys()) if (!now.some((p) => r.url.includes(p))) await cache.delete(r);
+  }).catch(() => {});
+
   // Kiosk tablets save the section, one file at a time, so it works offline.
   const saving = new Set();
   async function save(sec) {
