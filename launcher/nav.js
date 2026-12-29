@@ -48,6 +48,7 @@
 
   const api = {
     leaving: false,
+    reloading: false,                  // the page is about to load afresh: leave 'nav.show' for it
     depth,
     mark,
     home: () => toStart('menu'),
@@ -74,6 +75,13 @@
     }
   }
   mark();
+  // The start screen's page is written with the welcome screen showing: keep it out of sight until launcher.js
+  // has put up the screen that was asked for, so it doesn't flash by on the way to the menu.
+  const nav = performance.getEntriesByType('navigation')[0];
+  const saved = nav && nav.type === 'back_forward' && history.state && history.state.screen;
+  if (/^#(menu|account)$/.test(location.hash) || ss.get('nav.show') === 'menu' || (saved && saved !== 'welcome')) {
+    document.documentElement.classList.add('nav-arriving');
+  }
 
   // A page the browser kept in memory comes back as it was left. If the language, theme or prayer settings were
   // changed meanwhile on another screen, load it afresh.
@@ -92,6 +100,7 @@
     if (!e.persisted || before === settings()) return;
     e.stopImmediatePropagation();
     if (history.state && history.state.screen && ss.get('nav.show') === null) ss.set('nav.show', history.state.screen);
+    api.reloading = true;
     location.reload();
   });
 })();

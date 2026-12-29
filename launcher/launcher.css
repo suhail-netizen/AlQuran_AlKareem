@@ -516,3 +516,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .bar-btn { min-width: 56px; padding: 4px 4px; }
   .menu-bar { gap: 4px; padding-inline: 8px; }
 }
+
+/* On the way to the menu the welcome screen stays out of sight until launcher.js has run (nav.js) */
+.nav-arriving #screen-welcome { visibility: hidden; }

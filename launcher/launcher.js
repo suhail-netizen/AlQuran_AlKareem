@@ -227,7 +227,7 @@ function toStart(name) { if (Nav.depth() > 0) { if (name === 'menu') Nav.home();
 // One step up from a screen that was opened with show(name, true).
 function up(name) { if (Nav.depth() > 0) history.back(); else show(name); }
 // After Back, or a return from another page: the screen asked for by nav.js, else the one this entry last showed.
-function restore() { show(Nav.take() || (history.state && history.state.screen) || 'welcome'); }
+function restore() { if (!Nav.reloading) show(Nav.take() || (history.state && history.state.screen) || 'welcome'); }
 
 function setLang(l) {
   lang = l;
@@ -739,6 +739,7 @@ const arrival = performance.getEntriesByType('navigation')[0];
 if (asked) { Nav.take(); show(asked); }
 else if (arrival && arrival.type === 'back_forward') restore();
 else show(Nav.take() || 'welcome');
+document.documentElement.classList.remove('nav-arriving');
 
 // The waqf logo drifts slowly around the welcome screen and bounces off the edges (about 25 px a second).
 // It runs only while the welcome screen is showing and the page is visible; with reduced motion it rests in the bottom corner.
