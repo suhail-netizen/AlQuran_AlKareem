@@ -2,7 +2,7 @@
 // Prayer clock screensaver: opens clock/ (the 24-hour prayer clock) on two occasions, in kiosk mode:
 //   - the screen comes back on after being off or locked (wake), and
 //   - nobody has touched the start screen for a few minutes (idle; default 3, 0 turns it off).
-// A tap on the clock comes back. Used by the start screen (wake and idle) and the prayer times app
+// A tap on the clock opens the welcome screen. Used by the start screen (wake and idle) and the prayer times app
 // (wake only). Not used in the Quran reader, so reading is never interrupted.
 // Start URL settings (remembered): &clockidle=3 (minutes, 0 = off), &clockwake=0 (no clock on wake).
 // With Fully Kiosk's JavaScript Interface turned on, Fully's own screenOn event is used as well.

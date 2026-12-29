@@ -2,7 +2,7 @@
 // Language and prayer settings are the tablet's own (from the start screen and the prayer times app).
 // The start screen opens it after a few minutes untouched or when the screen comes on (clock/saver.js).
 // As Fully Kiosk's own screensaver page use clock/?saver=1: Fully closes it on a tap, so the page leaves taps alone.
-// Opened on its own (no ?saver), a tap goes to the start screen.
+// Otherwise a tap goes to the welcome screen: that is what the tablet shows when it wakes.
 (function () {
   const P = window.Prayer;
   const $ = (id) => document.getElementById(id);
@@ -34,12 +34,7 @@
   }
   draw();
   setInterval(draw, 15000);
-  // A tap goes back to the page the clock opened over (or the start screen).
-  const back = () => {
-    if (document.referrer.startsWith(location.origin) && history.length > 1) history.back();
-    else location.href = '../';
-  };
-  if (!new URLSearchParams(location.search).has('saver')) document.addEventListener('pointerdown', back, { once: true });
+  if (!new URLSearchParams(location.search).has('saver')) document.addEventListener('pointerdown', () => Nav.sleep(), { once: true });
   // Left on for hours: reload about once an hour so site updates arrive.
   setTimeout(() => { if (navigator.onLine) location.reload(); }, 60 * 60000);
 })();

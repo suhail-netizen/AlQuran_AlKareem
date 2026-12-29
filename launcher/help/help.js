@@ -182,6 +182,7 @@
 
   var box = null, shown = null, shownLang = 'ar', lastFocus = null;
 
+  var layer = null;
   function build(app, lang) {
     var pg = PAGES[app];
     var t = UI[lang];
@@ -234,6 +235,7 @@
     shownLang = lang || appLang();
     render();
     box.hidden = false;
+    if (!layer && window.Nav) layer = Nav.layer(close);   // Android's Back closes the help first
     box.querySelector('.hx-body').scrollTop = 0;
     box.querySelector('.hx-x').focus();
   }
@@ -241,6 +243,7 @@
   function close() {
     if (!box || box.hidden) return;
     box.hidden = true;
+    if (layer) { layer.done(); layer = null; }
     shown = null;
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
   }

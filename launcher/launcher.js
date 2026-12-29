@@ -197,8 +197,14 @@ let lang = store.get('app.lang', 'ar') === 'en' ? 'en' : 'ar';
 
 // ---- Screens ----
 let current = 'welcome';
-function show(name) {
+// Which screen shows is kept with its history entry (nav.js): welcome, language, first sign-up and the menu share
+// entry 0; My account, and changing the details from there, are steps above it, so Back returns through them.
+function show(name, step = false) {
   current = name;
+  const state = { d: (Nav.depth() || 0) + (step ? 1 : 0), screen: name };
+  const url = location.pathname + location.search;
+  if (step) history.pushState(state, '', url); else history.replaceState(state, '', url);
+  Nav.mark();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
   if (name === 'lang') {
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('last', b.dataset.lang === lang));
@@ -215,6 +221,13 @@ function show(name) {
   if (window.ClockSaver) ClockSaver.pause(name === 'email');   // no screensaver while typing their details
   resetIdle();
 }
+
+// To the menu or the welcome screen from any depth.
+function toStart(name) { if (Nav.depth() > 0) { if (name === 'menu') Nav.home(); else Nav.sleep(); } else show(name); }
+// One step up from a screen that was opened with show(name, true).
+function up(name) { if (Nav.depth() > 0) history.back(); else show(name); }
+// After Back, or a return from another page: the screen asked for by nav.js, else the one this entry last showed.
+function restore() { show(Nav.take() || (history.state && history.state.screen) || 'welcome'); }
 
 function setLang(l) {
   lang = l;
@@ -336,6 +349,9 @@ function startEmail() {
   $('email-form').reset();
   if (session && session.email) { $('name-input').value = session.name; $('email-input').value = session.email; }
   $('email-error').textContent = '';
+  // Opened from My account it can be cancelled; on the first start it can be skipped.
+  $('email-skip').dataset.t = Nav.depth() > 0 ? 'cancel' : 'skip';
+  $('email-skip').textContent = T[lang][$('email-skip').dataset.t];
   document.querySelectorAll('#email-form input').forEach((i) => i.removeAttribute('aria-invalid'));
 }
 
@@ -408,7 +424,7 @@ function submitEmail(e) {
     model: deviceInfo.model, android: deviceInfo.android, screen: deviceInfo.screen, inches: deviceInfo.inches,
   });
   document.activeElement.blur();
-  show('menu');
+  if (Nav.depth() > 0) up('settings'); else show('menu');
 }
 
 // Sign-ups wait in localStorage (app.outbox) until they reach the Google Sheet, so none are lost offline.
@@ -634,7 +650,7 @@ function resetIdle() {
     if (KIOSK) idleTimer = setTimeout(() => { if (navigator.onLine) location.replace('./'); else resetIdle(); }, 60 * 60000);
     return;
   }
-  if (IDLE_MIN > 0) idleTimer = setTimeout(() => show('welcome'), IDLE_MIN * 60000);
+  if (IDLE_MIN > 0) idleTimer = setTimeout(() => toStart('welcome'), IDLE_MIN * 60000);
 }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
 // Prayer clock screensaver (kiosk mode): after a few minutes untouched, and when the screen comes back on.
@@ -657,18 +673,17 @@ $('welcome-lang').addEventListener('click', toggleLang);
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
 $('email-skip').addEventListener('click', () => {
-  // Opened from Settings to change their details: leave them as they were.
-  if (session && session.email) return show('settings');
+  // Opened from My account: leave their details as they were.
+  if (Nav.depth() > 0) return up('settings');
   session = 'skipped'; store.set('app.user', '"skipped"'); show('menu');
 });
 window.addEventListener('online', flushOutbox);
 setInterval(flushOutbox, 10 * 60000);
-$('menu-home').addEventListener('click', () => show('welcome'));
 $('menu-lang').addEventListener('click', toggleLang);
-$('menu-settings').addEventListener('click', () => show('settings'));
-$('settings-back').addEventListener('click', () => show('menu'));
+$('menu-settings').addEventListener('click', () => show('settings', true));
+$('settings-back').addEventListener('click', () => toStart('menu'));
 $('settings-lang').addEventListener('click', () => { toggleLang(); showSettings(); });
-$('set-signup').addEventListener('click', () => show('email'));
+$('set-signup').addEventListener('click', () => show('email', true));
 $('set-delete').addEventListener('click', () => { $('set-confirm').hidden = false; $('set-delete').hidden = true; });
 $('set-delete-no').addEventListener('click', showSettings);
 document.querySelectorAll('#set-theme [data-theme-mode]').forEach((b) => b.addEventListener('click', () => {
@@ -699,8 +714,11 @@ window.addEventListener('pageshow', (e) => {
 });
 window.addEventListener('pageshow', (e) => {
   // Coming back with the browser's back/forward cache: drop the "opening" look on the tile.
-  if (e.persisted) document.querySelectorAll('.app-tile.opening').forEach((t) => t.classList.remove('opening'));
+  if (!e.persisted) return;
+  document.querySelectorAll('.app-tile.opening').forEach((t) => t.classList.remove('opening'));
+  restore();
 });
+window.addEventListener('popstate', restore);
 
 setLang(lang);
 tick();
@@ -714,9 +732,13 @@ setInterval(sendStatus, 5 * 60000);
 flushOutbox();
 // The tablet's user, kept until they delete their data.
 try { const u = JSON.parse(store.get('app.user', 'null')); if (u === 'skipped' || (u && u.email)) session = u; } catch (e) { /* ignore */ }
-// The apps' Home button opens "./#menu": skip straight to the menu ("./#account": My account, from Credits and sources).
-show({ '#menu': 'menu', '#account': 'settings' }[location.hash] || 'welcome');
-if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+// Coming back from an app (its Home button, or Back): the menu, or the screen left. Opened afresh: the welcome screen.
+// "./#menu" and "./#account" are for apps that were opened by their own address, with no start screen behind them.
+const asked = { '#menu': 'menu', '#account': 'settings' }[location.hash];
+const arrival = performance.getEntriesByType('navigation')[0];
+if (asked) { Nav.take(); show(asked); }
+else if (arrival && arrival.type === 'back_forward') restore();
+else show(Nav.take() || 'welcome');
 
 // The waqf logo drifts slowly around the welcome screen and bounces off the edges (about 25 px a second).
 // It runs only while the welcome screen is showing and the page is visible; with reduced motion it rests in the bottom corner.
