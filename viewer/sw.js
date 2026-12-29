@@ -11,7 +11,7 @@
 //    cache when build_app_data.py reports a new pages version.
 // ------------------------------------------------------------------
 
-const SHELL_VERSION = 'v39';
+const SHELL_VERSION = 'v40';
 const SHELL_CACHE = `quran-shell-${SHELL_VERSION}`;
 const PAGES_CACHE = 'quran-pages-v2';   // must match app.js and ../launcher.js
 
@@ -22,13 +22,13 @@ const SHELL_FILES = [
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png',
   './vendor/swiper-bundle.min.css', './vendor/swiper-bundle.min.js',
   // Shared light/dark colours from the start screen (site root)
-  '../theme.css', '../theme.js', '../nav.js',
+  '../theme.css', '../theme.js', '../nav.js', '../lock.js',
   // Prayer-time alert (banner, Takbir and Athan) from the start screen's prayer app
   '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3',
   // Brand title fonts that theme.css loads
   '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2',
 ];
-const SHARED = ['../theme.css', '../theme.js', '../nav.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
+const SHARED = ['../theme.css', '../theme.js', '../nav.js', '../lock.js', '../prayer/athan-alert.js', '../prayer/vendor/adhan.umd.min.js', '../prayer/prayer-core.js', '../prayer/sounds/athan.mp3', '../prayer/sounds/takbir.mp3', '../fonts/amiri-arabic-400-normal.woff2', '../fonts/amiri-arabic-700-normal.woff2', '../fonts/amiri-latin-400-normal.woff2', '../fonts/amiri-latin-700-normal.woff2', '../fonts/cormorant-garamond-latin-500-normal.woff2', '../fonts/cormorant-garamond-latin-600-normal.woff2', '../fonts/cormorant-garamond-latin-ext-500-normal.woff2', '../fonts/cormorant-garamond-latin-ext-600-normal.woff2'].map((u) => new URL(u, self.registration.scope).href);
 
 // Cloudflare answers "x.html" and "folder/index.html" with a redirect to "x" and "folder/". The browser
 // follows it, but refuses to show a followed-redirect answer for a page launch, so every answer is

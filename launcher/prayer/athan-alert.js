@@ -21,6 +21,8 @@
 // ------------------------------------------------------------------
 (function () {
   if (window.AthanAlert) return;
+  // The clock inside the screen lock (lock.js) stays quiet: the page around it gives the alert.
+  if (new URLSearchParams(location.search).has('inlock')) return;
   // No alerts for reviewers who opened the Quran reader through the review link (app.review, see quran/app.js).
   try { if (sessionStorage.getItem('app.review') === '1') return; } catch (e) { /* ignore */ }
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/prayer\/athan-alert\.js.*$/, '');
