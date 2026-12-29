@@ -46,7 +46,7 @@
       $(`tab-${x}`).setAttribute('aria-selected', x === t ? 'true' : 'false');
     });
     if (save) set('live.tab', t);
-    if (location.hash !== `#${t}`) history.replaceState(null, '', `#${t}`);
+    if (location.hash !== `#${t}`) history.replaceState(history.state, '', `#${t}`);
   }
   TABS.forEach((x) => $(`tab-${x}`).addEventListener('click', () => show(x)));
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
@@ -63,7 +63,7 @@
   window.addEventListener('online', renderOffline);
   renderOffline();
 
-  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+  $('home-btn').addEventListener('click', () => { Nav.home(); });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {
     set('app.lang', lang === 'ar' ? 'en' : 'ar');
@@ -79,7 +79,7 @@
     let idle = null;
     const reset = () => {
       clearTimeout(idle);
-      idle = setTimeout(() => { if (busy()) reset(); else location.href = '../'; }, IDLE_MIN * 60000);
+      idle = setTimeout(() => { if (busy()) reset(); else Nav.sleep(); }, IDLE_MIN * 60000);
     };
     ['pointerdown', 'keydown', 'wheel', 'input'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
     reset();

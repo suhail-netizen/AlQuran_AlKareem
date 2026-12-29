@@ -133,7 +133,7 @@
   setInterval(() => refresh(false), 10 * 60000);           // fetches only when the saved forecast is 30+ minutes old
   window.addEventListener('online', () => refresh(true));
 
-  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+  $('home-btn').addEventListener('click', () => { Nav.home(); });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', lang === 'ar' ? 'en' : 'ar'); } catch (e) { /* ignore */ }
@@ -145,7 +145,7 @@
   const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
   if (IDLE_MIN > 0) {
     let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { Nav.sleep(); }, IDLE_MIN * 60000); };
     ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
     reset();
   }

@@ -430,7 +430,7 @@
   // Back to the apps menu uses the same house icon and label as every app; back to the reader
   // or My account keeps the chevron (design review, Dec 16 2026).
   if (!BACK[from] || from === 'menu') $('back-btn').querySelector('svg').innerHTML = '<path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/>';
-  $('back-btn').addEventListener('click', () => { location.href = BACK[from] || BACK.menu; });
+  $('back-btn').addEventListener('click', () => { if (BACK[from] && from !== 'menu') Nav.back(BACK[from]); else Nav.home(); });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', lang === 'ar' ? 'en' : 'ar'); } catch (e) { /* ignore */ }
@@ -442,7 +442,7 @@
   const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
   if (IDLE_MIN > 0) {
     let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { Nav.sleep(); }, IDLE_MIN * 60000); };
     ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
     reset();
   }

@@ -335,7 +335,7 @@
     else if (tab === 'moon' && selected === n) renderMoon();
   }, 60000);
 
-  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+  $('home-btn').addEventListener('click', () => { Nav.home(); });
   $('lang-other').textContent = AR ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => { put('app.lang', AR ? 'en' : 'ar'); location.reload(); });
   document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
@@ -344,7 +344,7 @@
   const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
   if (IDLE_MIN > 0) {
     let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { Nav.sleep(); }, IDLE_MIN * 60000); };
     ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
     reset();
   }

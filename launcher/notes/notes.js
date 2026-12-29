@@ -188,6 +188,8 @@
     }
   }
 
+  // Phones and upright tablets show the list and the open note one at a time: Back on the note returns to the list.
+  let noteLayer = null;
   function openNote(n) {
     saveNow(); dropIfEmpty();
     cur = n;
@@ -196,6 +198,7 @@
     $('meta').textContent = n.updated ? T.edited(fmtDate(n.updated)) : '';
     $('hint').textContent = n.html ? T.saved : T.hint;
     $('app').classList.remove('show-list');
+    if (!noteLayer && !matchMedia('(min-width: 900px)').matches) noteLayer = Nav.layer(backToList);
     put('notes.last', n.id);
     renderList();
     $('sheet-scroll').scrollTop = 0;
@@ -317,9 +320,14 @@
     saveSoon();
   }
 
+  function backToList() {
+    if (noteLayer) { noteLayer.done(); noteLayer = null; }
+    saveNow(); dropIfEmpty(); $('app').classList.add('show-list'); renderList();
+  }
+
   function runCmd(k, btn) {
     switch (k) {
-      case 'back': saveNow(); dropIfEmpty(); $('app').classList.add('show-list'); renderList(); break;
+      case 'back': backToList(); break;
       case 'undo': case 'redo': exec(k); break;
       case 'bold': case 'italic': case 'underline': exec(k); break;
       case 'mark': {
@@ -863,6 +871,7 @@
     if ($('del-dlg').returnValue !== 'yes' || !cur) return;
     try { localStorage.removeItem(KEY + cur.id); } catch (e) { /* ignore */ }
     clearTimeout(saveTimer); saveTimer = null; cur = null;
+    if (noteLayer) { noteLayer.done(); noteLayer = null; }
     editor.innerHTML = ''; titleEl.value = '';
     const next = allNotes()[0];
     if (next && matchMedia('(min-width: 900px)').matches) openNote(next);
@@ -884,7 +893,7 @@
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
-  $('home-btn').addEventListener('click', () => { saveNow(); location.href = '../#menu'; });
+  $('home-btn').addEventListener('click', () => { saveNow(); Nav.home(); });
   $('lang-other').textContent = lang === 'ar' ? 'English' : 'العربية';
   $('lang-btn').addEventListener('click', () => { saveNow(); put('app.lang', lang === 'ar' ? 'en' : 'ar'); location.reload(); });
 
@@ -900,7 +909,7 @@
   const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
   if (IDLE_MIN > 0) {
     let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { saveNow(); location.href = '../'; }, IDLE_MIN * 60000); };
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { saveNow(); Nav.sleep(); }, IDLE_MIN * 60000); };
     ['pointerdown', 'keydown', 'wheel', 'scroll', 'input'].forEach((ev) => document.addEventListener(ev, reset, { passive: true, capture: true }));
     reset();
   }

@@ -75,7 +75,7 @@ function setupIdle() {
   const reset = () => {
     clearTimeout(timer);
     // Not while the whole Mushaf is downloading, or while a recitation plays or downloads (recite.js).
-    timer = setTimeout(() => { if (!downloading && !(window.Recite && Recite.busy())) location.href = '../'; else reset(); }, IDLE_MIN * 60000);
+    timer = setTimeout(() => { if (!downloading && !(window.Recite && Recite.busy())) Nav.sleep(); else reset(); }, IDLE_MIN * 60000);
   };
   ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
   reset();
@@ -375,7 +375,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('lang-btn').addEventListener('click', () => {
     try { localStorage.setItem('app.lang', EN ? 'ar' : 'en'); } catch (e) { /* ignore */ }
     // Drop ?lang= so it doesn't undo the switch; the page number is kept in the #hash.
-    const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
+    const u = new URL(location.href); u.searchParams.delete('lang');
+    history.replaceState(history.state, '', u.href); location.reload();
   });
   if (FROM_LAUNCHER) {
     $('home-btn').hidden = false;
@@ -1391,7 +1392,7 @@ const BACK_TOUCH_MS = 1500;     // a Back this soon after a touch on the page ca
 const BACK_EDGE = 60;           // CSS px from a side edge where Android's Back gesture can start
 let lastTouch = null;           // { x, at, slide }: where the last touch on the page began
 
-const goHome = () => { location.href = '../#menu'; };
+const goHome = () => Nav.home();
 const justTouched = () => !!lastTouch && Date.now() - lastTouch.at < BACK_TOUCH_MS;
 
 function closeTopPanel() {
@@ -1407,9 +1408,14 @@ function closeTopPanel() {
 function setupBackGuard() {
   if (!FROM_LAUNCHER) return;
   const here = () => `#page=${currentPage}`;
-  const arm = () => history.pushState({ reader: 'spare' }, '', here());
+  // d: the depth that nav.js counts, one more for the spare entry
+  const arm = () => {
+    const d = Nav.depth();
+    history.pushState(d === null ? { reader: 'spare' } : { reader: 'spare', d: d + 1 }, '', here());
+    Nav.mark();
+  };
   if (!(history.state && history.state.reader === 'spare')) {
-    history.replaceState({ reader: 'own' }, '', here());
+    history.replaceState({ ...history.state, reader: 'own' }, '', here());
     arm();
   }
   $('reader').addEventListener('touchstart', (e) => {
@@ -1440,6 +1446,7 @@ function setupBackGuard() {
 
   window.addEventListener('pagehide', () => {
     try { localStorage.removeItem('quran.openAt'); } catch (e) { /* ignore */ }
+    if (Nav.leaving) return;    // Home, or idle
     try { if (KIOSK || justTouched()) sessionStorage.setItem('quran.backAway', '1'); } catch (e) { /* ignore */ }
   });
 }

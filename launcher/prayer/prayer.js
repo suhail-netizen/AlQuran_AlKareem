@@ -287,6 +287,7 @@
   }
 
   async function openSettings(tab) {
+    if (!settingsLayer) settingsLayer = Nav.layer(closeSettings);
     showTab(typeof tab === 'string' ? tab : setting('prayer.setTab', 'location'));
     const s = P.getSettings();
     fillSelect($('set-method'), P.METHODS.map((m) => [m[0], lang === 'ar' ? m[1] : m[2]]), s.method);
@@ -343,7 +344,11 @@
     $('settings').scrollTop = 0;
     try { localStorage.setItem('prayer.setTab', tab); } catch (e) { /* ignore */ }
   }
+  // Opened from another screen (the menu tile, My account, the Calendar), Done goes back there.
+  let settingsFromElsewhere = false, settingsLayer = null;
   function closeSettings() {
+    if (settingsLayer) { settingsLayer.done(); settingsLayer = null; }
+    if (settingsFromElsewhere) { settingsFromElsewhere = false; Nav.back('../#menu'); return; }
     $('settings').hidden = true;
     $('scrim').hidden = true;
   }
@@ -373,7 +378,7 @@
   function render() { renderToday(); renderMonth(); if (document.body.dataset.view === 'qibla' && window.Qibla) Qibla.show(lang); }
 
   // ---- Wiring ----
-  $('home-btn').addEventListener('click', () => { location.href = '../#menu'; });
+  $('home-btn').addEventListener('click', () => { Nav.home(); });
   $('settings-btn').addEventListener('click', () => openSettings());
   $('alerts-btn').addEventListener('click', openAlerts);
   document.querySelectorAll('.set-tabs .view-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -411,7 +416,7 @@
 
   if (IDLE_MIN > 0) {
     let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { location.href = '../'; }, IDLE_MIN * 60000); };
+    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { Nav.sleep(); }, IDLE_MIN * 60000); };
     ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
     reset();
   }
@@ -419,8 +424,11 @@
   render();
   // prayer/#qibla opens the Qibla page directly.
   showView(location.hash === '#qibla' ? 'qibla' : setting('prayer.view', 'day'));
-  if (location.hash === '#settings') { openSettings(); history.replaceState(null, '', location.pathname); }
-  if (location.hash === '#alerts') { openAlerts(); history.replaceState(null, '', location.pathname); }
+  if (location.hash === '#settings' || location.hash === '#alerts') {
+    if (location.hash === '#alerts') openAlerts(); else openSettings();
+    settingsFromElsewhere = Nav.depth() > 0;
+    history.replaceState(history.state, '', location.pathname);
+  }
   setInterval(renderToday, 20000);
   // Redraw the month at midnight so "today" moves on.
   let lastDay = P.cityToday(P.location().tz).d;

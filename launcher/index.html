@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="brand/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="theme.css">
   <script src="theme.js"></script>
+  <script src="nav.js"></script>
   <link rel="stylesheet" href="launcher.css">
   <link rel="stylesheet" href="prayer/prayer-clock.css">
 </head>
@@ -119,20 +120,16 @@
   <!-- 4. Apps menu -->
   <section id="screen-menu" class="screen menu" aria-label="Apps">
     <header class="menu-bar">
-      <button id="menu-home" class="bar-btn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
-        <span data-t="home"></span>
+      <!-- Your details, language and "Delete my data" -->
+      <button id="menu-settings" class="bar-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span data-t="account"></span>
       </button>
       <div class="menu-head">
         <h2 class="menu-title app-title" data-t="appName"></h2>
         <div id="menu-user" class="menu-user"></div>
       </div>
       <div class="bar-group">
-        <!-- Your details, language and "Delete my data" -->
-        <button id="menu-settings" class="bar-btn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          <span data-t="account"></span>
-        </button>
         <!-- Switches between Arabic and English straight away; shows the other language's name -->
         <button id="menu-lang" class="bar-btn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
