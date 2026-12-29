@@ -169,6 +169,8 @@
           p: { ar: 'زر اللغة يبدّل بين العربية والإنجليزية في كل التطبيقات، وزر القمر أو الشمس يبدّل بين الفاتح والداكن.', en: 'The language button switches every app between Arabic and English, and the moon or sun button switches between light and dark.' }, img: 1 },
         { h: { ar: 'حسابي', en: 'My account' },
           p: { ar: 'زر <b>«حسابي»</b> فيه بياناتك والمظهر وإعدادات مواقيت الصلاة و«حذف بياناتي».', en: '<b>My account</b> holds your details, the look, the Prayer times settings and «Delete my data».' }, img: 1 },
+        { h: { ar: 'قفل الشاشة', en: 'Lock the screen' },
+          p: { ar: 'زر <b>«قفل»</b> أعلى الشاشة يمنع اللمس بالخطأ وتظهر ساعة الصلاة. لفتحها اضغط مطوّلًا (ثانيتين) على المساحة المحددة أسفل الشاشة، فتعود إلى حيث كنت. وشاشة التوقف مقفلة بالطريقة نفسها. لا حاجة إلى كلمة مرور.', en: 'The <b>Lock</b> button at the top stops accidental taps and shows the prayer clock. To unlock, press and hold the marked area at the bottom for two seconds; you return to where you were. The screensaver is locked the same way. There is no password.' }, img: 1 },
       ],
       tip: { ar: 'في كل تطبيق زر «مساعدة» مثل هذا يشرح طريقة استخدامه.', en: 'Every app has a Help button like this one that explains how to use it.' },
     },

@@ -26,3 +26,7 @@ html, body { height: 100%; background: url("data:image/svg+xml,<svg xmlns='http:
   .time { align-self: end; }
   .next-line { align-self: start; }
 }
+/* Locked (../lock.js): room for the unlock area at the bottom */
+.locked .stage { height: calc(100dvh - 124px); }
+.locked .prayer-clock { width: min(100%, 52vh, 760px); }
+@media (min-aspect-ratio: 4/3) { .locked .prayer-clock { width: min(55vw, calc(100vh - 160px)); } }

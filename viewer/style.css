@@ -576,6 +576,12 @@ button { font: inherit; color: inherit; }
   .icon-btn.labeled { min-width: 46px; padding: 2px 3px; }
   .icon-btn.labeled span { font-size: 0.66rem; }
 }
+/* Tablets held upright: the surah and page number without the juz; on the smallest, some buttons are icons only */
+@media (max-width: 820px) { #juz-title, #juz-title + .sep { display: none; } }
+@media (max-width: 680px) {
+  .app-bar .icon-btn:is(.lock-btn, .theme-btn, .help-btn, #lang-btn, #bookmark-btn) { min-width: 36px; }
+  .app-bar .icon-btn:is(.lock-btn, .theme-btn, .help-btn, #lang-btn, #bookmark-btn) span { display: none; }
+}
 /* Phones: icons only in the header, and the surah and page number without the juz */
 @media (max-width: 520px) {
   .icon-btn.labeled { min-width: 42px; padding: 2px 4px; }

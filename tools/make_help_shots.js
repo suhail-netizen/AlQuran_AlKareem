@@ -162,6 +162,7 @@ const APPS = {
       { ring: ['#app-grid > * >> nth=0'], area: { top: 0, height: 560 } },
       { ring: ['#menu-lang', '#screen-menu .theme-btn'], area: { top: 0, height: 330 } },
       { ring: ['#menu-settings'], area: { top: 0, height: 330 } },
+      { go: async (p) => { await p.click('#screen-menu .lock-btn'); await wait(p, 1500); }, ring: ['.lk-area'], area: 'full' },
     ],
   },
 };

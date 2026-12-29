@@ -18,6 +18,8 @@
     del: (k) => { try { sessionStorage.removeItem(k); } catch (e) { /* ignore */ } },
   };
   let fallback = null;
+  // The clock inside the screen lock (lock.js) is a frame, not a screen: it keeps out of the history.
+  const IN_LOCK = new URLSearchParams(location.search).has('inlock');
 
   function depth() {
     const s = history.state;
@@ -25,6 +27,7 @@
   }
   // Notes the depth of the screen now showing, for the next page to count from.
   function mark() {
+    if (IN_LOCK) return;
     const d = depth();
     if (d === null) ss.del('nav.d'); else ss.set('nav.d', String(d));
   }
@@ -37,6 +40,7 @@
   }
   // Down to the start screen's entry, asking it to show the menu or the welcome screen.
   function toStart(screen) {
+    if (window.ScreenLock && ScreenLock.isOn()) return;   // locked: the screen underneath stays where it is (lock.js)
     api.leaving = true;                // tells the reader this is no stray Back (viewer/app.js, pagehide)
     ss.del('quran.backAway');
     // Cleared here too: a start screen kept in memory can show before the reader's own pagehide has run, and would
@@ -68,7 +72,7 @@
   };
   window.Nav = api;
 
-  if (location.href.split(/[?#]/)[0].replace(/index\.html$/, '') !== ROOT && depth() === null) {
+  if (location.href.split(/[?#]/)[0].replace(/index\.html$/, '') !== ROOT && depth() === null && !IN_LOCK) {
     const from = ss.get('nav.d');
     if (from !== null && document.referrer.startsWith(location.origin)) {
       history.replaceState({ ...history.state, d: Number(from) + 1 }, '');
