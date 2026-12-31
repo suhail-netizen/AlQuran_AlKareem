@@ -11,6 +11,8 @@
 //    from EveryAyah's recordings). Each ayah heard is kept in the cache "quran-audio-<reciter>", so it
 //    plays offline after that; the Recitation tab in the Index downloads a whole reciter or one juz,
 //    and deletes them. "Delete my data" in My account removes them too.
+//  - Loudness: every reciter plays at the level of the quietest recording, al-Husary Muallim (LEVELS below).
+//    The change is written into the Opus header of the copy being played; saved and served files stay as they are.
 //  - Kiosk: playback pauses for the prayer-time Takbir/Athan (athan-alert.js sends "app-sound") and
 //    resumes after it; while it plays the reader does not go back to the start screen when idle, and
 //    the screen stays on (Wake Lock). The tablets need audio.mutasami.sa in Fully's whitelist.
@@ -31,6 +33,66 @@
   const DEFAULT_RECITER = 'huthaify';      // Suhail's choice (Dec 20 2026)
   const TOTAL_AYAT = 6236;
   const PARALLEL = 6;
+
+  // ---- Loudness ----
+  // Change in dB that brings each reciter to the level of al-Husary Muallim (EBU R128), measured over all
+  // their ayat with tools/measure_loudness.py. One number for the whole recording, or, where the recording
+  // itself is uneven, "surah:ayah=dB" for each part, holding until the next one. A reciter without an
+  // entry plays unchanged.
+  const LEVELS = {
+    huthaify: -4.9,
+    ayyub: -6.5,
+    minshawi: `
+      1:1=-5.4 2:1=-5.5 3:1=-4.6 4:1=-1.9 4:3=-5.1 5:1=-3.6 6:1=-4.7 7:1=-2.8 7:11=-6.5 8:1=-5.1 9:1=-4.2 10:1=-5.8
+      11:1=-5.3 12:1=-3.7 13:1=-4.8 13:39=-1.8 14:1=-5.8 15:1=-5.9 16:1=-5.3 17:1=-4.2 18:1=-4.3 19:1=-5.8
+      20:1=-4.2 21:1=-5.7 22:1=-3.4 23:1=-2.8 24:1=-5.1 25:1=-4.5 26:1=-6.7 27:1=-5.6 28:1=-5 29:1=-5.5 30:1=-5.2
+      31:1=-4.6 32:1=-3.6 33:1=-4.6 34:1=-6.1 34:50=-3 35:1=-5.4 36:1=-5.7 37:1=-5.2 38:1=-5.3 39:1=-5.1 40:1=-3.2
+      41:1=-3.9 42:1=-4.3 43:1=-5 44:1=-4.6 45:1=-3.4 46:1=-4.6 47:1=-4.4 48:1=-5.5 49:1=-4 50:1=-5.1 51:1=-4.3
+      52:1=-5.3 53:1=-5.1 54:1=-6.4 55:1=-5.3 56:1=-5.6 57:1=-4.1 58:1=-4.7 58:21=-1.3 59:1=-1.8 60:1=-2.4
+      61:1=-1.7 62:1=-2 63:1=-1.4 64:1=-2.2 65:1=-2.1 66:1=-4.3 67:1=-5.5 68:1=-6.5 68:45=-1.9 69:1=-5.4 69:43=-2.3
+      70:1=-4.4 71:1=-5.6 72:1=-4.7 73:1=-5.3 74:1=-4.7 75:1=-4.5 76:1=-4.3 77:1=-3.8 78:1=-5.9 79:1=-6.2 80:1=-6.1
+      81:1=-4.8 82:1=-5.2 83:1=-6.5 84:1=-6.2 85:1=-5.6 86:1=-7 87:1=-6.8 88:1=-6.3 89:1=-6.6 90:1=-6.6 91:1=-7.8
+      92:1=-5.7 93:1=-5.5 94:1=-5.1 95:1=-5.3 96:1=-5.4 97:1=-5.8 98:1=-6.1 99:1=-6.7 100:1=-5.4 101:1=-5.9
+      102:1=-4.4 103:1=-5.7 104:1=-6.1 105:1=-6.4 106:1=-6.2 107:1=-6.5 108:1=-7.1 109:1=-7.4 110:1=-6 111:1=-7.1
+      112:1=-4.9 113:1=-5 114:1=-4`,
+    husary: `
+      1:1=-1.1 2:1=-3.7 3:1=-4.6 3:101=-9.6 4:1=-3.4 4:163=1.4 4:169=-1 5:1=-1.5 6:1=2.5 6:74=0.7 7:1=0.8
+      7:104=-2.4 8:1=-1.2 9:1=-2.7 10:1=-4.8 11:1=-4.2 12:1=-3.7 13:1=-4.2 14:1=-5.1 15:1=-3 16:1=-3.3 17:1=-3.5
+      18:1=-4.3 19:1=-3.9 20:1=-5.1 21:1=-4.3 22:1=-3.8 23:1=-4.2 24:1=-3.7 25:1=-4.2 26:1=-4.6 27:1=-3.4 27:53=0.9
+      28:1=-2.1 29:1=-1.4 30:1=-2.1 31:1=-4.8 32:1=-5.1 33:1=-5.1 34:1=-4.7 35:1=-5.2 36:1=-4.8 37:1=-4.5 38:1=-5.4
+      39:1=-5.3 40:1=-3.7 41:1=-1.8 42:1=-1.6 43:1=-1.9 43:66=2 44:1=1.7 45:1=1.4 46:1=1.4 47:1=-1.8 48:1=-2.2
+      49:1=-1 50:1=-0.4 51:1=-0.6 52:1=-2.7 53:1=-3.8 54:1=-3.1 55:1=0.4 55:23=-4.5 56:1=-4.7 57:1=-4.1 58:1=-5
+      59:1=-3.7 60:1=-3.3 61:1=-4 62:1=-4.6 63:1=-3.9 64:1=-4.5 65:1=-4.7 66:1=-3.5 67:1=-3 68:1=-2.6 69:1=-3.4
+      70:1=-3.8 71:1=-4.2 72:1=-4.9 73:1=-3.8 74:1=-3.3 75:1=-5 76:1=-4.7 77:1=-5.7 77:28=-2.2 78:1=-5 79:1=-6
+      80:1=-6.3 80:13=-2.8 81:1=-3.2 82:1=1 83:1=1.1 84:1=0.4 85:1=-0.6 86:1=-0.3 87:1=-0.1 88:1=-1.3 89:1=-2
+      90:1=-1.5 91:1=-1.6 92:1=1.3 93:1=-0.8 94:1=1 95:1=2.9 96:1=2.2 97:1=2.8 98:1=3.2 99:1=3 100:1=2.7 101:1=2.1
+      102:1=2.8 103:1=1.8 104:1=2.1 105:1=2.3 106:1=2.1 107:1=2.4 108:1=1.8 109:1=1.5 110:1=1.9 111:1=0.5
+      112:1=-0.5 113:1=0.2 114:1=0.8`,
+  };
+  const levelParts = {};
+  function levelOf(r, s, a) {
+    const l = LEVELS[r.id];
+    if (typeof l !== 'string') return l || 0;
+    const parts = levelParts[r.id] || (levelParts[r.id] = l.trim().split(/\s+/).map((p) => p.split(/[:=]/).map(Number)));
+    let dB = 0;
+    for (const [ps, pa, g] of parts) { if (ps > s || (ps === s && pa > a)) break; dB = g; }
+    return dB;
+  }
+  // Opus files carry an output gain (RFC 7845: 16-bit, 1/256 dB, 16 bytes into "OpusHead") that the browser's
+  // decoder applies before the sound can clip. Setting it needs no Web Audio, so playback with the
+  // screen off is unaffected. Anything unexpected in the file: play it unchanged.
+  async function levelled(blob, dB) {
+    if (!dB) return blob;
+    try {
+      const HEAD = 'OpusHead';
+      const bytes = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
+      let i = 0;
+      while (i + 19 <= bytes.length && ![...HEAD].every((c, k) => bytes[i + k] === c.charCodeAt(0))) i++;
+      if (i + 19 > bytes.length) return blob;
+      new DataView(bytes.buffer).setInt16(i + 16, Math.round(dB * 256), true);
+      return new Blob([bytes, blob.slice(4096)], { type: blob.type || 'audio/webm' });
+    } catch (e) { return blob; }
+  }
 
   // ---- Settings ----
   const BASE = (() => {
@@ -103,7 +165,9 @@
     if (!bism) follow(s, a);
     let blob;
     try {
-      blob = await ayahBlob(reciter, bism ? 1 : s, bism ? 1 : a);
+      const r = reciter;
+      const [fs, fa] = bism ? [1, 1] : [s, a];     // the Bismillah is Al-Fatiha's first ayah
+      blob = await levelled(await ayahBlob(r, fs, fa), levelOf(r, fs, fa));
     } catch (e) {
       if (my !== token) return;
       wantPlay = false;
