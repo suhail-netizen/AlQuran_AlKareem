@@ -54,7 +54,10 @@
         <div id="screen" class="screen">
           <video id="video" playsinline webkit-playsinline preload="none"></video>
           <div id="screen-msg" class="screen-msg" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="screen-text"></span></div>
+          <div class="tv-prayer in-full" hidden></div>
         </div>
+        <!-- The next prayer at the channel's mosque (../tv/tv-prayer.js) -->
+        <div class="tv-prayer below" hidden></div>
         <div class="player-bar">
           <div class="now"><span id="now-name" class="st-name"></span><span id="now-place" class="st-sub"></span></div>
           <button id="mute-btn" class="tool" type="button"></button>
@@ -81,6 +84,9 @@
   <audio id="audio" preload="none"></audio>
   <script src="radio-core.js"></script>
   <script src="../tv/tv-core.js"></script>
+  <script src="../prayer/vendor/adhan.umd.min.js"></script>
+  <script src="../prayer/prayer-core.js"></script>
+  <script src="../tv/tv-prayer.js"></script>
   <script src="radio.js"></script>
   <script src="../tv/tv.js"></script>
   <script src="live.js"></script>

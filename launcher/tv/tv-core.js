@@ -10,6 +10,7 @@
   // To add a channel (a button in the app), add an entry: a unique key, the HLS stream URL (it must
   // allow CORS, because it plays through hls.js), and its Arabic and English names and place.
   // Add its source to ../credits/credits.js and its host to the kiosk whitelist too.
+  // city: whose prayer times the line under the picture shows (a city id in ../prayer/prayer-core.js; none = no line).
   // aspect and crop: the Globecast feeds carry SBA's whole 16:9 picture squeezed into 480x360, with thin
   // black bars (rows 0-11 and 346-359), and mark it with the wrong pixel shape (15:16), so browsers show
   // it at 480x384: about 30% too narrow. aspect is the picture's true shape and crop the bars (top,
@@ -22,6 +23,7 @@
       aspect: 16 / 9, crop: [12 / 360, 14 / 360],   // see the note above CHANNELS
       ar: 'قناة القرآن الكريم', en: 'Holy Quran TV',
       placeAr: 'المسجد الحرام، مكة المكرمة', placeEn: 'Masjid al-Haram, Makkah',
+      city: 'makkah',
     },
     {
       key: 'sba:sunnah',
@@ -29,6 +31,7 @@
       aspect: 16 / 9, crop: [12 / 360, 14 / 360],   // see the note above CHANNELS
       ar: 'قناة السنة النبوية', en: 'Sunnah TV',
       placeAr: 'المسجد النبوي، المدينة المنورة', placeEn: 'The Prophet’s Mosque, Madinah',
+      city: 'madinah',
     },
   ];
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
