@@ -139,6 +139,7 @@
     if (current && current.key === c.key && state !== 'failed') { player.scrollIntoView({ block: 'nearest' }); return; }
     if (window.LiveRadio) window.LiveRadio.stop();   // one broadcast at a time
     current = c;
+    if (window.TVPrayer) window.TVPrayer.show(c);
     fitShape();
     start();
     player.scrollIntoView({ block: 'nearest' });
@@ -148,6 +149,7 @@
     exitFull();
     halt();
     current = null;
+    if (window.TVPrayer) window.TVPrayer.hide();
     setState('idle');
   }
   // Fit the box to the picture's own shape (videoWidth/Height already allow for non-square pixels).
