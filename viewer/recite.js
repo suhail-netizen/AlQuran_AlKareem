@@ -26,6 +26,7 @@
     { id: 'muallim', ar: 'محمود خليل الحصري، المعلّم', en: 'al-Husary, Muallim', sub: { ar: 'تلاوة تعليمية بطيئة', en: 'Slow teaching recital' }, mb: 911 },
     { id: 'husary', ar: 'محمود خليل الحصري، مرتّل', en: 'al-Husary, Murattal', sub: { ar: 'مرتّل', en: 'Murattal' }, mb: 814 },
     { id: 'minshawi', ar: 'محمد صدّيق المنشاوي', en: 'al-Minshawi', sub: { ar: 'مرتّل', en: 'Murattal' }, mb: 556 },
+    { id: 'ayyub', ar: 'محمد أيوب', en: 'Muhammad Ayyub', sub: { ar: 'مرتّل', en: 'Murattal' }, mb: 619 },
   ];
   const DEFAULT_RECITER = 'huthaify';      // Suhail's choice (Dec 20 2026)
   const TOTAL_AYAT = 6236;

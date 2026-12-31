@@ -77,7 +77,7 @@
         { tafsir: true },
         {
           what: { ar: 'التلاوة', en: 'Recitation' },
-          name: { ar: 'علي الحذيفي، ومحمود خليل الحصري (مرتّل والمعلّم)، ومحمد صدّيق المنشاوي', en: 'Ali al-Huthaify, Mahmoud Khalil al-Husary (Murattal and Muallim) and Muhammad Siddiq al-Minshawi' },
+          name: { ar: 'علي الحذيفي، ومحمود خليل الحصري (مرتّل والمعلّم)، ومحمد صدّيق المنشاوي، ومحمد أيوب', en: 'Ali al-Huthaify, Mahmoud Khalil al-Husary (Murattal and Muallim), Muhammad Siddiq al-Minshawi and Muhammad Ayyub' },
           by: { ar: 'تسجيلات آية بآية من موقع EveryAyah', en: 'Ayah-by-ayah recordings from EveryAyah' },
           note: { ar: 'حقوق التسجيلات لأصحابها، وتُستخدم مجانًا دون تعديل التلاوة. ضُغطت للتطبيق (Opus بمعدل 40 ك.ب/ث) لتصغير حجمها.', en: 'The recordings belong to their reciters and producers and are used free of charge, with the recitation unchanged. They are compressed for the app (Opus, 40 kbps) to keep downloads small.' },
           link: 'https://everyayah.com',
