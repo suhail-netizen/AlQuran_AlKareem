@@ -286,6 +286,14 @@ def colour(rec):
             spans = quote_spans(t, rec['label'])
         q['segs'] = segs_for(t, spans)
 
+# Slips in the source's typing that change the meaning, corrected from صحيح مسلم and other copies of the book (Dec 31 2026).
+SLIPS = {
+    3: ('قَالَ رَسُولُ -', 'قَالَ رَسُولُ اللَّهِ -'),
+    761: ('فَإِذَا زَادَتِ الشَّمْسُ', 'فَإِذَا زَالَتِ الشَّمْسُ'),
+    840: ('أَنَّ رَسُولَ -', 'أَنَّ رَسُولَ اللَّهِ -'),
+    1077: ('طَلَّقَ بَعْدَ أَنْ يَمَسَّ', 'طَلَّقَ قَبْلَ أَنْ يَمَسَّ'),
+}
+
 out_hadith = []
 for h in hadith:
     rec = {'n': h['n'], 'label': h['label'], 'title': ''}
@@ -301,6 +309,17 @@ for h in hadith:
 # Nothing lost or changed: the parts put back together hold exactly the kept paragraphs' letters.
 ws = lambda s: re.sub(r'\s+', '', s)
 assert ws(''.join(q['t'] for r in out_hadith for q in r['parts'])) == ws(''.join(seen_text)), 'text changed'
+for r in out_hadith:
+    if r['n'] in SLIPS:
+        old, new = SLIPS[r['n']]
+        found = 0
+        for q in r['parts']:
+            for x in q.get('segs', []):
+                found += x[1].count(old)
+                x[1] = x[1].replace(old, new)
+            if 't' in q:
+                q['t'] = q['t'].replace(old, new)
+        assert found == 1, r['n']
 missing = set(UNBALANCED) - {r['label'] for r in out_hadith if any(q['t'].count('«') != q['t'].count('»') for q in r['parts'] if q['k'] == 'matn')}
 assert not missing, missing
 
