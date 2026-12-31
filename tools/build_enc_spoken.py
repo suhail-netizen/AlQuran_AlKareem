@@ -29,6 +29,7 @@ def norm(t):
     t=re.sub(f'(?<![\u0621-\u0652])([وف][{M}]*|[بل]ِ|لَ|[ف]َ?)?(اَ?)(?:لل[{M}]*َ?ه)([\u064e-\u0650]?)(?=$|[^\u0621-\u0652])',lambda m:(m[1] or '')+'اللَّه'+(m[3] or ''),t)
     t=re.sub('(?<![\u0621-\u0652])([وف]\u064e)?لِلَ?ّ?هِ(?![\u0621-\u0652])',lambda m:(m[1] or '')+'لِلَّهِ',t)
     t=t.replace('اللهُمَّ','اللَّهُمَّ').replace('ﷺ',' صلى الله عليه وسلم ')
+    t=re.sub(f'(?<![\u0621-\u0652])(و[{M}]*) (?={word("سلم")}(?![\u0621-\u0652]))','\\1',t)   # و سلم
     t=SAL.sub('ﷺ',t); t=RAD.sub(lambda m:'رَضِيَ اللَّهُ عَن\u0652'+WHO[re.sub(f'[{M}]','',m[1])],t)
     t=re.sub('إ(?![\u064d\u0650\u0651])','إِ',t)
     t=re.sub('(?<![\u0621-\u0652])([وفبلك]\u064e?\u0650?)\\s+(?=[﴿{(«])',r'\1',t)
@@ -39,6 +40,7 @@ def norm(t):
     t=re.sub('(?<![\u0621-\u0652])(و?َ?ع\u064e?ن)(?![\u0621-\u0652])',lambda m:('وَ' if m[1][0]=='و' else '')+'عَنْ',t)
     t=re.sub('(?<![\u0621-\u0652])عز وجل\u064e?\u0651?(?![\u0621-\u0652])','عَزَّ وَجَلَّ',t)
     t=re.sub(f'(?<![\u0621-\u0652])({word("رسول")}|{word("عبد")}|{word("سبيل")}) اللَّه(?![\u0621-\u0652])',r'\1 اللَّهِ',t)
+    t=re.sub(f'(?<![\u0621-\u0652]){word("أبي")} (?={word("بن")}(?![\u0621-\u0652])|{word("ابن")} {word("سلول")})',lambda m:m[0] if 'أُ' in m[0] else 'أُبَيِّ ',t)
     for a,b in (('عن عائشة','عَنْ عَائِشَةَ'),('عن أنس بن مالك','عَنْ أَنَسِ بْنِ مَالِكٍ'),('عن جابر بن عبد','عَنْ جَابِرِ بْنِ عَبْدِ'),('عن أبي موسى','عَنْ أَبِي مُوسَى'),('عن أم سلمة','عَنْ أُمِّ سَلَمَةَ'),('عن أبي ذر','عَنْ أَبِي ذَرٍّ'),('عن ابن عمر','عَنِ ابْنِ عُمَرَ'),('عن ابن مسعود','عَنِ ابْنِ مَسْعُودٍ'),('عن ابن عباس','عَنِ ابْنِ عَبَّاسٍ'),('رحمه الله','رَحِمَهُ اللَّهُ')):
         t=re.sub('(?<![\u0621-\u0652])'+' '.join(map(word,a.split()))+'(?![\u0621-\u0652])',nfc(b),t)
     t=t.replace(nfc('إِلَاّ'),nfc('إِلَّا')).replace('لَاّ','لَّا')
@@ -65,7 +67,13 @@ FIX = {
     '66336': [('فَتَمْلَآَنِهَا', 'فَتَمْلَآنِهَا')], '65772': [('اللَّهُمَّ أْجُرْنِي', 'اللَّهُمَّ اؤْجُرْنِي')], '66197': [('مِنَّي', 'مِنِّي')],
     '65105': [('عُثْمَانَ بْنَ', 'عُثْمَانَ بْنِ'), ('خِنْزَِبٌ', 'خِنْزَبٌ')], '5438': [('وَإِلَمْ', 'وَإِنْ لَمْ')],
 }          # {id: [(as in the source once normalised, as spoken)]}
-SKIP = set()  # hadith left out after reading them
+WORDS = {     # {id: [(as completed, as spoken)]}: slips in the source's marks
+    '64653': [('إِنّ قَوْمًا', 'إِنَّ قَوْمًا')], '58084': [('سِتّ سِنِينَ', 'سِتِّ سِنِينَ')], '5335': [('الْمُزَنِيّ', 'الْمُزَنِيِّ')],
+    '64693': [('بَدَوِيّ', 'بَدَوِيٍّ')], '10014': [('نَعُدّ', 'نَعُدُّ')], '64600': [('فاعٍتَصَمَ', 'فَاعْتَصَمَ')], '3022': [('كَدَاٍء', 'كَدَاء')],
+    '8404': [('اسْتٌطْلِقَ', 'اسْتُطْلِقَ')], '6216': [('إِليّ', 'إِلَيَّ')], '6010': [('إِنّكَ', 'إِنَّكَ')], '64660': [('يَقْرَبَنّ', 'يَقْرَبَنَّ')],
+    '3537': [('أّعْتَمَ', 'أَعْتَمَ')], '4522': [('جُنٌب', 'جُنُب')], '4300': [('شُعّيْب', 'شُعَيْب')], '65994': [('قَاَل', 'قَال')],
+}
+SKIP = {'5832', '4820', '65784'}  # (4820 and 65784 run about 15 minutes, too long for one recording); hadith left out after reading them
 
 
 def punct(t):
@@ -75,6 +83,10 @@ def punct(t):
     t = re.sub(r'\.\.+|…|[*@1\uf020/]', ' ', t)
     t = re.sub(r'([،؛:.؟!«(])(?:\s*،)+', r'\1', re.sub(r'\s+', ' ', t))
     return re.sub(r'([؟!.:؛])\s*،', r'\1', re.sub(r'\s+(?=[،؛:.؟!»)﴾])', '', t)).strip(' ،')
+
+
+def solid(t):
+    return s.skeleton(t).replace(' ', '').replace('ﷺ', s.skeleton('صلى الله عليه وسلّم').replace('ﷺ', 'صلىاللهعليهوسلم'))
 
 
 def main():
@@ -102,6 +114,8 @@ def main():
         return x if n >= .97 * c.total() and c.total() >= 2 else None
 
     out, left = [], {}
+    f = s.ROOT / 'source_data/hadith/enc-vowels.json'
+    VOW = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     for h in d:
         i = h['id']
         if i in SKIP:
@@ -111,27 +125,45 @@ def main():
             if s.nfc(a) not in t:
                 raise SystemExit(f'{i}: not found: {a}')
             t = t.replace(s.nfc(a), s.nfc(b))
-        t, n, bad = punct(t), 0, []
+        t, n, bad, miss, typo = punct(t), 0, [], [], False
 
         def f(m):
-            nonlocal n
+            nonlocal n, typo
             w, end = m[0], bool(re.match(r'\s*[»)﴾"]*\s*(?:[،.؛:؟!]|$)', t[m.end():]))
             if gaps(w, end):
                 n += 1
                 r = fill(w, end)
                 if not r:
                     bad.append(w)
-                    return w
+                    r = VOW.get(i, {}).get(str(len(bad)))
+                    if not r:
+                        miss.append(w)
+                        return f'⟦{len(bad)}⟧{w}'
+                    typo = typo or bare(r) != bare(w)              # a slip in the source's letters put right
+                    if end:
+                        r = re.sub('[\u064b-\u0650\u0652]$', '', r)
                 w = r
             if end and re.search('[\u0621-\u064a]$', w) and not re.search('[اىويآة]$', w):
                 w += '\u0652'
             return w
         x = re.sub(f'[\u0621-\u064a{M}]+', f, t)
-        if bad:
-            left[i] = bad
+        if miss:
+            left[i] = (bad, x)
             continue
+        x = re.sub(r'\s*[0-9]+\s*', '، ', x)
+        x = re.sub('(?<![\u0621-\u0652])و\u0652?[\\s:﴿«("]+(?=[\u0621-\u064a])', 'وَ', x)
+        for a, b in (('ص', 'صَادْ'), ('ق', 'قَافْ'), ('ن', 'نُونْ')):             # names of suras
+            x, k = re.subn(f'(?<![\u0621-\u0652]){a}\u0652?(?![\u0621-\u0652])', b, x)
+            typo = typo or k > 0
+        for a, b in WORDS.get(i, []):
+            assert a in x, (i, a)
+            x = x.replace(a, b)
+        x = re.sub('(?<![\u0621-\u0652])((?:[وف]\u064e)?(?:[بك][\u064e\u0650])?ا)ل\u0652?([ثدذرزسشصضطظن])([\u064b-\u0650])(?!\u0651)', '\\1ل\\2\\3\u0651', x)
+        x = x.replace('الذِّي', 'الَّذِي')
+        x = re.sub('([\u0621-\u064a])\u0651(?=ا)', '\\1\u064e\u0651', x)   # النّاس
+        x = re.sub('(?<![\u0621-\u0652])([بل]\u0650|[وف]\u064e)[\\s﴿«("]+(?=[\u0621-\u064a])', '\\1', x)
         text = re.sub(r'([؟!.:؛،])[،؛:.]+', r'\1', re.sub(r'([\u064b-\u0652])\1+', r'\1', s.spoken(0, x, {})))
-        assert s.skeleton(text) == s.skeleton(punct(T[i])) or i in FIX, (i, s.skeleton(text), s.skeleton(T[i]))
+        assert solid(text) == solid(punct(T[i])) or i in FIX or typo, (i, s.skeleton(text), s.skeleton(T[i]))
         out.append({'n': int(i), 'text': text, 'fills': n})
     out.sort(key=lambda h: (h['fills'] / len(h['text'].split()), h['n']))
     (s.SPOKEN if hasattr(s, 'SPOKEN') else s.ROOT / 'source_data/hadith').joinpath('enc-spoken.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
