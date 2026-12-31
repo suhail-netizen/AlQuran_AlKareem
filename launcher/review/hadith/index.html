@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <!-- Scholars' review of the hadith readings. Opened only from the link sent to the reviewers
+       (its key follows #k=). Answers go to worker/index.js. Arabic only, by Suhail's choice.
+       Under review/ so the start screen's service worker leaves it alone. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f5c3f">
+  <title>تسامى · مراجعة قراءة الأحاديث</title>
+  <link rel="icon" href="../../brand/icons/favicon.png">
+  <link rel="stylesheet" href="../../theme.css">
+  <script src="../../theme.js"></script>
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <header class="bar"><div>
+    <img src="../../brand/logo-tasama-cream.svg" alt="تسامى">
+    <h1>مراجعة قراءة الأحاديث</h1>
+    <span id="who"></span>
+  </div></header>
+  <p id="status" class="status" role="status" hidden></p>
+  <main id="main"><p class="mut">جارٍ التحميل…</p></main>
+  <script src="review.js"></script>
+</body>
+</html>

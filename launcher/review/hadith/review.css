@@ -1,0 +1,73 @@
+/* Scholars' review of the hadith readings, and its results page. Colours come from ../../theme.css */
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--page-bg); color: var(--ink); font: 1rem/1.7 "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; overflow-x: clip; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h2, h3 { color: var(--title); line-height: 1.4; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { min-height: 44px; padding: 6px 18px; border: 1.5px solid var(--title); border-radius: 10px; background: none; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+.go { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.bar { background: var(--bar-bg); color: #fff; }
+.bar > div, main { width: min(100% - 28px, 900px); margin-inline: auto; }
+.bar > div { display: flex; align-items: center; gap: 14px; padding-block: 8px; }
+.bar img { height: 46px; }
+.bar h1 { flex: 1; color: var(--gold); font-size: 1.45rem; line-height: 1.3; }
+.bar span { font-size: 0.9rem; max-width: 40%; overflow-wrap: anywhere; }
+.status { position: sticky; top: 0; z-index: 2; padding: 8px 16px; text-align: center; background: var(--red); color: #fff; }
+main { padding-block: 22px 60px; display: grid; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.join { width: min(100%, 520px); margin-inline: auto; display: grid; gap: 14px; }
+.join h2 { font-size: 2rem; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input, textarea, select { width: 100%; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--cream); font-weight: 400; font-size: 1rem; }
+.mut { color: var(--muted); font-size: 0.9rem; }
+.err { color: var(--danger); font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
+.head h2 { font-size: 1.6rem; }
+.meter { height: 8px; border-radius: 9px; background: var(--gold-soft); overflow: hidden; margin: 8px 0 12px; }
+.meter i { display: block; height: 100%; background: var(--gold); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.row b { font-size: 1.05rem; }
+.st { font-size: 0.9rem; font-weight: 600; }
+.done { color: var(--title); }
+.busy { color: var(--end); }
+.mine { color: var(--gold-ink); }
+.chk { color: var(--danger); font-size: 0.9rem; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills button { border-radius: 99px; border-color: var(--line); background: var(--surface); padding: 4px 16px; }
+.pills .go, .pills [aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.cards { display: grid; gap: 18px; }
+.cards h3 { font-size: 1.45rem; }
+.txt { font: 1.55rem/2.15 var(--font-title); margin: 8px 0; overflow-wrap: break-word; }
+.txt span { cursor: pointer; border-radius: 6px; padding: 0 2px; }
+@media (hover: hover) { .txt span:hover { background: var(--gold-soft); } }
+.txt .bad, .txt .bad:hover { background: var(--red); color: #fff; }
+.play { display: flex; gap: 10px; align-items: center; }
+audio { flex: 1; width: 100%; height: 48px; }
+.pt { background: var(--gold-soft); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.pt b { font: 700 1.3rem var(--font-title); }
+.act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.act button { flex: 1 1 150px; }
+.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.no { border-color: var(--danger); }
+.no[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.more { display: grid; gap: 10px; margin-top: 12px; }
+.saved { font-size: 0.9rem; color: var(--title); }
+.cards label { margin-top: 12px; }
+
+/* Results */
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.nums b { display: block; font-size: 1.9rem; line-height: 1.25; color: var(--title); }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-block: 12px; }
+.item { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 4px; }
+.item bdi { justify-self: start; }
+.item em { font: 700 1.35rem var(--font-title); color: var(--danger); }
+.item .c { white-space: pre-wrap; overflow-wrap: anywhere; }
+.item .txt { font-size: 1.3rem; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .bar h1 { font-size: 1.2rem; }
+  .txt { font-size: 1.45rem; }
+}
