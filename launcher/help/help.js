@@ -126,7 +126,7 @@
         { h: { ar: 'مرئي أو مسموع', en: 'Watch or Listen' },
           p: { ar: 'الزر <b>«مرئي»</b> يعرض القنوات التلفزيونية، و<b>«مسموع»</b> يعرض الإذاعات.', en: '<b>Watch</b> shows the TV channels, and <b>Listen</b> shows the radio stations.' }, img: 1 },
         { h: { ar: 'شاهد قناة', en: 'Watch a channel' },
-          p: { ar: 'اضغط القناة لتبدأ. من أزرار المشغّل: كتم الصوت، و<b>ملء الشاشة</b>، والإغلاق.', en: 'Tap a channel to start it. The player\'s buttons mute the sound, go <b>Full screen</b>, or close it.' }, img: 1 },
+          p: { ar: 'اضغط القناة لتبدأ. من أزرار المشغّل: كتم الصوت، و<b>ملء الشاشة</b>، والإغلاق. ويظهر تحت الصورة الوقت المتبقي للأذان القادم في مكة المكرمة أو المدينة المنورة، بحسب القناة.', en: 'Tap a channel to start it. The player\'s buttons mute the sound, go <b>Full screen</b>, or close it. The line under the picture counts down to the next athan in Makkah or Madinah, whichever the channel shows.' }, img: 1 },
         { h: { ar: 'استمع إلى إذاعة', en: 'Listen to a station' },
           p: { ar: 'اضغط زر التشغيل على الإذاعة، واضغطه مرة أخرى للإيقاف. يبقى الصوت يعمل وأنت تتنقل في الصفحة.', en: 'Tap the play button on a station, and tap it again to stop. The sound carries on while you move around the page.' }, img: 1 },
       ],
