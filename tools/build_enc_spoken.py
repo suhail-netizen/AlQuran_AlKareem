@@ -73,6 +73,7 @@ WORDS = {     # {id: [(as completed, as spoken)]}: slips in the source's marks
     '8404': [('اسْتٌطْلِقَ', 'اسْتُطْلِقَ')], '6216': [('إِليّ', 'إِلَيَّ')], '6010': [('إِنّكَ', 'إِنَّكَ')], '64660': [('يَقْرَبَنّ', 'يَقْرَبَنَّ')],
     '3537': [('أّعْتَمَ', 'أَعْتَمَ')], '4522': [('جُنٌب', 'جُنُب')], '4300': [('شُعّيْب', 'شُعَيْب')], '65994': [('قَاَل', 'قَال')],
 }
+ADDED = {}    # after main(): {id: the words whose vowels were completed}, for the reviewers
 SKIP = {'5832', '4820', '65784'}  # (4820 and 65784 run about 15 minutes, too long for one recording); hadith left out after reading them
 
 
@@ -142,6 +143,7 @@ def main():
                     typo = typo or bare(r) != bare(w)              # a slip in the source's letters put right
                     if end:
                         r = re.sub('[\u064b-\u0650\u0652]$', '', r)
+                ADDED.setdefault(i, []).append(r)
                 w = r
             if end and re.search('[\u0621-\u064a]$', w) and not re.search('[اىويآة]$', w):
                 w += '\u0652'
@@ -161,7 +163,7 @@ def main():
         x = re.sub('(?<![\u0621-\u0652])((?:[وف]\u064e)?(?:[بك][\u064e\u0650])?ا)ل\u0652?([ثدذرزسشصضطظن])([\u064b-\u0650])(?!\u0651)', '\\1ل\\2\\3\u0651', x)
         x = x.replace('الذِّي', 'الَّذِي')
         x = re.sub('([\u0621-\u064a])\u0651(?=ا)', '\\1\u064e\u0651', x)   # النّاس
-        x = re.sub('(?<![\u0621-\u0652])([بل]\u0650|[وف]\u064e)[\\s﴿«("]+(?=[\u0621-\u064a])', '\\1', x)
+        x = re.sub('(?<![\u0621-\u0652])([بل]\u0650|[وف]\u064e)[\\s:﴿«("]+(?=[\u0621-\u064a])', '\\1', x)
         text = re.sub(r'([؟!.:؛،])[،؛:.]+', r'\1', re.sub(r'([\u064b-\u0652])\1+', r'\1', s.spoken(0, x, {})))
         assert solid(text) == solid(punct(T[i])) or i in FIX or typo, (i, s.skeleton(text), s.skeleton(T[i]))
         out.append({'n': int(i), 'text': text, 'fills': n})
