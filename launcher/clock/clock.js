@@ -10,11 +10,14 @@
   const P = window.Prayer;
   const $ = (id) => document.getElementById(id);
   let lang = 'ar';
-  try { lang = localStorage.getItem('app.lang') === 'en' ? 'en' : 'ar'; } catch (e) { /* ignore */ }
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  $('lock-word').textContent = lang === 'ar' ? 'الشاشة مقفلة' : 'Screen locked';
-  document.title = lang === 'ar' ? 'ساعة الصلاة' : 'Prayer clock';
+  function readLang() {
+    try { lang = localStorage.getItem('app.lang') === 'en' ? 'en' : 'ar'; } catch (e) { /* ignore */ }
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('lock-word').textContent = lang === 'ar' ? 'الشاشة مقفلة' : 'Screen locked';
+    document.title = lang === 'ar' ? 'ساعة الصلاة' : 'Prayer clock';
+  }
+  readLang();
 
   function draw() {
     const now = new Date();
@@ -37,6 +40,8 @@
     $('stage').style.transform = `translate(${((m * 7) % 21) - 10}px, ${((m * 11) % 21) - 10}px)`;
   }
   draw();
+  // Changed on the lock around this page (../lock.js).
+  window.addEventListener('storage', (e) => { if (e.key === 'app.lang') { readLang(); draw(); } });
   setInterval(draw, 15000);
   // Left on for hours: reload about once an hour so site updates arrive.
   setTimeout(() => { if (navigator.onLine) location.reload(); }, 60 * 60000);

@@ -663,6 +663,8 @@ function leaveWelcome() { if (store.get('app.langChosen') === '1') afterLanguage
 $('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#welcome-lang')) leaveWelcome(); });
 // Locked while the welcome screen showed: unlocking opens the menu, never the welcome screen again.
 window.addEventListener('screenlock', () => { if (current === 'welcome') leaveWelcome(); });
+// The lock's language button (lock.js): this page changes in place.
+window.addEventListener('locklang', (e) => { e.preventDefault(); toggleLang(); if (current === 'settings') showSettings(); });
 $('welcome-lang').addEventListener('click', toggleLang);
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);

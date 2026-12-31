@@ -170,7 +170,7 @@
         { h: { ar: 'حسابي', en: 'My account' },
           p: { ar: 'زر <b>«حسابي»</b> فيه بياناتك والمظهر وإعدادات مواقيت الصلاة و«حذف بياناتي».', en: '<b>My account</b> holds your details, the look, the Prayer times settings and «Delete my data».' }, img: 1 },
         { h: { ar: 'قفل الشاشة', en: 'Lock the screen' },
-          p: { ar: 'زر <b>«قفل»</b> أعلى الشاشة يمنع اللمس بالخطأ وتظهر ساعة الصلاة. لفتحها اضغط مطوّلًا (ثانيتين) على المساحة المحددة أسفل الشاشة، فتعود إلى حيث كنت. وتظهر شاشة القفل نفسها إذا تُرك الجهاز دون لمس أو بعد إضاءة شاشته. لا حاجة إلى كلمة مرور.', en: 'The <b>Lock</b> button at the top stops accidental taps and shows the prayer clock. To unlock, press and hold the marked area at the bottom for two seconds; you return to where you were. The same lock screen appears when the tablet is left alone or wakes up. There is no password.' }, img: 1 },
+          p: { ar: 'زر <b>«قفل»</b> أعلى الشاشة يمنع اللمس بالخطأ وتظهر ساعة الصلاة. لفتحها اضغط مطوّلًا (ثانيتين) على المساحة المحددة أسفل الشاشة، فتعود إلى حيث كنت. ولتغيير اللغة والشاشة مقفلة اضغط مطوّلًا على الزر في أعلاها. وتظهر شاشة القفل نفسها إذا تُرك الجهاز دون لمس أو بعد إضاءة شاشته. لا حاجة إلى كلمة مرور.', en: 'The <b>Lock</b> button at the top stops accidental taps and shows the prayer clock. To unlock, press and hold the marked area at the bottom for two seconds; you return to where you were. To change the language while locked, press and hold the button in its top corner. The same lock screen appears when the tablet is left alone or wakes up. There is no password.' }, img: 1 },
       ],
       tip: { ar: 'في كل تطبيق زر «مساعدة» مثل هذا يشرح طريقة استخدامه.', en: 'Every app has a Help button like this one that explains how to use it.' },
     },

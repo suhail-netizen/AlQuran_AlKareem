@@ -11,6 +11,10 @@
 // Only the welcome screen is not returned to: it gives way to the apps menu (launcher.js, 'screenlock').
 // Prayer-time alerts still show on top, and their button works.
 //
+// The button in the top corner names the other language; held for LANG_MS it changes the language of the lock and of the
+// whole app, still locked (Suhail, 1 Jan 2027). The page underneath loads again in that language at the same place.
+// It waits while something plays or a dialog is open there; unlocked before that, it changes when next opened.
+//
 // Start URL settings (remembered): &idle=10 minutes in the apps, &clockidle=3 minutes on the start screen and menu
 // (0 = off), &clockwake=0 (not on wake). With Fully Kiosk's JavaScript Interface on, its screenOn event is used too.
 //
@@ -22,14 +26,15 @@
 (function () {
   const ROOT = new URL('./', document.currentScript.src).href;
   const HOLD_MS = 2000;
+  const LANG_MS = 1000;
   const KEY = 'app.locked';
   if (new URLSearchParams(location.search).has('inlock')) return;      // the clock shown inside the lock itself
 
   // clock/ opened by its own address is locked too; unlocking it goes back, or to the apps menu.
   const ON_CLOCK = location.href.split(/[?#]/)[0].replace(/index\.html$/, '') === ROOT + 'clock/' && !new URLSearchParams(location.search).has('saver');
   const T = {
-    ar: { btn: 'قفل', title: 'قفل الشاشة', hint: 'اضغط هنا مطوّلًا لفتح الشاشة', hold: 'استمر بالضغط…' },
-    en: { btn: 'Lock', title: 'Lock the screen', hint: 'Press and hold here to unlock', hold: 'Keep holding…' },
+    ar: { btn: 'قفل', title: 'قفل الشاشة', hint: 'اضغط هنا مطوّلًا لفتح الشاشة', hold: 'استمر بالضغط…', name: 'العربية', press: 'اضغط مطوّلًا' },
+    en: { btn: 'Lock', title: 'Lock the screen', hint: 'Press and hold here to unlock', hold: 'Keep holding…', name: 'English', press: 'Press and hold' },
   };
   const lang = () => ((document.documentElement.lang || 'ar').slice(0, 2) === 'en' ? 'en' : 'ar');
   const stored = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
@@ -38,6 +43,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
+html.lock-arriving, html.lock-arriving body { background: #050b08 !important; }
 html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
 .lk { position: fixed; inset: 0; z-index: 2147482000; background: #050b08; color: #e9e2d2; visibility: visible;
   touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
@@ -53,10 +59,20 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
 .lk-area:focus-visible { outline: 2px solid #f5efe3; outline-offset: 3px; }
 .lk-area > * { position: relative; pointer-events: none; }
 .lk-area svg { flex: none; width: 40px; height: 40px; fill: none; stroke: #d4ae62; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The other language: always in the same corner, so it can be changed back at once */
+.lk-lang { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); overflow: hidden;
+  min-width: 124px; min-height: 52px; padding: 8px 18px; border: 1.5px solid rgba(212, 174, 98, .7); border-radius: 26px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; background: #0f3024; color: #f5efe3; font: inherit; font-size: 1.05rem;
+  cursor: pointer; touch-action: none; opacity: .8; transition: opacity .3s; }
+.lk.awake .lk-lang { opacity: 1; }
+.lk-lang:focus { outline: none; }
+.lk-lang > * { position: relative; pointer-events: none; }
+.lk-lang svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #d4ae62; stroke-width: 1.6; stroke-linecap: round; }
 /* The area fills with gold-green from the reading side while it is held */
-.lk-area .lk-fill { position: absolute; inset: 0; background: #2f7d55; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
-.lk-area:dir(rtl) .lk-fill { transform-origin: right; }
-.lk.holding .lk-fill { transform: scaleX(1); transition: transform ${HOLD_MS}ms linear; }
+.lk-area .lk-fill, .lk-lang .lk-fill { position: absolute; inset: 0; background: #2f7d55; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.lk-area:dir(rtl) .lk-fill, .lk-lang:dir(rtl) .lk-fill { transform-origin: right; }
+.lk.holding .lk-area .lk-fill { transform: scaleX(1); transition: transform ${HOLD_MS}ms linear; }
+.lk-lang.holding .lk-fill { transform: scaleX(1); transition: transform ${LANG_MS}ms linear; }
 /* A touch anywhere else points to the area */
 .lk.point .lk-area { animation: lk-point .7s ease-out; }
 @keyframes lk-point { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 174, 98, 0); } 35% { box-shadow: 0 0 0 14px rgba(212, 174, 98, .45); } }
@@ -69,9 +85,11 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
 @media print { .lk { display: none; } }`;
   document.head.appendChild(css);
 
+  let shown = null;                    // the lock's language
+  let langTimer = null, tipTimer = null, applyTimer = null;
   let box = null, holdTimer = null, dimTimer = null, layer = null, inerted = [];
 
-  const hint = (k) => { if (box) box.querySelector('.lk-hint').textContent = T[lang()][k]; };
+  const hint = (k) => { if (box) box.querySelector('.lk-hint').textContent = T[shown][k]; };
   // Any touch brightens the area for a few seconds.
   function wake() {
     if (!box) return;
@@ -80,7 +98,7 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
     dimTimer = setTimeout(() => { if (box) box.classList.remove('awake'); }, 5000);
   }
   function startHold() {
-    if (holdTimer || !box) return;
+    if (holdTimer || langTimer || !box) return;
     wake();
     box.classList.add('holding');
     hint('hold');
@@ -91,6 +109,56 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
     clearTimeout(holdTimer);
     holdTimer = null;
     if (box) { box.classList.remove('holding'); hint('hint'); wake(); }
+  }
+  // ---- The language button ----
+  const other = () => (shown === 'ar' ? 'en' : 'ar');
+  function label(tip) {
+    if (!box) return;
+    clearTimeout(tipTimer);
+    const b = box.querySelector('.lk-lang'), t = T[other()];
+    b.lang = other();
+    b.dir = other() === 'ar' ? 'rtl' : 'ltr';
+    b.setAttribute('aria-label', `${t.name}: ${t.press}`);
+    b.querySelector('.lk-name').textContent = tip ? t.press : t.name;
+    if (tip) tipTimer = setTimeout(label, 2500);
+  }
+  function words() {
+    box.lang = shown;
+    box.dir = shown === 'ar' ? 'rtl' : 'ltr';
+    hint('hint');
+    label();
+  }
+  function startLang() {
+    if (langTimer || holdTimer || !box) return;
+    wake();
+    box.querySelector('.lk-lang').classList.add('holding');
+    langTimer = setTimeout(() => { endLang(); switchLang(); }, LANG_MS);
+  }
+  function endLang(e) {
+    if (!langTimer) return;
+    clearTimeout(langTimer);
+    langTimer = null;
+    if (!box) return;
+    box.querySelector('.lk-lang').classList.remove('holding');
+    if (e) label(true);                // let go too soon: say how
+  }
+  function switchLang() {
+    shown = other();
+    try { localStorage.setItem('app.lang', shown); } catch (e) { return; }
+    words();                           // the clock changes by itself (clock/clock.js, 'storage')
+    applyLang();
+  }
+  // Loading the page again would stop its sound, or close a dialog with something typed in it.
+  const occupied = () => playing() || !!document.querySelector('dialog:modal, .athan-banner');
+  function applyLang() {
+    clearTimeout(applyTimer);
+    if (!box || shown === lang()) return;
+    // The start screen changes without loading again.
+    if (!window.dispatchEvent(new CustomEvent('locklang', { cancelable: true }))) return;
+    if (occupied()) { applyTimer = setTimeout(applyLang, 2000); return; }
+    try { sessionStorage.setItem('nav.scroll', '1'); } catch (e) { /* ignore */ }
+    const own = document.getElementById('lang-btn');       // saves what the page needs to, then loads it again
+    if (own) own.click(); else location.reload();
   }
   // Android's Back, where the browser can tell us: it stays locked.
   function guardBack() {
@@ -107,13 +175,16 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
   function on() {
     if (box || !document.body) return;
     store(true);
+    shown = saved('app.lang', 'ar') === 'en' ? 'en' : 'ar';
     box = document.createElement('div');
     box.className = ON_CLOCK ? 'lk clear' : 'lk';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.innerHTML = `${ON_CLOCK ? '' : `<iframe src="${ROOT}clock/?inlock=1" tabindex="-1" aria-hidden="true"></iframe>`}
-      <button type="button" class="lk-area"><span class="lk-fill"></span><svg viewBox="0 0 24 24" aria-hidden="true">${PADLOCK}</svg><span class="lk-hint"></span></button>`;
-    hint('hint');
+      <button type="button" class="lk-area"><span class="lk-fill"></span><svg viewBox="0 0 24 24" aria-hidden="true">${PADLOCK}</svg><span class="lk-hint"></span></button>
+      <button type="button" class="lk-lang"><span class="lk-fill"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="lk-name"></span></button>`;
+    words();
+    const langBtn = box.querySelector('.lk-lang');
     const btn = box.querySelector('.lk-area');
     // Nothing that touches the lock may reach the page's own listeners.
     ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'wheel', 'contextmenu'].forEach((ev) => {
@@ -124,13 +195,15 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
     });
     box.addEventListener('pointerdown', (e) => {
       wake();
-      if (btn.contains(e.target)) return;
+      if (btn.contains(e.target) || langBtn.contains(e.target)) return;
       box.classList.remove('point');
       void box.offsetWidth;            // starts the animation again
       box.classList.add('point');
     });
     btn.addEventListener('pointerdown', (e) => { if (e.button === 0) startHold(); });
     ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((ev) => btn.addEventListener(ev, endHold));
+    langBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) startLang(); });
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((ev) => langBtn.addEventListener(ev, endLang));
     // The page beneath takes no focus or keys (this also closes the on-screen keyboard).
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     // An open dialog lies above everything else on the page: then the lock goes inside it.
@@ -152,6 +225,8 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
   function drop() {
     const old = box;
     box = null;
+    [langTimer, tipTimer, applyTimer].forEach(clearTimeout);
+    langTimer = null;
     if (layer) { layer.done(); layer = null; }
     inerted.forEach((el) => { el.inert = false; });
     inerted = [];
@@ -181,7 +256,7 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
   const saved = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const HIDDEN = 'app.hiddenAt';        // when the screen went off; kept in case the page is loaded again on wake
   let idleMin = 0, idleTimer = null;
-  const playing = () => ['Recite', 'LiveTV', 'LiveRadio'].some((n) => window[n] && window[n].busy && window[n].busy());
+  const playing = () => ['Recite', 'LiveTV', 'LiveRadio', 'HadithListen'].some((n) => window[n] && window[n].busy && window[n].busy());
   function resetIdle() {
     clearTimeout(idleTimer);
     if (idleMin > 0) idleTimer = setTimeout(() => { if (playing()) resetIdle(); else on(); }, idleMin * 60000);
