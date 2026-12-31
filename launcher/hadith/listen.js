@@ -143,5 +143,5 @@ window.HadithListen = (() => {
     return b.bar;
   }
 
-  return { ready, bar, save };
+  return { ready, bar, save, busy: () => !audio.paused };
 })();
