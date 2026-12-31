@@ -1,9 +1,9 @@
 // Screensaver page (clock/): the 24-hour prayer clock, the time, the dates and the next prayer.
 // Language and prayer settings are the tablet's own (from the start screen and the prayer times app).
-// The start screen opens it after a few minutes untouched or when the screen comes on (clock/saver.js).
+// The lock screen (../lock.js) shows it after a few minutes untouched, on waking, or when the padlock is tapped.
 // As Fully Kiosk's own screensaver page use clock/?saver=1: Fully closes it on a tap, so the page is not locked.
-// Otherwise it is locked (../lock.js): holding the marked area opens the welcome screen. The screen lock on the other
-// pages shows this page too, as clock/?inlock=1.
+// Otherwise it is locked (../lock.js): holding the marked area goes back, or to the apps menu. The lock screen on
+// every page shows this page as clock/?inlock=1.
 (function () {
   // Leaves room below for the unlock area (../lock.js).
   if (!new URLSearchParams(location.search).has('saver')) document.body.classList.add('locked');
@@ -13,6 +13,7 @@
   try { lang = localStorage.getItem('app.lang') === 'en' ? 'en' : 'ar'; } catch (e) { /* ignore */ }
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lock-word').textContent = lang === 'ar' ? 'الشاشة مقفلة' : 'Screen locked';
   document.title = lang === 'ar' ? 'ساعة الصلاة' : 'Prayer clock';
 
   function draw() {

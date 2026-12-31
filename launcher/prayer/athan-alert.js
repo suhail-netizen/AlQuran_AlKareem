@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // Prayer-time alert: when a prayer's time comes in, a banner shows on top of whatever screen is open
-// (start screen, apps, screensaver clock, Quran reader) and the Takbir or the full Athan plays.
+// (start screen, apps, lock screen, Quran reader) and the Takbir or the full Athan plays.
 // Each of the five prayers has its own choice, set in Prayer times > Settings > Alerts:
 //   'takbir' = banner and the opening Takbir (default) (sounds/takbir.mp3, the Athan's first 12 s, faded out),
 //   'athan' = banner and the full Athan (sounds/athan.mp3, about 3.5 min; the banner button stops it),
@@ -70,7 +70,7 @@
 
   // ---- Sound ----
   // One player for the Takbir and the Athan. Files come through the service worker, so they play offline.
-  let audio = null, fullyPlaying = false, saverPaused = false;
+  let audio = null, fullyPlaying = false;
   const player = () => { if (!audio) { audio = new Audio(); audio.preload = 'auto'; audio.addEventListener('ended', ended); } return audio; };
   function play(kind) {
     const url = kind === 'athan' ? ATHAN : TAKBIR;
@@ -78,8 +78,6 @@
     const a = player();
     a.src = url;
     a.currentTime = 0;
-    // While the Athan plays, the start screen does not switch to the screensaver (which would cut it off).
-    if (kind === 'athan' && window.ClockSaver && ClockSaver.pause) { ClockSaver.pause(true); saverPaused = true; }
     // Other sounds on the page (the Quran reader's recitation, recite.js) pause until it ends.
     soundEvent(true);
     try {
@@ -106,7 +104,6 @@
   }
   function ended() {
     soundEvent(false);
-    if (saverPaused && window.ClockSaver && ClockSaver.pause) { ClockSaver.pause(false); saverPaused = false; }
     if (banner) setButton();
   }
   const athanPlaying = () => !!(audio && !audio.paused && /athan\.mp3/.test(audio.src || '')) || fullyPlaying;
@@ -165,7 +162,7 @@
     banner.querySelector('.athan-title').textContent = T[l].now(name);
     banner.querySelector('.athan-sub').textContent = `${P.formatTime(time, l, s)} · ${n.loc.name[l]}`;
     const ok = banner.querySelector('.athan-ok');
-    // The tap stays on the banner (so the screensaver clock does not also close).
+    // The tap stays on the banner (so nothing underneath takes it).
     ['pointerdown', 'click'].forEach((ev) => banner.addEventListener(ev, (e) => e.stopPropagation()));
     // While the Athan plays the button stops it (the banner stays); otherwise OK closes the banner.
     ok.addEventListener('click', () => {

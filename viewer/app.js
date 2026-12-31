@@ -22,8 +22,7 @@ const ayahDigits = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
 // 0. Language and kiosk settings, chosen on the start screen (../) and shared through localStorage:
 //    app.lang     'ar' (default) or 'en': the buttons and menus; the Mushaf itself is always Arabic.
 //    app.kiosk    '1' on the kiosk tablets: hides links and buttons that leave or break the app,
-//                 saves the whole Mushaf for offline reading, and returns to the start screen when idle.
-//    app.idleMin  minutes without a touch before returning to the start screen (kiosk; default 10).
+//                 saves the whole Mushaf for offline reading, and shows the lock screen when idle or on wake (../lock.js).
 //    app.launcher '1' when the start screen exists: shows the Home button.
 // Review link (https://app.mutasami.sa/review/, which opens ?review=1): the reader on its own, for people
 // asked to review it. No Home button, no kiosk behaviour, no prayer-time alerts. Kept for the browser tab
@@ -44,7 +43,6 @@ const REVIEW = (() => {
 const EN = setting('app.lang') === 'en';
 const KIOSK = !REVIEW && setting('app.kiosk') === '1';
 const FROM_LAUNCHER = !REVIEW && setting('app.launcher') === '1';
-const IDLE_MIN = KIOSK ? (parseInt(setting('app.idleMin', '10'), 10) || 0) : 0;
 const tx = (arText, enText) => (EN ? enText : arText);
 const num = (n) => (EN ? String(n) : ar(n));
 const surahNameAr = (id) => INDEX.surahs[id - 1].name;
@@ -66,19 +64,6 @@ function applyKiosk() {
   if (!KIOSK) return;
   document.body.classList.add('kiosk');
   document.addEventListener('contextmenu', (e) => e.preventDefault());
-}
-
-// Back to the start screen's welcome page after IDLE_MIN minutes without a touch (kiosk only).
-function setupIdle() {
-  if (!(IDLE_MIN > 0 && FROM_LAUNCHER)) return;
-  let timer = null;
-  const reset = () => {
-    clearTimeout(timer);
-    // Not while the whole Mushaf is downloading, or while a recitation plays or downloads (recite.js).
-    timer = setTimeout(() => { if (!downloading && !(window.Recite && Recite.busy())) Nav.sleep(); else reset(); }, IDLE_MIN * 60000);
-  };
-  ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
-  reset();
 }
 
 // ------------------------------------------------------------------
@@ -369,7 +354,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupOffline();
   setupTafsir();
   setupTafsirSheet();
-  setupIdle();
   setupFullScreen();
   setupBackGuard();
   $('lang-btn').addEventListener('click', () => {
