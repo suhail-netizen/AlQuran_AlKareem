@@ -73,7 +73,8 @@ def openrouter(tts, voice, text):
     """The same Google model paid through OpenRouter (no daily limit): raw 24 kHz mono PCM."""
     # The cloud environment puts the real key in the header; elsewhere set OPENROUTER_API_KEY.
     body = {'model': f'google/{tts}', 'input': text, 'voice': voice, 'response_format': 'pcm'}
-    for k in range(8):
+    k, waited = 0, 0
+    while k < 8:
         req = urllib.request.Request('https://openrouter.ai/api/v1/audio/speech', json.dumps(body).encode(), {
             'Authorization': 'Bearer ' + os.environ.get('OPENROUTER_API_KEY', 'dummy'), 'Content-Type': 'application/json'})
         try:
@@ -83,11 +84,16 @@ def openrouter(tts, voice, text):
                 return raw
         except urllib.error.HTTPError as e:
             msg = e.read().decode()
+            if 'in_flight' in msg and waited < 1800:          # the credit left is held by the recordings under way
+                time.sleep(4)
+                waited += 4
+                continue
             if e.code not in (408, 429, 500, 502, 503) and 'in_flight' not in msg:
                 raise SystemExit(f'{e.code} {msg[:400]}')
         except (TimeoutError, urllib.error.URLError):
             pass
         time.sleep(min(5 * 2 ** k, 40))
+        k += 1
     raise Quota(f'{tts} through OpenRouter: no answer')
 
 
