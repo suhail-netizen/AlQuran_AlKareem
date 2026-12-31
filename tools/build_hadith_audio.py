@@ -5,7 +5,7 @@
     GEMINI_API_KEY=... python3 tools/build_hadith_audio.py check --out <dir> [--only 1,2]
     python3 tools/build_hadith_audio.py approve --out <dir> --numbers 1-50
 
-Each step takes --section (nawawi when left out, umdah or bulugh).
+Each step takes --section (nawawi when left out, umdah, bulugh or enc).
 
 record   reads source_data/hadith/<section>-spoken.json with Google Gemini TTS into <dir>/wav/NNN.wav and
          <dir>/NNN.webm (Opus 24 kbps mono, silence trimmed, even loudness). Files already there are kept,
@@ -180,7 +180,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('step', choices=['record', 'check', 'approve'])
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--section', default='nawawi', choices=['nawawi', 'umdah', 'bulugh'])
+    ap.add_argument('--section', default='nawawi', choices=['nawawi', 'umdah', 'bulugh', 'enc'])
     ap.add_argument('--jobs', type=int, default=1, help='recordings made at the same time')
     ap.add_argument('--voice', default='Iapetus')
     ap.add_argument('--tts', default=TTS, help='the model that reads')
