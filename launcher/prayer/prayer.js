@@ -10,7 +10,6 @@
   const setting = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lang = setting('app.lang') === 'en' ? 'en' : 'ar';
   const KIOSK = setting('app.kiosk') === '1';
-  const IDLE_MIN = KIOSK ? (parseInt(setting('app.idleMin', '10'), 10) || 0) : 0;
 
   const T = {
     ar: {
@@ -44,8 +43,6 @@
   document.title = T.title;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
   if (KIOSK) document.body.classList.add('kiosk');
-  // Prayer clock screensaver when the screen comes back on (kiosk mode; clock/saver.js).
-  if (KIOSK && window.ClockSaver) ClockSaver.init();
 
   // ---- Today ----
   function renderToday() {
@@ -414,12 +411,6 @@
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('title').addEventListener(ev, () => clearTimeout(hold)));
   document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
 
-  if (IDLE_MIN > 0) {
-    let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { Nav.sleep(); }, IDLE_MIN * 60000); };
-    ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
-    reset();
-  }
 
   render();
   // prayer/#qibla opens the Qibla page directly.

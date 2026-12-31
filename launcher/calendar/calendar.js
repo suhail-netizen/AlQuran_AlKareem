@@ -46,7 +46,6 @@
   document.title = T.title;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
   if (KIOSK) document.body.classList.add('kiosk');
-  if (KIOSK && window.ClockSaver) ClockSaver.init();
 
   // ---- Days: a Gregorian calendar day is a whole number of days since 1970-01-01 ----
   const settings = () => P.getSettings();
@@ -340,12 +339,4 @@
   $('lang-btn').addEventListener('click', () => { put('app.lang', AR ? 'en' : 'ar'); location.reload(); });
   document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
 
-  // Kiosk: back to the start screen after the usual idle minutes.
-  const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
-  if (IDLE_MIN > 0) {
-    let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { Nav.sleep(); }, IDLE_MIN * 60000); };
-    ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
-    reset();
-  }
 })();

@@ -1,18 +1,22 @@
 // ------------------------------------------------------------------
-// Screen lock against accidental taps (Suhail, 29 Dec 2026). No password.
+// The lock screen: one screen for the padlock, for idle time and for waking from sleep. No password.
+// (Suhail: a lock against accidental taps, 29 Dec 2026; one lock screen that always returns to the page, 31 Dec 2026.)
 //
-// A padlock beside the Home button of every top bar covers the screen with the 24-hour prayer clock (clock/).
+// It covers the page with the 24-hour prayer clock (clock/) and comes on when
+//   - the padlock beside the first button of a top bar is tapped,
+//   - nobody has touched the tablet for a while (kiosk mode; not while a recitation or broadcast plays), or
+//   - the screen comes back on after being off (kiosk mode).
 // While it is locked, taps, swipes and keys do nothing; holding the marked area at the bottom for HOLD_MS unlocks and
-// shows the same screen again, exactly as it was: the page stays open underneath, so a recitation or broadcast
-// carries on playing. Prayer-time alerts still show on top, and their button works.
+// shows the same page again, exactly as it was: the page stays open underneath, so sound carries on playing.
+// Only the welcome screen is not returned to: it gives way to the apps menu (launcher.js, 'screenlock').
+// Prayer-time alerts still show on top, and their button works.
 //
-// The screensaver (clock/, opened by clock/saver.js when idle or on wake) is locked the same way; unlocking that one
-// opens the start screen, as after any sleep. As Fully's own screensaver page, clock/?saver=1, it is not locked:
-// there Fully closes it.
+// Start URL settings (remembered): &idle=10 minutes in the apps, &clockidle=3 minutes on the start screen and menu
+// (0 = off), &clockwake=0 (not on wake). With Fully Kiosk's JavaScript Interface on, its screenOn event is used too.
 //
 // It locks the app only. The power button and the tablet's own pull-down menu are the kiosk browser's business.
 // 'app.locked' in sessionStorage puts the lock back if the page underneath changes or reloads; closing the app clears it.
-// While locked, nav.js and clock/saver.js do not move to another screen when idle, so the place is kept.
+// If the kiosk browser loads its Start URL again on wake, nav.js (resume) brings back the page that was open.
 // Load it in <head> after nav.js. In code: ScreenLock.on(), .off(), .isOn() (plain "Lock" is a browser name).
 // ------------------------------------------------------------------
 (function () {
@@ -21,7 +25,7 @@
   const KEY = 'app.locked';
   if (new URLSearchParams(location.search).has('inlock')) return;      // the clock shown inside the lock itself
 
-  // clock/ itself is the screensaver: it is locked whenever it shows, and unlocking it opens the start screen.
+  // clock/ opened by its own address is locked too; unlocking it goes back, or to the apps menu.
   const ON_CLOCK = location.href.split(/[?#]/)[0].replace(/index\.html$/, '') === ROOT + 'clock/' && !new URLSearchParams(location.search).has('saver');
   const T = {
     ar: { btn: 'قفل', title: 'قفل الشاشة', hint: 'اضغط هنا مطوّلًا لفتح الشاشة', hold: 'استمر بالضغط…' },
@@ -35,14 +39,14 @@
   const css = document.createElement('style');
   css.textContent = `
 html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
-.lk { position: fixed; inset: 0; z-index: 2147482000; background: #0a241a; color: #e9e2d2; visibility: visible;
+.lk { position: fixed; inset: 0; z-index: 2147482000; background: #050b08; color: #e9e2d2; visibility: visible;
   touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent; font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; }
 .lk.clear { background: none; }
 .lk iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .lk-area { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); overflow: hidden;
   width: min(440px, calc(100vw - 32px)); min-height: 88px; padding: 10px 22px; border: 2px solid #d4ae62; border-radius: 24px;
-  display: flex; align-items: center; justify-content: center; gap: 16px; background: #123a2a; color: #f5efe3; font: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 16px; background: #0f3024; color: #f5efe3; font: inherit;
   font-size: clamp(1.1rem, 3vmin, 1.4rem); font-weight: 600; line-height: 1.35; cursor: pointer; touch-action: none; opacity: .8; transition: opacity .3s; }
 .lk.awake .lk-area { opacity: 1; }
 .lk-area:focus { outline: none; }
@@ -129,12 +133,30 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
     ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((ev) => btn.addEventListener(ev, endHold));
     // The page beneath takes no focus or keys (this also closes the on-screen keyboard).
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    inerted = [...document.body.children].filter((el) => !el.inert && !el.classList.contains('athan-banner') && !/^(SCRIPT|STYLE)$/.test(el.tagName));
+    // An open dialog lies above everything else on the page: then the lock goes inside it.
+    const full = document.fullscreenElement;
+    if (full && !full.contains(document.body)) document.exitFullscreen().catch(() => {});
+    const dialog = [...document.querySelectorAll('dialog:modal')].pop();
+    const host = dialog || document.body;
+    if (dialog) dialog.addEventListener('close', () => { if (box) { drop(); on(); } }, { once: true });
+    inerted = [...host.children].filter((el) => !el.inert && !el.classList.contains('athan-banner') && !/^(SCRIPT|STYLE)$/.test(el.tagName));
     inerted.forEach((el) => { el.inert = true; });
-    document.body.appendChild(box);
+    host.appendChild(box);
     document.documentElement.classList.remove('lock-arriving');
     guardBack();
     wake();
+    window.dispatchEvent(new Event('screenlock'));
+  }
+
+  // Takes the lock off the page; returns its cover, still in place.
+  function drop() {
+    const old = box;
+    box = null;
+    if (layer) { layer.done(); layer = null; }
+    inerted.forEach((el) => { el.inert = false; });
+    inerted = [];
+    old.remove();
+    return old;
   }
 
   function off() {
@@ -144,19 +166,53 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
     store(false);
     document.documentElement.classList.remove('lock-arriving');
     if (!box) return;
-    const old = box;
-    box = null;
-    if (layer) { layer.done(); layer = null; }
-    inerted.forEach((el) => { el.inert = false; });
-    inerted = [];
+    const host = box.parentNode, old = drop();
+    if (ON_CLOCK) { Nav.back(ROOT + '#menu'); return; }
     // The finger is still down: keep the cover, unseen, until it lifts so that nothing underneath is tapped.
-    if (ON_CLOCK) { Nav.sleep(); return; }
     old.style.opacity = '0';
+    host.appendChild(old);
     const done = () => { clearTimeout(t); old.remove(); };
     const t = setTimeout(done, 3000);
     ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, () => setTimeout(done, 60), { once: true, capture: true }));
-    // Every screen counts its idle minutes from the last of these events: start counting again from now.
-    document.dispatchEvent(new Event('wheel'));
+    resetIdle();
+  }
+
+  // ---- Idle time and waking (kiosk mode) ----
+  const saved = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const HIDDEN = 'app.hiddenAt';        // when the screen went off; kept in case the page is loaded again on wake
+  let idleMin = 0, idleTimer = null;
+  const playing = () => ['Recite', 'LiveTV', 'LiveRadio'].some((n) => window[n] && window[n].busy && window[n].busy());
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    if (idleMin > 0) idleTimer = setTimeout(() => { if (playing()) resetIdle(); else on(); }, idleMin * 60000);
+  }
+  function hiddenFor() {
+    let at = 0;
+    try { at = Number(sessionStorage.getItem(HIDDEN)) || 0; sessionStorage.removeItem(HIDDEN); } catch (e) { /* ignore */ }
+    return at ? Date.now() - at : 0;
+  }
+  function setupKiosk() {
+    let review = false;
+    try { review = sessionStorage.getItem('app.review') === '1'; } catch (e) { /* ignore */ }
+    if (saved('app.kiosk', '') !== '1' || review || ON_CLOCK) return;
+    const start = location.href.split(/[?#]/)[0].replace(/index\.html$/, '') === ROOT;
+    idleMin = Math.max(0, parseInt(start ? saved('app.clockIdle', '3') : saved('app.idleMin', '10'), 10) || 0);
+    ['pointerdown', 'keydown', 'wheel', 'input', 'scroll', 'hadith-listening'].forEach((ev) =>
+      document.addEventListener(ev, resetIdle, { passive: true, capture: true }));
+    resetIdle();
+    if (saved('app.clockWake', '1') !== '0') {
+      // The screen going off hides the page; back after 15 s or more counts as waking.
+      const woke = () => { if (!document.hidden && hiddenFor() > 15000) on(); };
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { try { sessionStorage.setItem(HIDDEN, String(Date.now())); } catch (e) { /* ignore */ } } else woke();
+      });
+      woke();
+      try { if (window.fully && typeof window.fully.bind === 'function') window.fully.bind('screenOn', 'ScreenLock.on();'); } catch (e) { /* ignore */ }
+    }
+    // Locked for hours: fetch the site's updates about once an hour, ready for the next page that opens.
+    setInterval(() => {
+      if (box && navigator.onLine && navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then((l) => l.forEach((x) => x.update().catch(() => {}))).catch(() => {});
+    }, 60 * 60000);
   }
 
   window.addEventListener('keydown', onKey, true);
@@ -184,6 +240,7 @@ html.lock-arriving body > :not(.lk) { visibility: hidden !important; }
     refresh();
     new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     if (stored() || ON_CLOCK) on();
+    setupKiosk();
   }
   window.ScreenLock = { on, off, isOn: () => !!box || stored() };
   if (stored()) document.documentElement.classList.add('lock-arriving');

@@ -14,7 +14,7 @@
 //  - Loudness: every reciter plays at the level of the quietest recording, al-Husary Muallim (LEVELS below).
 //    The change is written into the Opus header of the copy being played; saved and served files stay as they are.
 //  - Kiosk: playback pauses for the prayer-time Takbir/Athan (athan-alert.js sends "app-sound") and
-//    resumes after it; while it plays the reader does not go back to the start screen when idle, and
+//    resumes after it; while it plays the reader does not lock itself when idle, and
 //    the screen stays on (Wake Lock). The tablets need audio.mutasami.sa in Fully's whitelist.
 // Settings on the device: quran.recite.reciter, quran.recite.mode ('one' | 'cont'), quran.recite.chosen.
 // ?audiobase=<url> (remembered as app.audioBase; ?audiobase=default clears it) serves the files from

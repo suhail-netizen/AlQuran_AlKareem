@@ -1,6 +1,6 @@
 // The Live screen: one page with two tabs, Video (TV channels, ../tv/tv.js) and Audio (radio
 // stations, radio.js). This file runs the page around them: language, tabs, the no-internet note,
-// the Home and language buttons, and the kiosk idle return. Only one broadcast plays at a time.
+// the Home and language buttons. Only one broadcast plays at a time.
 // Open a tab directly with radio/#video or radio/#audio (the old tv/ address forwards to #video).
 // Saved on the tablet (removed only by "Delete my data"): 'live.tab' (the tab last open).
 (function () {
@@ -70,18 +70,4 @@
     location.reload();
   });
   document.addEventListener('contextmenu', (e) => { if (KIOSK) e.preventDefault(); });
-
-  // Kiosk: back to the start screen after the usual idle minutes, but never while something plays.
-  // (No clock screensaver here: it would stop the broadcast.)
-  const busy = () => (window.LiveTV && window.LiveTV.busy()) || (window.LiveRadio && window.LiveRadio.busy());
-  const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
-  if (IDLE_MIN > 0) {
-    let idle = null;
-    const reset = () => {
-      clearTimeout(idle);
-      idle = setTimeout(() => { if (busy()) reset(); else Nav.sleep(); }, IDLE_MIN * 60000);
-    };
-    ['pointerdown', 'keydown', 'wheel', 'input'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
-    reset();
-  }
 })();

@@ -8,13 +8,12 @@
 //
 // Settings, read once from the Start URL and remembered on the tablet:
 //   ?kiosk=1      kiosk mode (Fully Kiosk): hides links that leave the app, saves the whole Mushaf
-//                 for offline reading, and returns to this welcome screen when the tablet sits idle.
+//                 for offline reading, and shows the lock screen when the tablet sits idle or wakes (lock.js).
 //   ?kiosk=0      back to the normal website behaviour.
-//   ?idle=10      minutes without a touch before returning to the welcome screen (kiosk mode;
-//                 default 10, 0 turns it off).
-//   ?clockidle=3  minutes without a touch on the start screen before the prayer clock screensaver
-//                 (clock/) opens (kiosk mode; default 3, 0 turns it off). It also opens when the screen
-//                 comes back on; ?clockwake=0 turns that off. See clock/saver.js.
+//   ?idle=10      minutes without a touch in an app before the lock screen (kiosk mode; default 10,
+//                 0 turns it off).
+//   ?clockidle=3  the same on the start screen and the apps menu (default 3, 0 turns it off). The lock screen
+//                 also comes on when the tablet wakes; ?clockwake=0 turns that off.
 //   ?device=Tablet-01  a name for this tablet, sent with each sign-up (otherwise a random id).
 //   ?city=riyadh&method=UmmAlQura&asr=shafi&hijri=islamic-umalqura&hijriAdjust=0
 //                 prayer times and Hijri calendar for this tablet (see prayer/prayer-core.js).
@@ -181,7 +180,6 @@ if (params.has('idle')) store.set('app.idleMin', String(Math.max(0, parseInt(par
 if (params.has('clockidle')) store.set('app.clockIdle', String(Math.max(0, parseInt(params.get('clockidle'), 10) || 0)));
 if (params.has('clockwake')) store.set('app.clockWake', params.get('clockwake') === '0' ? '0' : '1');
 const KIOSK = store.get('app.kiosk') === '1';
-const IDLE_MIN = KIOSK ? parseInt(store.get('app.idleMin', '10'), 10) : 0;
 store.set('app.launcher', '1');      // tells the apps to show a Home button that comes back here
 // Prayer presets in the Start URL are applied once (and again only if the preset changes),
 // so the user's own prayer settings are never overwritten when Fully reloads the Start URL.
@@ -218,12 +216,12 @@ function show(name, step = false) {
   if (name === 'welcome' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (name === 'settings') showSettings();
   if (name === 'email') startEmail();
-  if (window.ClockSaver) ClockSaver.pause(name === 'email');   // no screensaver while typing their details
-  resetIdle();
+  Nav.setPlace({ screen: name });
+  hourly();
 }
 
-// To the menu or the welcome screen from any depth.
-function toStart(name) { if (Nav.depth() > 0) { if (name === 'menu') Nav.home(); else Nav.sleep(); } else show(name); }
+// To the menu from any depth.
+function toMenu() { if (Nav.depth() > 0) Nav.home(); else show('menu'); }
 // One step up from a screen that was opened with show(name, true).
 function up(name) { if (Nav.depth() > 0) history.back(); else show(name); }
 // After Back, or a return from another page: the screen asked for by nav.js, else the one this entry last showed.
@@ -395,7 +393,7 @@ function deleteMyData() {
   flushOutbox();
   // Recitations saved in the Quran reader (quran/recite.js, "quran-audio-<reciter>") and the Hadith app's
   // audio (hadith/listen.js, "hadith-audio").
-  const restart = () => location.replace('./');     // start again: welcome, language, sign-up
+  const restart = () => { Nav.forget(); location.replace('./'); };     // start again: welcome, language, sign-up
   try {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith('quran-audio-') || k === 'hadith-audio').map((k) => caches.delete(k))))
@@ -641,20 +639,16 @@ if (PRAYER_CYCLE > 0) {
   }, PRAYER_CYCLE * 1000);
 }
 
-// ---- Idle: back to the welcome screen (kiosk mode) ----
-let idleTimer = null;
-function resetIdle() {
-  clearTimeout(idleTimer);
-  if (current === 'welcome') {
-    // Sitting on the welcome screen: reload about once an hour so site updates reach the tablet.
-    if (KIOSK) idleTimer = setTimeout(() => { if (navigator.onLine) location.replace('./'); else resetIdle(); }, 60 * 60000);
-    return;
-  }
-  if (IDLE_MIN > 0) idleTimer = setTimeout(() => toStart('welcome'), IDLE_MIN * 60000);
+// ---- Kiosk mode: site updates ----
+// Left on the welcome screen, or locked on the menu, the page loads again about once an hour, so updates to the site
+// reach the tablet. It comes back as it was (Nav.resume). Idle time and waking: lock.js.
+let hourlyTimer = null;
+function hourly() {
+  clearTimeout(hourlyTimer);
+  if (KIOSK) hourlyTimer = setTimeout(() => {
+    if (navigator.onLine && (current === 'welcome' || (current === 'menu' && ScreenLock.isOn()))) location.reload(); else hourly();
+  }, 60 * 60000);
 }
-['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
-// Prayer clock screensaver (kiosk mode): after a few minutes untouched, and when the screen comes back on.
-if (KIOSK && window.ClockSaver) ClockSaver.init({ idle: true });
 
 // ---- Offline: this page, and the Quran reader's files before it is first opened ----
 function setupOffline() {
@@ -665,10 +659,10 @@ function setupOffline() {
 
 // ---- Start ----
 // First visit: language, then name and email. After that the tablet's user goes straight to the apps.
-$('screen-welcome').addEventListener('click', (e) => {
-  if (e.target.closest('#welcome-lang')) return;
-  if (store.get('app.langChosen') === '1') afterLanguage(); else show('lang');
-});
+function leaveWelcome() { if (store.get('app.langChosen') === '1') afterLanguage(); else show('lang'); }
+$('screen-welcome').addEventListener('click', (e) => { if (!e.target.closest('#welcome-lang')) leaveWelcome(); });
+// Locked while the welcome screen showed: unlocking opens the menu, never the welcome screen again.
+window.addEventListener('screenlock', () => { if (current === 'welcome') leaveWelcome(); });
 $('welcome-lang').addEventListener('click', toggleLang);
 document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('app.langChosen', '1'); afterLanguage(); }));
 $('email-form').addEventListener('submit', submitEmail);
@@ -681,7 +675,7 @@ window.addEventListener('online', flushOutbox);
 setInterval(flushOutbox, 10 * 60000);
 $('menu-lang').addEventListener('click', toggleLang);
 $('menu-settings').addEventListener('click', () => show('settings', true));
-$('settings-back').addEventListener('click', () => toStart('menu'));
+$('settings-back').addEventListener('click', toMenu);
 $('settings-lang').addEventListener('click', () => { toggleLang(); showSettings(); });
 $('set-signup').addEventListener('click', () => show('email', true));
 $('set-delete').addEventListener('click', () => { $('set-confirm').hidden = false; $('set-delete').hidden = true; });
@@ -738,8 +732,22 @@ const asked = { '#menu': 'menu', '#account': 'settings' }[location.hash];
 const arrival = performance.getEntriesByType('navigation')[0];
 if (asked) { Nav.take(); show(asked); }
 else if (arrival && arrival.type === 'back_forward') restore();
-else show(Nav.take() || 'welcome');
-document.documentElement.classList.remove('nav-arriving');
+else {
+  // Opened afresh: the welcome screen. Loaded again while the app was open (the kiosk browser may do that on wake):
+  // back to the page or screen that was open. Locked meanwhile, it stays locked (lock.js).
+  const at = Nav.take() || Nav.resume();
+  const name = typeof at === 'string' ? at : at && at.screen;
+  if (at && at.url) {
+    show('menu');                      // what Home and Back return to
+    Nav.setPlace(at);
+    setTimeout(() => document.documentElement.classList.remove('nav-arriving'), 4000);   // if it does not open
+    store.set('quran.openAt', '');
+    history.pushState(null, '');         // its own entry: a page still loading would otherwise be replaced by the next
+    location.replace(at.url);
+  } else if (name === 'settings') { show('menu'); show('settings', true); } else show(name || 'welcome');
+  if (!(at && at.url)) document.documentElement.classList.remove('nav-arriving');
+}
+if (asked || (arrival && arrival.type === 'back_forward')) document.documentElement.classList.remove('nav-arriving');
 
 // The waqf logo drifts slowly around the welcome screen and bounces off the edges (about 25 px a second).
 // It runs only while the welcome screen is showing and the page is visible; with reduced motion it rests in the bottom corner.

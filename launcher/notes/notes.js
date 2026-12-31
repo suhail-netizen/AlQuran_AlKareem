@@ -905,12 +905,4 @@
   // Fetch the Mushaf text in the background so @ suggestions show the ayah straight away.
   setTimeout(() => quranText().catch(() => {}), 800);
 
-  // Kiosk: back to the start screen after the usual idle minutes (the note is saved first).
-  const IDLE_MIN = KIOSK ? (parseInt(get('app.idleMin', '10'), 10) || 0) : 0;
-  if (IDLE_MIN > 0) {
-    let idle = null;
-    const reset = () => { clearTimeout(idle); idle = setTimeout(() => { saveNow(); Nav.sleep(); }, IDLE_MIN * 60000); };
-    ['pointerdown', 'keydown', 'wheel', 'scroll', 'input'].forEach((ev) => document.addEventListener(ev, reset, { passive: true, capture: true }));
-    reset();
-  }
 })();
