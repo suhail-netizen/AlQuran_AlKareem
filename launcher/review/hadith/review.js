@@ -112,8 +112,49 @@
   };
   const whoEl = () => { document.getElementById('who').textContent = state ? state.name : ''; };
 
+  // ---- Introduction: the books, with what is ready now, and the steps ----
+  const ABOUT = {
+    nawawi: 'للإمام النووي، مع زيادات ابن رجب',
+    umdah: 'للحافظ عبد الغني المقدسي',
+    bulugh: 'للحافظ ابن حجر العسقلاني',
+    enc: 'مرتبة على 7 موضوعات رئيسية',
+  };
+  const num = (n) => `${n.toLocaleString('en')} ${n % 100 >= 3 && n % 100 <= 10 ? 'أحاديث' : n % 100 >= 11 ? 'حديثًا' : 'حديث'}`;
+  const booksList = () => el('ol', {}, ...books.map((b) => {
+    const ready = b.sets.reduce((t, x) => t + x.n.length, 0);
+    return el('li', {}, el('b', { textContent: b.ar }), `، ${ABOUT[b.id] ? `${ABOUT[b.id]}: ` : ''}${num(b.total)}`,
+      ready < b.total ? `، المتاح منها الآن ${ready.toLocaleString('en')}، والباقي يُضاف قريبًا.` : '.');
+  }));
+  const later = () => (books.some((b) => b.id === 'enc') ? null : el('p', { textContent: 'ويُضاف لاحقًا: موسوعة الأحاديث النبوية، مرتبة على 7 موضوعات رئيسية: 3,574 حديثًا.' }));
+  const steps = () => el('ol', {}, ...[
+    'سجّلوا الاسم ووسيلة التواصل، ثم اضغطوا «دخول».',
+    'اختاروا مجموعة لم تُراجع بعد واضغطوا «ابدأ المراجعة». في كل مجموعة نحو 25 حديثًا.',
+    'استمعوا إلى الحديث مع قراءة نصه، ثم اختاروا «القراءة صحيحة» أو «تحتاج إلى تصحيح».',
+    'عند وجود خطأ، المسوا الكلمة الخاطئة في النص، واختاروا نوع الخطأ، واكتبوا ملاحظتكم في خانة التعليق.',
+    'تُحفظ إجاباتكم مباشرة، ويمكنكم التوقف والعودة لإكمالها في أي وقت.',
+  ].map((t) => el('li', { textContent: t })));
+
+  // ---- Progress: everyone's together, and my own; never anyone else's ----
+  const share = (n, of) => { const p = (n / of) * 100; return !n ? '0%' : p < 1 ? 'أقل من 1%' : `${Math.floor(p)}%`; };
+  function progress() {
+    const keys = books.flatMap((b) => b.sets.flatMap((s) => s.n.map((n) => `${b.id}:${n}`)));
+    const all = keys.length, me = keys.filter((k) => (done.get(k) || {}).own).length;
+    const n = keys.filter((k) => { const d = done.get(k); return d && (d.own || d.other); }).length;
+    const fig = (v, t) => el('div', {}, el('b', { textContent: v }), t);
+    return el('section.card.progress', {}, el('h2', { textContent: 'تقدم العمل' }),
+      el('div.meter', { 'aria-hidden': 'true' }, el('i', { style: `width:${(n / all) * 100}%` })),
+      el('div.nums', {},
+        fig(share(n, all), 'نسبة الإنجاز'),
+        fig(n.toLocaleString('en'), `روجع من ${num(all)}`),
+        fig((all - n).toLocaleString('en'), 'بقي للمراجعة'),
+        fig(me.toLocaleString('en'), 'راجعتموه أنتم')),
+      el('p', { textContent: n === all ? 'اكتملت مراجعة الأحاديث المتاحة، جزاكم الله خيرًا.' : me ? 'جزاكم الله خيرًا على ما أنجزتم.' : 'كل حديث تراجعونه يقرّب العمل من تمامه.' }));
+  }
+
   // ---- Sign in ----
-  function joinView() {
+  async function joinView() {
+    // the lists come first, so that the form does not move while someone types; without them only the steps are shown
+    await Promise.race([loadBooks().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
     const err = el('p.err', { role: 'alert' });
     const name = el('input', { id: 'name', autocomplete: 'name', maxLength: 80, required: true });
     const contact = el('input', { id: 'contact', autocomplete: 'on', maxLength: 120, required: true, dir: 'auto' });
@@ -131,6 +172,7 @@
           put('review.id', id);
           loadPending();
           await start();
+          scrollTo(0, 0);
         } catch (e) {
           btn.disabled = false;
           err.textContent = { name: 'نرجو كتابة الاسم.', contact: 'نرجو كتابة رقم جوال أو بريد إلكتروني صحيح.', many: 'محاولات كثيرة، نرجو المحاولة بعد ساعة.', key: 'هذا الرابط غير صالح. نرجو طلب الرابط ممن أرسله.' }[e.message] || 'تعذّر الاتصال، نرجو المحاولة مرة أخرى.';
@@ -144,7 +186,8 @@
     el('label', {}, 'الصفة العلمية (اختياري)', role),
     el('p.mut', { textContent: 'لا يرى اسمكم ووسيلة التواصل إلا المشرف، للمتابعة معكم فقط. ولإكمال العمل من جهاز آخر ادخلوا بالجوال أو البريد نفسه.' }),
     err, btn);
-    main.replaceChildren(form);
+    const ready = books.length ? [el('h2', { textContent: 'الكتب المتاحة للمراجعة الآن' }), booksList(), later()] : [];
+    main.replaceChildren(form, el('section.card.intro', {}, ...ready, el('h2', { textContent: 'طريقة المراجعة' }), steps()));
   }
 
   // ---- The sets ----
@@ -152,7 +195,7 @@
 
   function setsView() {
     open = null;
-    const parts = [pills([['todo', 'غير المراجعة'], ['first', 'ما يحتاج إلى تحقق أولًا'], ['all', 'الكل']], filter, (k) => { filter = k; setsView(); })];
+    const parts = [progress(), pills([['todo', 'غير المراجعة'], ['first', 'ما يحتاج إلى تحقق أولًا'], ['all', 'الكل']], filter, (k) => { filter = k; setsView(); })];
     for (const b of books) {
       const all = b.sets.flatMap((s) => s.n);
       const n = all.filter((x) => isDone(b, x)).length;
@@ -165,7 +208,7 @@
         box.append(more);
       }
       parts.push(el('section.card', {},
-        el('div.head', {}, el('h2', { textContent: b.ar }), el('span.mut', { textContent: `روجع ${n} من ${all.length}` })),
+        el('div.head', {}, el('h2', { textContent: b.ar }), el('span.mut', { textContent: `روجع ${n.toLocaleString('en')} من ${all.length.toLocaleString('en')} (${share(n, all.length)})` })),
         el('div.meter', { 'aria-hidden': 'true' }, el('i', { style: `width:${(n / all.length) * 100}%` })),
         sets.length ? box : el('p.mut', { textContent: n === all.length ? '✓ اكتملت مراجعة هذا الكتاب، جزاكم الله خيرًا.' : 'لا شيء هنا في هذا العرض.' })));
     }
@@ -179,6 +222,7 @@
       t = setTimeout(() => api('note', { note: note.value }).then(() => { saved.textContent = '✓ حُفظ'; }, () => { saved.textContent = 'لم يُحفظ، تحققوا من الاتصال.'; }), 800);
     });
     parts.push(el('section.card', {}, el('label', {}, 'ملاحظات عامة', note), saved));
+    parts.push(el('details.card.intro', {}, el('summary', { textContent: 'طريقة المراجعة' }), steps()));
     main.replaceChildren(...parts);
   }
 
@@ -288,13 +332,16 @@
   setInterval(() => { if (!document.hidden) refresh(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
-  async function start() {
-    const [index, audio, s] = await Promise.all([
-      fetch('data/index.json').then((r) => r.json()), fetch('../../hadith/data/audio.json').then((r) => r.json()), api('state')]);
+  async function loadBooks() {
+    const [index, audio] = await Promise.all([
+      fetch('data/index.json').then((r) => r.json()), fetch('../../hadith/data/audio.json').then((r) => r.json())]);
     books = index.filter((b) => audio[b.id]).map((b) => {
       const has = new Set(audio[b.id].n);
-      return { ...b, v: audio[b.id].v, sets: b.sets.map((x) => ({ ...x, n: x.n.filter((n) => has.has(n)), q: x.q.filter((n) => has.has(n)) })).filter((x) => x.n.length) };
+      return { ...b, v: audio[b.id].v, total: b.sets.reduce((t, x) => t + x.n.length, 0), sets: b.sets.map((x) => ({ ...x, n: x.n.filter((n) => has.has(n)), q: x.q.filter((n) => has.has(n)) })).filter((x) => x.n.length) };
     });
+  }
+  async function start() {
+    const [s] = await Promise.all([api('state'), loadBooks()]);
     take(s);
     whoEl();
     setsView();
