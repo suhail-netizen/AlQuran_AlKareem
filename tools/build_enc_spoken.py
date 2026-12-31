@@ -30,6 +30,7 @@ def norm(t):
     t=re.sub('(?<![\u0621-\u0652])([وف]\u064e)?لِلَ?ّ?هِ(?![\u0621-\u0652])',lambda m:(m[1] or '')+'لِلَّهِ',t)
     t=t.replace('اللهُمَّ','اللَّهُمَّ').replace('ﷺ',' صلى الله عليه وسلم ')
     t=re.sub(f'(?<![\u0621-\u0652])(و[{M}]*) (?={word("سلم")}(?![\u0621-\u0652]))','\\1',t)   # و سلم
+    t=re.sub(f'(?<![\u0621-\u0652]){word("صلى")} {word("الله")} {word("وسلم")}(?![\u0621-\u0652])','ﷺ',t)      # عليه left out
     t=SAL.sub('ﷺ',t); t=RAD.sub(lambda m:'رَضِيَ اللَّهُ عَن\u0652'+WHO[re.sub(f'[{M}]','',m[1])],t)
     t=re.sub('إ(?![\u064d\u0650\u0651])','إِ',t)
     t=re.sub('(?<![\u0621-\u0652])([وفبلك]\u064e?\u0650?)\\s+(?=[﴿{(«])',r'\1',t)
@@ -73,6 +74,7 @@ WORDS = {     # {id: [(as completed, as spoken)]}: slips in the source's marks
     '8404': [('اسْتٌطْلِقَ', 'اسْتُطْلِقَ')], '6216': [('إِليّ', 'إِلَيَّ')], '6010': [('إِنّكَ', 'إِنَّكَ')], '64660': [('يَقْرَبَنّ', 'يَقْرَبَنَّ')],
     '3537': [('أّعْتَمَ', 'أَعْتَمَ')], '4522': [('جُنٌب', 'جُنُب')], '4300': [('شُعّيْب', 'شُعَيْب')], '65994': [('قَاَل', 'قَال')],
 }
+DICT = []     # words completed from our own books
 ADDED = {}    # after main(): {id: the words whose vowels were completed}, for the reviewers
 SKIP = {'5832', '4820', '65784'}  # (4820 and 65784 run about 15 minutes, too long for one recording); hadith left out after reading them
 
@@ -87,7 +89,7 @@ def punct(t):
 
 
 def solid(t):
-    return s.skeleton(t).replace(' ', '').replace('ﷺ', s.skeleton('صلى الله عليه وسلّم').replace('ﷺ', 'صلىاللهعليهوسلم'))
+    return re.sub('صلىالله(?:عليه)?وسلم', 'ﷺ', s.skeleton(t).replace(' ', '')).replace('ﷺ', s.skeleton('صلى الله عليه وسلّم').replace('ﷺ', 'صلىاللهعليهوسلم'))
 
 
 def main():
@@ -114,6 +116,8 @@ def main():
         x, n = c.most_common(1)[0]
         return x if n >= .97 * c.total() and c.total() >= 2 else None
 
+    f = s.ROOT / 'source_data/hadith/enc-corrections.json'
+    FIXED = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     out, left = [], {}
     f = s.ROOT / 'source_data/hadith/enc-vowels.json'
     VOW = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
@@ -134,6 +138,8 @@ def main():
             if gaps(w, end):
                 n += 1
                 r = fill(w, end)
+                if r:
+                    DICT.append((i, w, r, end))
                 if not r:
                     bad.append(w)
                     r = VOW.get(i, {}).get(str(len(bad)))
@@ -166,6 +172,14 @@ def main():
         x = re.sub('(?<![\u0621-\u0652])([بل]\u0650|[وف]\u064e)[\\s:﴿«("]+(?=[\u0621-\u064a])', '\\1', x)
         text = re.sub(r'([؟!.:؛،])[،؛:.]+', r'\1', re.sub(r'([\u064b-\u0652])\1+', r'\1', s.spoken(0, x, {})))
         assert solid(text) == solid(punct(T[i])) or i in FIX or typo, (i, s.skeleton(text), s.skeleton(T[i]))
+        for prev, w, new in FIXED.get(i, []):                          # second look at the completed words
+            pat = f'(?<![\u0621-\u0652]){re.escape(w)}(?![\u0621-\u0652])'
+            hits = [m for m in re.finditer(pat, text)]
+            near = [m for m in hits if prev and text[:m.start()].rstrip(' ،:.؛؟!').endswith(prev.rstrip('،:.؛؟!'))] or (hits if len(hits) == 1 or prev == 'ﷺ' else [])
+            if near:
+                text = text[:near[0].start()] + new + text[near[0].end():]
+            else:
+                print('correction not applied', i, prev, w, new)
         out.append({'n': int(i), 'text': text, 'fills': n})
     out.sort(key=lambda h: (h['fills'] / len(h['text'].split()), h['n']))
     (s.SPOKEN if hasattr(s, 'SPOKEN') else s.ROOT / 'source_data/hadith').joinpath('enc-spoken.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
