@@ -166,15 +166,25 @@ def split_parts(paras):
 # narration colour. Each matn part gets "segs": [kind, text] with "p" the Prophet's words, "n" the lead-in
 # before them (shown on its own line), "c" other narration. The book puts the Prophet's words in « »; these
 # rules sort out the rest (words written without vowel marks; letters never change, asserted):
-#  - «…» right after في / عند names a book or collector («الصحيحين», «الموطأ») → narration.
+#  - «…» right after في / وفي / عند names a book or collector («الصحيحين», «الموطأ») → narration.
 #  - NOT_PROPHET: quotes that are someone else's words, a phrase of the adhan, a surah's name, or a report
 #    in the narrator's words.
 #  - UNBALANCED: parts where the source's « » don't pair up; the Prophet's words are listed by first and last
 #    words ("END" = to the end of the part, "ALL" = the whole part).
 NOT_PROPHET = {
     '65': ['أنه رخص'], '153': ['والشمس مرتفعة'], '182': ['حي على الصلاة'], '270': ['سبحانك اللهم'],
-    '450': ['ق والقرآن'], '455': ['هل أتاك'], '803': ['نهى عن بيع وشرط'], '1077': ['أن امرأة ثابت'],
+    '450': ['ق والقرآن'], '455': ['هل أتاك', 'سبح اسم ربك'], '803': ['نهى عن بيع وشرط'], '1077': ['أن امرأة ثابت'],
     '1185': ['لو اشترك'], '1574': ['اللهم إني أسألك'],
+    # Jan 1 2027: a companion's or a later scholar's words, or a word of the prayer.
+    '134': ['إذا كانت بالرجل'],
+    '279': ['آمين'],
+    '363': ['هذا خطأ'],
+    '564': ['لتعلموا أنها سنة'],
+    '607': ['ليس في البقر العوامل'],
+    '940': ['إنما العمرى التي أجاز'],
+    '1045': ['لا يكون المهر'],
+    '1233': ['ادرأوا الحدود'],
+    '1449': ['ما ترك رسول الله'],
 }
 UNBALANCED = {
     '65': [], '208': [('إذا كان الدرع', 'END')], '277': [('لا تجزي', 'END')], '341': [], '373': [],
@@ -189,6 +199,15 @@ NO_QUOTES = {
     '856': [('من ابتاع نخلا', 'END')], '908': [('الشفعة كحل العقال', 'كحل العقال')],
     '973': [('من أودع وديعة', 'فليس عليه ضمان')], '1058': [('إذا اجتمع داعيان', 'END')],
     '1117': [('لا تحد امرأة', 'END')],
+    # Jan 1 2027
+    '139': [('لتجلس في مركن', 'END')],
+    '598': [('أن الله قد افترض', 'END')],
+    '793': [('اشتريها وأعتقيها', 'END')],
+    '857': [('من أسلف في تمر', 'END')],
+    '933': [('وأما خالد', 'END')],
+    '1026': [('إذا أطال أحدكم', 'END')],
+    '1110': [('طلقها', 'طلقها'), ('فأمسكها', 'فأمسكها')],
+    '1166': [('والجارية عند', 'END')],
 }
 
 
@@ -219,7 +238,7 @@ def quote_spans(t, label):
     for a, e in spans:
         q = bare(t[a + 1:e - 1]).strip()
         before = bare(t[:a]).rstrip()
-        if re.search(r'(?:^|\s)(?:في|عند)$', before):
+        if re.search(r'(?:^|\s)و?(?:في|عند)$', before):
             continue
         if any(q.startswith(x) for x in NOT_PROPHET.get(label, [])):
             continue

@@ -6,10 +6,12 @@ some pairs are mixed or left open, and some quotes wrap a whole narration («ص�
   - a quote counts as the Prophet's unless the speaker just before it is someone else (قالت، قالوا، قلت،
     قال عمر، a verse that was revealed …);
   - a quote that holds a narration about him is not coloured, but the quotes inside it are looked at the same way;
-  - MANUAL lists his words where the source has no quote marks, by first and last words.
+  - source_data/hadith/enc-prophet-words.txt lists, by first and last words, the hadith read one by one where the
+    quote marks don't show his words (none at all, or around a companion's words).
 Used by tools/build_hadeethenc.py, which stores the result as "q": [[start, end], …] in core-ar.json.
 """
 import re
+from pathlib import Path
 VOW = re.compile(r'[\u064b-\u0652\u0670\u0640\u200c\u200d]')
 OPEN = {'«': '»', '“': '”', '"': '"', '((': '))', '(': ')'}
 PROPHET = re.compile(r'(صلى الله عليه وسلم|رسول الله|النبي|نبي الله|رسول|ﷺ|مرفوعا|مرفوعًا|عن النبي)')
@@ -123,38 +125,78 @@ def prophet_spans(t, depth=0):
     return spans
 
 
-# The Prophet's words where the source has no quote marks: (first words, last words or 'END'), vowel marks ignored.
-MANUAL = {
-    '3119': [('اشترى رجل', 'END')], '3120': [('كانت امرأتان', 'END')], '3402': [('هي من عمل الشيطان', 'END')],
-    '10891': [('إذا رأيتم', 'END')], '11246': [('السلام على همدان', 'END')], '65249': [('لو علمت', 'END')],
-    '65327': [('لما عرج بي', 'END')], '66112': [('كان ينفخ', 'END')],
-}
+# Hadith read one by one, where the quote marks don't show his words (the file explains its own format).
+READ = Path(__file__).resolve().parent.parent / 'source_data/hadith/enc-prophet-words.txt'
+QUOTES = '«»"“”'
 
 
-def manual_spans(t, rules):
+def read_list():
+    out, rules = {}, None
+    for line in READ.read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('= '):
+            hid = line[2:].strip()
+            assert hid not in out, hid
+            rules = out[hid] = []
+        else:
+            rules.append(line)
+    assert all(out.values()), [k for k, v in out.items() if not v]
+    return out
+
+
+LISTED = read_list()
+
+
+def place(b, rule, pos):
+    """(start, end) in the unvowelled text b of one line of the list, searched from pos."""
+    first, _, last = rule.partition(' ~ ')
+    pre, words, post = re.fullmatch(r'(?:\[(.*?)\])?(.*?)(?:\[(.*?)\])?', first).groups('')
+    i = b.find(pre + words + post, pos)
+    assert i >= 0, rule
+    i += len(pre)
+    if not last:
+        return i, i + len(words)
+    if last == 'END':
+        return i, len(b.rstrip('. \n'))
+    j = b.find(last, i)
+    assert j >= 0, rule
+    return i, j + len(last)
+
+
+def listed_spans(t, rules):
     b, idx = [], []
     for i, ch in enumerate(t):
         if not VOW.match(ch):
             b.append(ch); idx.append(i)
     b = ''.join(b)
-    out = []
-    for first, last in rules:
-        i = b.find(first)
-        assert i >= 0, first
-        if last == 'END':
-            e = len(t)
-            while e > 0 and t[e - 1] in '. \n':
-                e -= 1
-        else:
-            j = b.find(last, i) + len(last)
-            e = idx[j - 1] + 1
-            while e < len(t) and VOW.match(t[e]):
-                e += 1
-        out.append((idx[i], e))
-    return out
+    if rules == ['-']:
+        return []
+    change = rules[0][:2] in ('+ ', '- ')
+    spans = prophet_spans(t) if change else []
+    pos = 0
+    for r in rules:
+        assert (r[:2] in ('+ ', '- ')) == change, r
+        if r.startswith('- '):
+            keep = [s for s in spans if not VOW.sub('', t[s[0]:s[1]]).lstrip(QUOTES + '( ').startswith(r[2:])]
+            assert len(keep) == len(spans) - 1, r
+            spans = keep
+            continue
+        i, j = place(b, r[2:] if change else r, pos)
+        pos = j
+        a, e = idx[i], idx[j - 1] + 1
+        while e < len(t) and VOW.match(t[e]):
+            e += 1
+        if a and t[a - 1] in QUOTES:                      # the quote marks around his words go with them
+            a -= 1
+        if e < len(t) and t[e] in QUOTES:
+            e += 1
+        spans.append((a, e))
+    spans.sort()
+    assert all(x[1] <= y[0] for x, y in zip(spans, spans[1:])), (rules, spans)
+    return spans
 
 
 def spans_for(hid, t):
-    if hid in MANUAL:
-        return manual_spans(t, MANUAL[hid])
-    return prophet_spans(t)
+    return listed_spans(t, LISTED[hid]) if hid in LISTED else prophet_spans(t)
