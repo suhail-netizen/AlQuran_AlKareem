@@ -334,7 +334,7 @@
   function openEnc() {
     $('cards').replaceChildren(el('p', 'load-err', E.loading));
     if (ENC) { renderEnc(); return; }
-    Promise.all([encJson('index.json'), encJson('core-ar.json'), lang === 'en' ? encJson('core-en.json') : {}])
+    Promise.all([encJson('index.json'), encJson('core-ar.json'), lang === 'en' ? encJson('core-en.json') : {}, HadithListen.ready])
       .then(([idx, core, coreEn]) => {
         const kids = new Map(), byId = new Map(), pos = new Map(), direct = new Map();
         idx.cats.forEach((c) => {
@@ -481,6 +481,9 @@
     body.append(...matn(h.q ? { segs: encSegs(h.h, h.q) } : { t: h.h }));
     if (h.a) { const s = el('p', 'src', h.a); s.lang = 'ar'; body.append(s); }
     c.append(head, body);
+    // Not saved ahead on kiosk tablets (about 3,500 recordings): each one is kept once it has been heard.
+    const listen = HadithListen.bar('enc', Number(h.id));
+    if (listen) c.append(listen);
 
     // Buttons under the hadith; each opens its own box below (more than one can be open).
     const bar = el('div', 'tr-bar enc-bar');
