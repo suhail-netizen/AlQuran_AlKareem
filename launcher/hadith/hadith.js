@@ -334,7 +334,7 @@
   function openEnc() {
     $('cards').replaceChildren(el('p', 'load-err', E.loading));
     if (ENC) { renderEnc(); return; }
-    Promise.all([encJson('index.json'), encJson('core-ar.json'), lang === 'en' ? encJson('core-en.json') : {}])
+    Promise.all([encJson('index.json'), encJson('core-ar.json'), lang === 'en' ? encJson('core-en.json') : {}, HadithListen.ready])
       .then(([idx, core, coreEn]) => {
         const kids = new Map(), byId = new Map(), pos = new Map(), direct = new Map();
         idx.cats.forEach((c) => {
