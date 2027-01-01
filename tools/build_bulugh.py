@@ -391,6 +391,12 @@ data = {
     'books': final_books,
     'hadith': out_hadith,
 }
+import sys  # noqa: E402
+import vowel_books  # noqa: E402
+if '--plain' in sys.argv:            # the text before the missing marks are added, for build_hadith_spoken.py
+    OUT = pathlib.Path(sys.argv[-1])
+else:
+    vowel_books.apply('bulugh', data)
 OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 print(f'{len(out_hadith)} hadith, {len(final_books)} books, {sum(len(b["babs"]) for b in final_books)} babs, '
-      f'{sum(1 for h in out_hadith if "grade" in h)} graded -> {OUT.relative_to(ROOT)}')
+      f'{sum(1 for h in out_hadith if "grade" in h)} graded -> {OUT}')
