@@ -76,7 +76,7 @@ WORDS = {     # {id: [(as completed, as spoken)]}: slips in the source's marks
 }
 DICT = []     # words completed from our own books
 ADDED = {}    # after main(): {id: the words whose vowels were completed}, for the reviewers
-SKIP = {'5832', '4820', '65784'}  # (4820 and 65784 run about 15 minutes, too long for one recording); hadith left out after reading them
+SKIP = {'5832'}  # hadith left out after reading them (4820 and 65784 run about 15 minutes: recorded in parts, then joined)
 
 
 def punct(t):
