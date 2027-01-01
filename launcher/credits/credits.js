@@ -98,7 +98,7 @@
           what: { ar: 'نص الأربعين النووية', en: "Arabic text of An-Nawawi's Forty" },
           name: { ar: 'الأربعون النووية، مع زيادات ابن رجب', en: "An-Nawawi's Forty, with Ibn Rajab's additions" },
           by: { ar: 'تكوين الراسخين (takw.in)', en: 'Takwin Al-Rasikhin (takw.in)' },
-          note: { ar: 'نُقل النص كما نشره الموقع ورُوجع معه حرفًا بحرف، ولم يُغيَّر.', en: 'The text is shown as the site publishes it, checked against it letter by letter, and not altered.' },
+          note: { ar: 'نُقل النص كما نشره الموقع ورُوجع معه حرفًا بحرف، ولم يُغيَّر منه إلا إكمال ما نقص من الحركات.', en: 'The text is shown as the site publishes it, checked against it letter by letter, and not altered except that missing vowel marks were added.' },
           link: 'https://takw.in',
         },
         {
@@ -134,7 +134,7 @@
           name: { ar: 'موسوعة الأحاديث النبوية المترجمة', en: 'Encyclopedia of Translated Prophetic Hadiths (HadeethEnc)' },
           by: { ar: 'HadeethEnc.com', en: 'HadeethEnc.com' },
           lic: { ar: 'يُسمح بالاستخدام دون اتصال مع ذكر المصدر', en: 'Offline use allowed with credit to the source' },
-          note: { ar: 'النصوص كما ينشرها الموقع دون تغيير، ومرتبة على موضوعاته.', en: "The text as the site publishes it, unchanged, arranged by the site's topics." },
+          note: { ar: 'الكلمات كما ينشرها الموقع دون تغيير، ومرتبة على موضوعاته. أُكملت الحركات الناقصة في النص آليًا، وهي قيد المراجعة.', en: "The words as the site publishes them, unchanged, arranged by the site's topics. Missing vowel marks were added to the text by computer and are under review." },
           link: 'https://hadeethenc.com',
         },
       ],

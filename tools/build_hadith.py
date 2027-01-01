@@ -204,7 +204,13 @@ data = {
     'hadith': hadith,
 }
 OUT.parent.mkdir(parents=True, exist_ok=True)
+import sys  # noqa: E402
+import vowel_books  # noqa: E402
+if '--plain' in sys.argv:            # the text before the missing marks are added, for build_hadith_spoken.py
+    OUT = pathlib.Path(sys.argv[-1])
+else:
+    vowel_books.apply('nawawi', data)
 OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-print(f'{len(hadith)} hadith -> {OUT.relative_to(ROOT)}')
+print(f'{len(hadith)} hadith -> {OUT}')
 for h in hadith:
     print(h['n'], h['title'], h.get('subtitle', ''), ' '.join(p['k'] for p in h['parts']))

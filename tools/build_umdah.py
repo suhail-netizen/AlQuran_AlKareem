@@ -157,8 +157,14 @@ data = {
     'books': books,
     'hadith': hadith,
 }
+import sys  # noqa: E402
+import vowel_books  # noqa: E402
+if '--plain' in sys.argv:            # the text before the missing marks are added, for build_hadith_spoken.py
+    OUT = pathlib.Path(sys.argv[-1])
+else:
+    vowel_books.apply('umdah', data)
 OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 print('quotations coloured by the rule (black in the book):', FIXED)
 notes = sum(p['k'] == 'note' for h in hadith for p in h['parts'])
-print(f'{len(hadith)} hadith, {len(books)} books, {notes} glosses -> {OUT.relative_to(ROOT)} '
+print(f'{len(hadith)} hadith, {len(books)} books, {notes} glosses -> {OUT} '
       f'({OUT.stat().st_size // 1024} KB)')

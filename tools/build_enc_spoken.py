@@ -3,10 +3,11 @@
 
     python3 tools/build_enc_spoken.py
 
-Reads launcher/hadith/data/enc/core-ar.json and writes source_data/hadith/enc-spoken.json: [{"n", "text", "fills"}],
+Reads source_data/hadith/hadeethenc/hadeeths-ar.json and writes source_data/hadith/enc-spoken.json: [{"n", "text", "fills"}],
 the best vowelled first ("fills" = words completed). A word with a vowel missing is completed from the same word fully
 vowelled elsewhere in our books, when that is (nearly) always read one way and agrees with the marks it has; a hadith
-with a word that can't be completed so is left out, unless FIX gives it. The text shown in the app is not touched.
+with a word that can't be completed so is left out, unless FIX gives it. The cards' own text is vowelled from the
+same work by tools/vowel_enc_text.py (which calls main(ends=True) for the endings as they are before a stop is applied).
 Stops and joins follow build_hadith_spoken.py.
 """
 import collections
@@ -96,8 +97,14 @@ def solid(t):
     return re.sub('صلىالله(?:عليه)?وسلم', 'ﷺ', s.skeleton(t).replace(' ', '')).replace('ﷺ', s.skeleton('صلى الله عليه وسلّم').replace('ﷺ', 'صلىاللهعليهوسلم'))
 
 
-def main():
-    d = json.loads((s.ROOT / 'launcher/hadith/data/enc/core-ar.json').read_text(encoding='utf-8'))
+def source():
+    d = json.loads((s.ROOT / 'source_data/hadith/hadeethenc/hadeeths-ar.json').read_text(encoding='utf-8'))
+    return [{'id': i, 'h': d[i]['hadeeth'].replace('\r\n', '\n').replace('\r', '\n').strip()} for i in sorted(d, key=int)]
+
+
+def main(ends=False):
+    """Writes enc-spoken.json. With ends=True writes nothing and returns {id: text} with every ending vowel kept."""
+    d = source()
     T = {h['id']: norm(h['h']) for h in d}
     V = collections.defaultdict(collections.Counter)                    # every fully vowelled word of our books
     src = list(T.values()) + [h['text'] for b in ('umdah', 'bulugh') for h in json.loads((s.ROOT / f'source_data/hadith/{b}-spoken.json').read_text(encoding='utf-8'))]
@@ -122,7 +129,7 @@ def main():
 
     f = s.ROOT / 'source_data/hadith/enc-corrections.json'
     FIXED = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
-    out, left = [], {}
+    out, left, joined = [], {}, {}
     f = s.ROOT / 'source_data/hadith/enc-vowels.json'
     VOW = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     for h in d:
@@ -141,7 +148,7 @@ def main():
             w, end = m[0], bool(re.match(r'\s*[»)﴾"]*\s*(?:[،.؛:؟!]|$)', t[m.end():]))
             if gaps(w, end):
                 n += 1
-                r = fill(w, end)
+                r = (ends and fill(w, False)) or fill(w, end)
                 if r:
                     DICT.append((i, w, r, end))
                 if not r:
@@ -151,14 +158,17 @@ def main():
                         miss.append(w)
                         return f'⟦{len(bad)}⟧{w}'
                     typo = typo or bare(r) != bare(w)              # a slip in the source's letters put right
-                    if end:
+                    if end and not ends:
                         r = re.sub('[\u064b-\u0650\u0652]$', '', r)
                 ADDED.setdefault(i, []).append(r)
                 w = r
-            if end and re.search('[\u0621-\u064a]$', w) and not re.search('[اىويآة]$', w):
+            if end and not ends and re.search('[\u0621-\u064a]$', w) and not re.search('[اىويآة]$', w):
                 w += '\u0652'
             return w
         x = re.sub(f'[\u0621-\u064a{M}]+', f, t)
+        if ends:
+            joined[i] = x
+            continue
         if miss:
             left[i] = (bad, x)
             continue
@@ -186,6 +196,8 @@ def main():
                 print('correction not applied', i, prev, w, new)
         text = WHOLE.get(i, text)
         out.append({'n': int(i), 'text': text, 'fills': n})
+    if ends:
+        return joined
     out.sort(key=lambda h: (h['fills'] / len(h['text'].split()), h['n']))
     (s.SPOKEN if hasattr(s, 'SPOKEN') else s.ROOT / 'source_data/hadith').joinpath('enc-spoken.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(len(out), 'hadith,', sum(len(h['text'].split()) for h in out), 'words;', len(left), 'left out')

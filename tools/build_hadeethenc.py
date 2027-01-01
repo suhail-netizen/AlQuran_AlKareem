@@ -3,7 +3,8 @@
 
 Source: source_data/hadith/hadeethenc/, downloaded by tools/fetch_hadeethenc.py from the site's API.
 HadeethEnc's terms allow offline use when HadeethEnc.com is credited and the meaning is not changed,
-so the words are copied as they are; only spaces at the ends are trimmed.
+so the words are copied as they are; only spaces at the ends are trimmed. Vowel marks the site leaves out are
+added to the hadith text from source_data/hadith/enc-vowelled.json (tools/vowel_enc_text.py, run it first).
 
 Output: launcher/hadith/data/enc/
   index.json        the topic tree: [{"id", "p" (parent id or null), "ar", "en", "n" (hadith in the topic and
@@ -20,6 +21,7 @@ Output: launcher/hadith/data/enc/
 Run: python3 tools/build_hadeethenc.py
 """
 import json
+import re
 import sys
 import pathlib
 from datetime import datetime, timezone
@@ -42,6 +44,27 @@ def dump(name, data):
 
 def clean(t):
     return (t or '').replace('\r\n', '\n').replace('\r', '\n').strip()
+
+
+MARK = re.compile('[\u064b-\u0652\u0670\u0640]')
+
+
+def places(a, b):
+    """Where each position of a is in b, a text that differs only in its vowel marks."""
+    at, j = {}, 0
+    for i, c in enumerate(a):
+        if MARK.match(c):
+            at[i] = j
+            continue
+        while MARK.match(b[j]):
+            j += 1
+        assert b[j] == c, (a[:i], b[:j])
+        at[i] = j
+        j += 1
+        while j < len(b) and MARK.match(b[j]):
+            j += 1
+    at[len(a)] = len(b)
+    return at
 
 
 # The app's own English: who reported the hadith and its grade, from HadeethEnc's Arabic.
@@ -117,6 +140,7 @@ def main():
     dump('index.json', {'count': len(ids), 'chunk': CHUNK, 'fetched': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
                         'cats': index})
 
+    vowelled = json.loads((SRC.parent / 'enc-vowelled.json').read_text(encoding='utf-8'))   # tools/vowel_enc_text.py
     core, core_en = [], {}
     for i in ids:
         h = ar[i]
@@ -124,7 +148,11 @@ def main():
                'g': clean(h['grade']), 'c': [str(c) for c in h['categories']]}
         if h['words_meanings']:
             rec['w'] = 1
-        rec['q'] = [[a, e] for a, e in spans_for(i, rec['h'])]
+        q = spans_for(i, rec['h'])
+        if i in vowelled:                                 # the same letters with more vowel marks: move the spans along
+            at = places(rec['h'], vowelled[i])
+            rec['h'], q = vowelled[i], [(at[a], at[e]) for a, e in q]
+        rec['q'] = [[a, e] for a, e in q]
         core.append(rec)
         e = en.get(i)
         if e and e.get('hadeeth'):

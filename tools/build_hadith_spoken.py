@@ -15,8 +15,11 @@ Only the hadith text is read, not the note on who reported it or on a word's mea
 apart from LETTERS; the script stops if anything else differs. A scholar reviews the result.
 """
 import json
+import pathlib
 import re
+import subprocess
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -445,11 +448,19 @@ def spoken(n, source, fix):
     return nfc(stops(nfc(t if re.search('[.؟!]$', t) else t + '.')))
 
 
+def plain_source(section):
+    """The book as its source has it, before tools/vowel_books.py adds marks for the cards (SECTIONS' lists expect that)."""
+    script = {'nawawi': 'build_hadith', 'umdah': 'build_umdah', 'bulugh': 'build_bulugh'}[section]
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run([sys.executable, str(ROOT / f'tools/{script}.py'), '--plain', d + '/x.json'], check=True, stdout=subprocess.DEVNULL)
+        return json.loads(pathlib.Path(d + '/x.json').read_text(encoding='utf-8'))
+
+
 def build(section):
     fix, letters = SECTIONS[section]
     out_file = ROOT / f'source_data/hadith/{section}-spoken.json'
     out = []
-    for h in json.loads((ROOT / f'launcher/hadith/data/{section}.json').read_text(encoding='utf-8'))['hadith']:
+    for h in plain_source(section)['hadith']:
         n = h['n']
         # A second narration («وَفِي رِوايَةٍ …») is read after a full stop.
         # A paragraph the source breaks in mid-sentence (عمدة الأحكام) is read on.
