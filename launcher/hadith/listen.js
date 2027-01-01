@@ -8,7 +8,7 @@
 //  - Each hadith heard is kept in the cache "hadith-audio", so it plays offline after that; kiosk tablets
 //    save the whole section when it is opened. "Delete my data" in My account removes it.
 //  - Playback pauses for the prayer-time Takbir/Athan ("app-sound" from athan-alert.js), and while it
-//    plays the tablet does not go back to the start screen ("hadith-listening", heard by hadith.js).
+//    plays the tablet does not lock itself ("hadith-listening", heard by ../lock.js).
 // ?audiobase=<url> (remembered as app.audioBase, shared with the Quran reader; "default" clears it)
 // serves the files from elsewhere, for testing.
 // ------------------------------------------------------------------
@@ -143,5 +143,5 @@ window.HadithListen = (() => {
     return b.bar;
   }
 
-  return { ready, bar, save };
+  return { ready, bar, save, busy: () => !audio.paused };
 })();
